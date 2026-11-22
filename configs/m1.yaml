@@ -1,13 +1,44 @@
-# M1 (R-GCN) starting settings, from the plan. Owner: Member 2.
-hidden: 128
-layers: 2
-dropout: 0.2
-lr: 0.001
-epochs: 200
-arab_loss_weight: 0.2
-negatives_per_edge: 5
-seeds: [0, 1, 2]
-grid:
+# M1 (R-GCN) settings. Owner: Member 2. Read with foodkg.config.load_config("m1").
+# Values marked [plan] come from Plan.pdf; [ours] are starting values chosen in the repo review:
+# change them only if validation says so, and log the change in docs/DECISIONS.md.
+
+# ---- node features ----
+feature_encoder: intfloat/multilingual-e5-small   # [plan] 384-dim name embeddings, computed once
+feature_prefix: "passage: "                       # [ours] e5 expects a prefix; same for every node
+usda_features: [fat, saturated_fat, sugars, salt] # [plan] per 100 g, log1p-scaled, ingredients only
+
+# ---- encoder ----
+hidden: 128          # [plan]
+layers: 2            # [plan] RGCNConv layers
+dropout: 0.2         # [plan]
+num_relations: 6     # [plan] contains, has_level (ingredient), in_group + their reverses
+
+# ---- heads ----
+level_head_classes: 3      # [plan] low / medium / high for each of the 4 nutrients
+class_weights: true        # [plan] for imbalanced levels; missing labels are masked
+negatives_per_edge: 5      # [plan] random-ingredient negatives for the DistMult link head
+
+# ---- training ----
+optimizer: adam
+lr: 0.001                  # [plan]
+epochs: 200                # [plan] maximum
+early_stopping_metric: val_macro_f1   # [plan]
+early_stopping_patience: 20           # [ours]
+checkpoint_every: 10                  # [plan] epochs; save to Drive and support --resume
+arab_loss_weight: 0.2                 # [plan] Arab dishes are ~20% of the level loss
+seeds: [0, 1, 2]                      # [plan]
+grid:                                 # [plan] the fixed 8-setting grid, chosen on validation only
   hidden: [64, 128]
   layers: [1, 2]
   lr: [0.001, 0.0003]
+
+# ---- data splits (validation only; the 30% test dishes come from data/manual/split.json) ----
+val_r1m_fraction: 0.1      # [plan] 10% of Recipe1M+ dishes
+val_arab_dishes: 10        # [plan] 10 of the Arab training dishes
+r1m_sample: null           # [plan] set e.g. 20000 to sample Recipe1M+ down if GPU time is short
+
+# ---- evaluation ----
+link_holdout_fraction: 0.2 # [plan] of Arab "contains" edges, removed with their reverses
+cv_folds: 5                # [plan] error detection (out-of-fold) + cross-validated levels
+corruption_fraction: 0.1   # [plan] swap 10% of ingredients (random and similar) to make corruptions
+repair_threshold: null     # [plan] chosen to maximize F1 on the corruptions; filled in by 07

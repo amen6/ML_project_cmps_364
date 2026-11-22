@@ -7,28 +7,43 @@ venv/
 .ipynb_checkpoints/
 .pytest_cache/
 .ruff_cache/
+build/
+dist/
 
 # Secrets: never commit tokens or API keys
 .env
 *.key
 secrets*.json
+*token*.txt
 
-# Large or licensed data: lives in the Drive folder P12-data, never in git
+# Large or licensed data: lives in the Drive folder P12-data, never in git.
+# (configs/paths.yaml says where each file goes; docs/DATA_CONTRACTS.md describes it.)
 data/raw/
-data/graph/*
-!data/graph/.gitkeep
+data/local/
+p12-data/
+P12-data/
 *.parquet
 *.pt
 *.pth
 *.bin
 *.safetensors
+*.ckpt
+*.npy
+*.npz
+*.zip
+*.tar.gz
 artifacts/
 .cache/
 llm_cache/
 wandb/
+# Book page photos are copyrighted: Drive only
+*.jpg
+*.jpeg
+*.heic
 
 # OS / editors
 .DS_Store
 Thumbs.db
+desktop.ini
 .vscode/
 .idea/

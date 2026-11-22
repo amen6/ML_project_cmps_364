@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "P12: Food and Health Knowledge Graph with a GNN (M1) and a trained retriever (M2)"
 requires-python = ">=3.10"
 # Light core only, so CI installs in seconds. Heavy libraries are optional extras.
+# Always install in editable mode (pip install -e .): foodkg.config finds configs/ through it.
 dependencies = [
     "numpy",
     "pandas",
@@ -16,13 +17,21 @@ dependencies = [
     "rapidfuzz",
     "pyyaml",
     "tqdm",
+    "scikit-learn",   # macro-F1, AUC, train/test splits: used by M1, M2 and eval
 ]
 
 [project.optional-dependencies]
-gnn = ["torch", "torch_geometric"]
-llm = ["transformers", "accelerate", "bitsandbytes", "sentence-transformers", "rank_bm25"]
-demo = ["gradio"]
-eval = ["scikit-learn", "statsmodels"]
+gnn = ["torch", "torch_geometric"]                     # Member 2 (M1)
+llm = [                                                 # Members 1, 3, 4 (LLM, M2, systems)
+    "torch",
+    "transformers",
+    "accelerate",
+    "bitsandbytes",
+    "sentence-transformers",
+    "rank_bm25",
+]
+demo = ["gradio"]                                       # Member 1 (week 3)
+eval = ["statsmodels"]                                  # Member 4 (McNemar's test)
 dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]
@@ -31,9 +40,11 @@ where = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]    # so `pytest` works even before `pip install -e .`

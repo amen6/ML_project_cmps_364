@@ -1,12 +1,42 @@
-# M2 (retriever) settings, from the plan. Owner: Member 3.
-encoder: intfloat/multilingual-e5-small
-batch_size: 32
-lr: 2.0e-5
-epochs: 2
-hard_negatives: 3
-top_k: 5
-max_paths_per_question: 300
-max_hops: 3
-seeds: [0, 1, 2]
-# Final checkpoint paths go here at gate 3:
+# M2 (retriever) settings. Owner: Member 3. Read with foodkg.config.load_config("m2").
+# [plan] = from Plan.pdf; [ours] = starting value chosen in the repo review (log changes in
+# docs/DECISIONS.md).
+
+# ---- entity linking ----
+fuzzy_threshold: 90            # [plan] rapidfuzz score after exact alias match fails
+
+# ---- candidate paths ----
+max_hops: 3                    # [plan]
+max_paths_per_question: 300    # [plan]
+top_k: 5                       # [plan] every system passes exactly 5 facts to the LLM
+
+# ---- training questions (training dishes only) ----
+templates: 50                  # [plan] about 50
+paraphrases_en: 20             # [plan] per template
+paraphrases_ar: 20             # [plan] per template
+val_dish_fraction: 0.1         # [plan] of the training dishes, for M2 validation
+
+# ---- stage 1: fine-tune the encoder ----
+encoder: intfloat/multilingual-e5-small   # [plan]
+query_prefix: "query: "                   # [plan]
+passage_prefix: "passage: "               # [plan]
+loss: MultipleNegativesRankingLoss        # [plan]
+batch_size: 32                            # [plan]
+lr: 2.0e-5                                # [plan]
+epochs: 2                                 # [plan] 1 to 2
+hard_negatives: 3                         # [plan] 1 to 3, from the same question's candidates
+
+# ---- stage 2: add M1's embeddings (encoder frozen) ----
+# score = cosine(question, path) + MLP([question vector; mean M1 embedding of path entities])
+stage2:
+  mlp_layers: 2           # [plan]
+  hidden: 256             # [ours]
+  lr: 0.001               # [ours]
+  epochs: 5               # [ours]
+  loss: softmax_cross_entropy_over_candidates   # [plan]
+  m1_embeddings_seed: 0   # [ours] ALWAYS the main 70/30 M1 model, never a 5-fold CV run
+
+seeds: [0, 1, 2]          # [plan]
+
+# Final checkpoint paths go here at gate 3 (Member 3 tells Member 4):
 checkpoints: {}

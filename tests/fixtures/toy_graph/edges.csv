@@ -1,0 +1,15 @@
+edge_id,head,relation,tail,source,source_ref,confidence,status,evidence,split
+e_0992c9e25c62,dish:arab:tabbouleh,contains,ing:900001,llm,toy recipe 1,0.95,extracted,1/2 cup fine bulgur,train
+e_a1145380b82a,dish:arab:tabbouleh,contains,ing:900002,llm,toy recipe 1,0.95,extracted,3 bunches parsley,train
+e_48006d6d8792,dish:arab:tabbouleh,contains,ing:900003,llm,toy recipe 1,0.95,extracted,1/4 cup olive oil,train
+e_9b5b5baee07a,dish:arab:tabbouleh,contains,ing:900006,llm,toy recipe 1,0.95,extracted,juice of 2 lemons,train
+e_eabba3fbbd4b,dish:arab:hummus,contains,ing:900004,llm,toy recipe 2,0.97,extracted,2 cups cooked chickpeas,test
+e_3a4470798900,dish:arab:hummus,contains,ing:900005,llm,toy recipe 2,0.97,extracted,1/3 cup tahini,test
+e_fdfd7929d41e,dish:arab:hummus,may_contain,ing:900006,m1,m1 seed0,0.81,predicted,,test
+e_d23e06afdcac,dish:arab:tabbouleh,has_level,level:fat:medium,aub,toy page 1,1.0,verified,,train
+e_0dfd989ef135,dish:arab:tabbouleh,has_level,level:sugars:low,aub,toy page 1,1.0,verified,,train
+e_58b52aa137bb,dish:arab:hummus,has_level,level:fat:medium,fao,toy page 2,1.0,verified,,test
+e_b58f622f8e1f,ing:900003,has_level,level:fat:high,usda,900003,1.0,verified,,
+e_12953a4cbfb6,ing:900001,in_group,allergen:gluten,manual,allergen_map,1.0,verified,,
+e_46a05f53e590,ing:900005,in_group,allergen:sesame,manual,allergen_map,1.0,verified,,
+e_9d5652251dfa,level:sugars:high,limit_for,cond:diabetes,manual,rules.csv r01,1.0,verified,,

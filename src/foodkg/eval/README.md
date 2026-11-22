@@ -1,0 +1,17 @@
+# foodkg.eval: every number in the report (Member 4)
+
+| Planned module | Does |
+|---|---|
+| `sheet_to_jsonl.py` | convert the test-question Google Sheet export to `questions.jsonl` / `consistency.jsonl` / `unanswerable.jsonl`, checking every field (pytest) |
+| `score.py` | accuracy (`verdict.verdicts_match`; both parts for two-constraint), consistency (same verdict on all 3 rewordings), unsafe-answer rate and allergen split (correct / cautious / unsafe / other wrong), splits by English, Arabic, two-constraint |
+| `traceability.py` | the automatic check on all answers: every cited fact was given to the LLM, and `foodkg.verdict` derives the stated verdict from the cited facts; export 50 shuffled, blinded answers per system to the ratings sheet; agreement on the 20 double-rated answers |
+| `bootstrap.py` | 95% CIs with 1,000 resamples of the questions |
+| `stats.py` | McNemar's test for ours (seed 0) vs each system |
+| `errors.py` | error breakdown of every wrong answer of ours: linking, missing/wrong graph fact, retrieval miss, LLM reasoning, reference error (mostly automatic from run logs and the oracle run) |
+| `tables.py` | write every report table to `tables_dir` (Markdown + CSV) |
+
+Script: `scripts/12_make_tables.py` reads only result files and never calls a model, so it
+runs in seconds on a laptop and must reproduce every table from a clean session at gate 3.
+
+Settings: [`configs/eval.yaml`](../../../configs/eval.yaml). Statistics in plain language:
+[docs/PROJECT.md](../../../docs/PROJECT.md#evaluation-rq3-member-4).

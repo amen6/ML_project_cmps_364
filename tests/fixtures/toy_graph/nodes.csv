@@ -1,0 +1,18 @@
+node_id,type,name,name_ar
+dish:arab:tabbouleh,dish,tabbouleh,تبولة
+dish:arab:hummus,dish,hummus,حمص
+ing:900001,ing,bulgur,
+ing:900002,ing,parsley,
+ing:900003,ing,olive oil,
+ing:900004,ing,chickpeas,
+ing:900005,ing,tahini,
+ing:900006,ing,lemon,
+level:fat:low,level,fat low,
+level:fat:medium,level,fat medium,
+level:fat:high,level,fat high,
+level:sugars:low,level,sugars low,
+level:sugars:medium,level,sugars medium,
+level:sugars:high,level,sugars high,
+allergen:gluten,allergen,gluten,غلوتين
+allergen:sesame,allergen,sesame,سمسم
+cond:diabetes,cond,diabetes,السكري

@@ -1,6 +1,77 @@
-# Where large data lives. In Colab, mount Drive first.
+# Every file in the project has ONE name here. Code asks for it with foodkg.config.path("name").
+# Never hard-code a path in a script or notebook.
+#
+# Two roots:
+#   {repo}  the git repository (small, hand-made or result files that we commit)
+#   {data}  the shared Drive folder P12-data (large, licensed or generated files; never in git)
+#           Default below; override with the environment variable FOODKG_DATA_ROOT.
+# Placeholders like {seed}, {fold}, {system}, {variant} are filled by path(name, seed=0, ...).
+#
+# The full description of every file (owner, columns, who reads it) is in docs/DATA_CONTRACTS.md.
+# If you add a file, add it here AND there in the same pull request.
+
 data_root: /content/drive/MyDrive/P12-data
-raw: ${data_root}/raw
-graph: ${data_root}/graph
-artifacts: ${data_root}/artifacts
-llm_cache: ${data_root}/llm_cache
+
+paths:
+  # ---------- {repo}/data/manual: hand-made inputs, committed ----------
+  arab_dishes:          "{repo}/data/manual/arab_dishes.csv"           # Member 1
+  arab_dish_nutrients:  "{repo}/data/manual/arab_dish_nutrients.csv"   # Member 1
+  allergen_map:         "{repo}/data/manual/allergen_map.csv"          # Member 1
+  aliases:              "{repo}/data/manual/aliases.csv"               # Member 3
+  rules:                "{repo}/data/manual/rules.csv"                 # Member 4
+  split:                "{repo}/data/manual/split.json"                # Member 1, frozen at gate 1
+
+  # ---------- {repo}/data/test: hand-made test sets, frozen at tag gate1-data ----------
+  test_questions:       "{repo}/data/test/questions.jsonl"             # Member 4, test set 1
+  consistency:          "{repo}/data/test/consistency.jsonl"           # Member 4
+  unanswerable:         "{repo}/data/test/unanswerable.jsonl"          # Member 4
+  triples_labeled:      "{repo}/data/test/triples_labeled.csv"         # Member 1, test set 2 (week 2)
+  blind_answers:        "{repo}/data/test/blind_answers_member1.csv"   # Member 1 (week 2)
+
+  # ---------- {data}/raw: downloads and photos, never edited ----------
+  raw_dir:              "{data}/raw"
+  usda_raw_dir:         "{data}/raw/usda_sr_legacy"                    # Member 2, day 0
+  recipe1m_raw_dir:     "{data}/raw/recipe1m"                          # Member 2, when access arrives
+  recipenlg_raw_dir:    "{data}/raw/recipenlg"                         # Member 2, day 0 (stand-in)
+  book_photos_dir:      "{data}/raw/book_photos"                       # Member 1
+  arab_recipes:         "{data}/raw/arab_recipes.csv"                  # everyone types, Member 1 owns
+
+  # ---------- {data}/processed: outputs of scripts 01-03 ----------
+  usda_foods:           "{data}/processed/usda_foods.csv"              # 01, Member 2
+  r1m_dishes:           "{data}/processed/r1m_dishes.parquet"          # 02, Member 2
+  arab_extracted:       "{data}/processed/arab_extracted.jsonl"        # 03, Member 1
+  usda_links:           "{data}/processed/usda_links.csv"              # 03, Member 1
+  passages:             "{data}/processed/passages.jsonl"              # Member 1, text RAG input
+
+  # ---------- {data}/graph: the knowledge graph and M1's outputs ----------
+  nodes:                "{data}/graph/nodes.csv"                       # 04, Member 1
+  edges:                "{data}/graph/edges.csv"                       # 04, Member 1 (graph v0)
+  node_features:        "{data}/graph/node_features.pt"                # 05, Member 2
+  m1_triple_scores:     "{data}/graph/m1_triple_scores.csv"            # 07, Member 2 (5-fold, out-of-fold)
+  m1_level_predictions: "{data}/graph/m1_level_predictions.csv"        # 07, Member 2
+  edges_repaired:       "{data}/graph/edges_repaired.csv"              # 07, Member 2
+
+  # ---------- {data}/artifacts: checkpoints (save often, Colab times out) ----------
+  m1_dir:               "{data}/artifacts/m1/seed{seed}"               # main 70/30 model
+  m1_model:             "{data}/artifacts/m1/seed{seed}/model.pt"
+  m1_node_embeddings:   "{data}/artifacts/m1/seed{seed}/node_embeddings.pt"  # what M2 uses
+  m1_cv_dir:            "{data}/artifacts/m1/cv/fold{fold}"            # 5-fold runs: NEVER feed to M2
+  m2_dir:               "{data}/artifacts/m2/seed{seed}"
+  m2_encoder:           "{data}/artifacts/m2/seed{seed}/encoder"       # stage 1
+  m2_fusion:            "{data}/artifacts/m2/seed{seed}/fusion.pt"     # stage 2
+  text_rag_index:       "{data}/artifacts/text_rag/index.pt"           # Member 3
+  llm_cache:            "{data}/llm_cache"                             # Member 3, llm.py disk cache
+
+  # ---------- {data}/m2_data: generated training questions (training dishes only) ----------
+  m2_train:             "{data}/m2_data/m2_train.jsonl"                # 08, Member 3
+  m2_val:               "{data}/m2_data/m2_val.jsonl"                  # 08, Member 3
+
+  # ---------- {repo}/results: small result files, committed ----------
+  run_file:             "{repo}/results/runs/{system}_seed{seed}.jsonl"           # 11, Member 4
+  retrieval_run:        "{repo}/results/runs/retrieval_{variant}_seed{seed}.jsonl" # 10, Member 3
+  m1_levels_json:       "{repo}/results/m1/m1_levels.json"             # Member 2
+  m1_links_json:        "{repo}/results/m1/m1_links.json"              # Member 2
+  m1_errors_json:       "{repo}/results/m1/m1_errors.json"             # Member 2
+  tables_dir:           "{repo}/results/tables"                        # 12, Member 4
+  ratings:              "{repo}/results/ratings/traceability_ratings.csv"  # Member 4
+  examples:             "{repo}/results/examples.md"                   # Member 1
