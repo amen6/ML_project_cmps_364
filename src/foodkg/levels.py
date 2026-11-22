@@ -1,10 +1,27 @@
-"""Nutrient level cutoffs per 100 g (UK front-of-pack criteria for foods).
+"""Nutrient levels: grams per 100 g -> "low", "medium" or "high".
 
-Check these against the UK guidance linked in the P12 description before relying on them.
-Owner: Member 1. Used by graph building (1), M1 labels (2), and the text RAG passages (3).
+These are the UK front-of-pack traffic-light criteria for FOODS (not drinks), per 100 g.
+They are the same criteria behind the Recipe1M+ ``fsa_lights_per100g`` labels, so our
+Arab-dish labels (from the AUB and FAO tables) and the Recipe1M+ training labels match.
+
+    Nutrient        Low            Medium              High
+    fat             <= 3.0 g       > 3.0 to 17.5 g     > 17.5 g
+    saturated fat   <= 1.5 g       > 1.5 to 5.0 g      > 5.0 g
+    sugars          <= 5.0 g       > 5.0 to 22.5 g     > 22.5 g
+    salt            <= 0.3 g       > 0.3 to 1.5 g      > 1.5 g
+
+Most tables give sodium, not salt: salt = sodium x 2.5.
+
+Owner: Member 1. Used by: graph building (Member 1), Recipe1M+ label checks (Member 2),
+text RAG passages (Member 1 writes them, Member 3 indexes them).
 """
 
+from __future__ import annotations
+
+import math
+
 NUTRIENTS = ("fat", "saturated_fat", "sugars", "salt")
+LEVELS = ("low", "medium", "high")
 
 # (low upper bound, high lower bound) in grams per 100 g:
 # value <= low -> "low"; value > high -> "high"; otherwise "medium".
@@ -17,12 +34,29 @@ CUTOFFS = {
 
 SALT_PER_SODIUM = 2.5
 
+# Recipe1M+ nutrition file: traffic-light colours -> our level names, and its nutrient keys
+# -> our nutrient names. Member 2: check both against the downloaded file before relying on them.
+FSA_LIGHT_TO_LEVEL = {"green": "low", "orange": "medium", "red": "high"}
+R1M_NUTRIENT_KEYS = {"fat": "fat", "saturates": "saturated_fat", "sugars": "sugars", "salt": "salt"}
+
 
 def sodium_to_salt(sodium_g: float) -> float:
+    """Salt in grams from sodium in grams (salt = sodium x 2.5)."""
     return sodium_g * SALT_PER_SODIUM
 
 
-def level_of(nutrient: str, grams_per_100g: float) -> str:
+def level_of(nutrient: str, grams_per_100g: float | None) -> str | None:
+    """Level for a value per 100 g. Returns None when the value is missing.
+
+    A missing value means "the table does not report it": that dish gets NO level for that
+    nutrient (no edge, no label), and no test question asks about it. Never guess a level.
+    """
+    if nutrient not in CUTOFFS:
+        raise ValueError(f"unknown nutrient {nutrient!r}; expected one of {NUTRIENTS}")
+    if grams_per_100g is None or (isinstance(grams_per_100g, float) and math.isnan(grams_per_100g)):
+        return None
+    if grams_per_100g < 0:
+        raise ValueError(f"negative amount for {nutrient}: {grams_per_100g}")
     low, high = CUTOFFS[nutrient]
     if grams_per_100g <= low:
         return "low"

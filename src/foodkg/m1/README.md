@@ -1,0 +1,42 @@
+# foodkg.m1: M1, the graph neural network (Member 2)
+
+One R-GCN encoder with two heads:
+- a **level head** predicts each dish's four nutrient levels (low/medium/high) from its ingredients;
+- a **DistMult link head** scores `contains` triples, to remove wrong ones and propose missing ones.
+
+Plain-language explanation and the research question it answers (RQ1): [docs/PROJECT.md](../../../docs/PROJECT.md#m1-the-gnn-member-2).
+Settings: [`configs/m1.yaml`](../../../configs/m1.yaml).
+
+| Planned module | Does |
+|---|---|
+| `model.py` | `RGCNEncoder` (2 × `RGCNConv`, hidden 128, ReLU, dropout 0.2), `LevelHead` (MLP → 4 × 3 logits), `DistMultHead` (score = sum(head × relation × tail)) |
+| `baselines.py` | most-frequent level; **MLP** on the mean of the ingredients' features (same inputs, no graph); **DistMult alone** (no GNN layers); **USDA calculator** (grams × USDA values per 100 g of dish → same thresholds) |
+| `folds.py` | the 5 folds: error-detection folds over each Arab dish's extracted triples, level folds over dishes (DECISIONS R8); corruption injection (10% swapped for random and for similar ingredients) |
+| `train.py` | training loop: Adam, class-weighted cross-entropy per nutrient with missing labels masked, Arab dishes ~20% of the level loss, 5 random-ingredient negatives per edge, early stopping on validation macro-F1, checkpoint every 10 epochs, `--resume` |
+| `metrics.py` | macro-F1 per nutrient, filtered MRR and Hits@10, AUC |
+| `repair.py` | threshold = best F1 on corruptions; mark low triples `removed`; add strong replacements (`predicted`) and top missing ingredients (`may_contain`); write predicted levels |
+
+Scripts: `05_node_features.py`, `06_train_m1.py`, `07_detect_repair.py`.
+
+## Runs you will make
+
+| Run | Command | Used for |
+|---|---|---|
+| baselines | `06_train_m1.py --model most_frequent / mlp / distmult` | RQ1 comparisons (run these **first**) |
+| main | `06_train_m1.py --mode main --seed k` (k = 0, 1, 2) | held-out levels, link prediction, **the embeddings M2 uses (seed 0)**, the system's predicted levels |
+| CV | `06_train_m1.py --mode cv --fold f` (f = 0..4) | out-of-fold triple scores (error detection) and cross-validated levels |
+| Arab only | `06_train_m1.py --mode arab_only` | "how much does Recipe1M+ help?" |
+
+## Watch out (leakage, docs/LEAKAGE.md)
+
+- Dish levels are **labels, never edges** (`schema.in_gnn_graph`).
+- Test-dish levels are hidden in the main run. Validation = 10% of Recipe1M+ + 10 Arab training dishes.
+- Tune (the 8-setting grid, the threshold) on validation and corruptions only, never on
+  `triples_labeled` or test dishes.
+- Give M2 **only** `m1_node_embeddings` from the main run, seed 0; never a CV fold.
+- If M1 does not beat the MLP on Arab dishes, report it honestly: it measures how far learning
+  from Western recipes transfers. Error detection still uses the GNN.
+
+Tests to add (skip without torch: `pytest.importorskip("torch")`): the PyG graph has no dish
+`has_level` edges; held-out edges and their reverses are gone; a 2-epoch run on the toy
+graph lowers the loss; a checkpoint saved and resumed gives the same weights.

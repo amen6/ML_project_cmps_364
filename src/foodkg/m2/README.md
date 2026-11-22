@@ -1,0 +1,26 @@
+# foodkg.m2: M2, the trained retriever (Member 3)
+
+Ranks every candidate graph path for a question and passes the top 5 to the LLM.
+Plain-language explanation and RQ2: [docs/PROJECT.md](../../../docs/PROJECT.md#m2-the-retriever-member-3).
+Settings: [`configs/m2.yaml`](../../../configs/m2.yaml).
+
+| Planned module | Does |
+|---|---|
+| `templates.py` | ~50 question templates per type (level, allergen, suitability, two-constraint) with slots `{dish}`, `{condition}`, `{allergen}`, `{nutrient}` |
+| `gen_questions.py` | paraphrase each template 20× EN + 20× AR with `foodkg.llm`, **then** fill names in code (Arabic names from `aliases.csv`); gold paths from `foodkg.verdict`; **training dishes only**; 10% of them for validation |
+| `rankers.py` | one interface, four rankers: `BM25Ranker` (keyword rules over path sentences, with alias expansion), `EncoderRanker` (untrained e5-small), `M2Stage1Ranker`, `M2Stage2Ranker`. Each: `rank(question, paths) -> list of (path, score)` |
+| `train.py` | stage 1: MultipleNegativesRankingLoss, "query: "/"passage: " prefixes, 1–3 hard negatives from the same question's candidates, batch 32, lr 2e-5, 1–2 epochs. Stage 2: freeze encoder; score = cosine + 2-layer MLP([question vector; mean M1 embedding of the path's entities]); softmax cross-entropy over the question's candidates |
+| `metrics.py` | Recall@5 (a hit only when **all** gold paths are in the top 5) |
+
+Scripts: `08_gen_m2_data.py`, `09_train_m2.py`, `10_eval_retrieval.py`.
+
+## Watch out (leakage, docs/LEAKAGE.md)
+
+- `08_gen_m2_data.py` must **fail** if any test dish from `split.json` appears.
+- M1 embeddings: `m1_node_embeddings` with seed 0 from the main run only (`stage2.m1_embeddings_seed`).
+- Every variant passes exactly k = 5 paths, so only ranking quality differs.
+- Stage 1 alone is the "M2 without M1 embeddings" ablation; the untrained encoder is the
+  "without fine-tuning" ablation. No extra runs needed.
+
+Tests to add: no test dish in generated questions; Recall@5 on a hand-made 3-question case;
+all rankers return the same paths, only reordered.

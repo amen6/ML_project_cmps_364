@@ -54,3 +54,18 @@ Rate 55 traceability answers (each member)	everyone	Gate 3
 Draft report sections (each owner)	everyone	Submission
 Review another member's section; rehearse	everyone	Submission
 Clean repo, tag v1.0, submit	member-4	Submission
+Day 0: create the Drive folder P12-data and share it with the team (Editors)	member-1	Gate 1
+Day 0: request Recipe1M+ access (university email) and borrow the AUB tables book	member-1	Gate 1
+Post nutrient counts per dish (which of the 4 nutrients the tables report) to the team	member-1	Gate 1
+Note whether recipes give grams or household measures; send grams per ingredient to Member 2	member-1	Gate 2
+Check Member 4's rules.csv	member-1	Gate 1
+Day 0: download RecipeNLG and USDA SR Legacy into P12-data/raw	member-2	Gate 1
+Spot-check 20 Recipe1M+ recipes: fsa_lights_per100g vs levels.py	member-2	Gate 1
+Count real extraction errors caught and fixed; CV levels; M1 vs USDA calculator	member-2	Gate 3
+Day 0: try vLLM with the AWQ checkpoint in a separate session; freeze the backend	member-3	Gate 1
+retrieve.py: question -> entities -> candidates -> top 5, ranker as a parameter	member-3	Gate 2
+Day 0: send the plan to the instructor and confirm the deep learning scope	member-4	Gate 1
+Report agreement on Member 1's 40 blind answers; log any reference fixed	member-4	Gate 2
+Optional: AUB nutrition faculty member reviews 20 reference answers	member-4	Gate 2
+Type a quarter of the Arab recipes (Thu Nov 19 - Fri Nov 20)	everyone	Gate 1
+Run your review partner's scripts once from a fresh Colab session (backup)	everyone	Gate 2

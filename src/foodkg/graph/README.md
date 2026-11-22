@@ -1,0 +1,32 @@
+# foodkg.graph: the knowledge graph, three ways
+
+One graph, stored as two CSV files (`nodes`, `edges`), read three ways by three owners:
+
+| Planned module | Does | Owner |
+|---|---|---|
+| `build.py` | combine the manual CSVs, extraction, USDA and Recipe1M+ into `nodes.csv` and `edges.csv` (script 04). Every row passes `schema.validate_edge` | 1 |
+| `io.py` | `load_graph(nodes_path, edges_path, drop_removed=True)` → pandas frames / networkx graph; the one loader everyone uses | 1 (Member 2 helps) |
+| `to_pyg.py` | build the PyTorch Geometric graph for M1: only edges where `schema.in_gnn_graph()` is true, plus reverse edges (6 relation types); dish levels become **labels with masks**, never edges | 2 |
+| `paths.py` | list every schema path of up to 3 hops from the linked entities (cap 300), each as a sentence that keeps its edge ids (the *path* object in DATA_CONTRACTS §9) | 3 |
+
+No graph database: CSV + networkx for paths + PyG for training.
+
+## The schema (details in [docs/DATA_CONTRACTS.md §5](../../../docs/DATA_CONTRACTS.md#5-the-knowledge-graph-datagraph))
+
+```
+dish --contains--> ingredient --in_group--> allergen
+dish --has_level--> level <--has_level-- ingredient
+level --limit_for / avoid_for--> condition
+dish --may_contain--> ingredient          (M1 prediction, shown as predicted)
+```
+
+Path examples `paths.py` must produce:
+- dish contains ingredient in_group allergen → *"Hummus contains tahini. Tahini is in the sesame group."*
+- dish has_level level limit_for condition → *"Kibbeh has saturated fat: high. Saturated fat: high is a limit for heart disease."*
+
+## Watch out
+
+- **Never** put dish `has_level` edges into the PyG graph (`schema.in_gnn_graph` says no).
+- Link prediction removes held-out `contains` edges **and** their reverses.
+- Repair never deletes rows: it sets `status=removed`. Systems drop removed rows when answering.
+- Build everything first on the toy graph in `tests/fixtures/toy_graph/`.

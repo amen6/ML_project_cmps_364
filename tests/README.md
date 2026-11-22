@@ -1,0 +1,24 @@
+# tests/: pytest
+
+```bash
+pytest -q            # everything (a few seconds, no GPU, no Drive, no torch)
+pytest -q -k verdict # only tests whose name contains "verdict"
+```
+
+CI runs these on Python 3.10 and 3.12 on every pull request. A red X means don't merge.
+
+| File | Tests |
+|---|---|
+| `test_shared.py` | `schema` (ids, edge ids frozen, GNN-graph rule, `validate_edge` on the toy graph), `levels` (cutoffs, missing values), `verdict` (worst rule wins, missing levels, allergen, two-constraint, normalisation) |
+| `test_config.py` | `config.path` fills placeholders and honours `FOODKG_DATA_ROOT`; every config loads; every path name is documented in `docs/DATA_CONTRACTS.md` |
+| `fixtures/toy_graph/` | a tiny graph with **invented** ids and values ([README](fixtures/README.md)) |
+
+## Adding tests
+
+- Test anything another member depends on: formats, ids, verdicts, the split, "no test dish
+  in training data".
+- Tests must run without a GPU, Drive or internet. Tests that need torch or PyG start with
+  `torch = pytest.importorskip("torch")` so CI skips them instead of failing.
+- Use the toy graph or a tiny fixture you add in `fixtures/`, never real data from Drive.
+- Name files `test_<module>.py`; a fake LLM (a function returning a fixed JSON string) is
+  enough to test the answer step.

@@ -6,6 +6,10 @@ Repo: https://github.com/amen6/ML_project_cmps_364 (private, free plan, collabor
 
 ## Part A: Setup (do once, about 1 hour)
 
+> **Status (Nov 22):** steps 1–3 are done (commit `53e99f6`, then the review commit that added
+> the docs and fixes). Steps 4–7 are still to check. This part is kept as a record and for
+> re-creating the repo if ever needed.
+
 ### 1. Put the skeleton into your repo
 
 On your computer, in a terminal (Git Bash on Windows):
@@ -29,8 +33,8 @@ ls -a            # you should see .github  .gitignore  src  scripts  tests ...
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-ruff check src tests scripts
-pytest -q                          # should say 5 passed
+ruff check src tests scripts demo
+pytest -q                          # every test should pass
 ```
 
 ### 3. First push (the only direct push to main, ever)
@@ -105,20 +109,21 @@ Close the issues for tasks that are already done.
 
 ### Gate 1: Tue Nov 24 (test set frozen, skeleton runs end to end)
 1. Merge everything that's approved and green.
-2. In a fresh Colab, clone `main`, run `pytest -q`, and run the 10-dish skeleton.
-3. Tag it:
+2. In a fresh Colab, clone `main`, run `python scripts/00_check_env.py`, `pytest -q`, and the 10-dish skeleton.
+3. Check the freeze list: `data/manual/split.json`, `data/test/questions.jsonl`, `consistency.jsonl`, `unanswerable.jsonl` exist and are reviewed.
+4. Tag it:
    ```bash
    git checkout main && git pull
    git tag -a gate1-data -m "Gate 1: test set and split frozen"
    git push origin gate1-data
    ```
-4. From now on, `data/test/` and `split.json` are frozen. Any change needs the whole team's agreement and a note in the report.
-5. Close the Gate 1 milestone, and move unfinished issues to Gate 2.
+5. From now on, `data/test/` and `split.json` are frozen. Any change needs the whole team's agreement and a note in the report.
+6. Close the Gate 1 milestone, and move unfinished issues to Gate 2.
 
 ### Gate 2: Tue Dec 1 (full pipeline runs end to end)
 1. Merge, run `11_run_systems.py` for all four systems from a fresh session.
 2. Tag `gate2-pipeline` (same commands, new name).
-3. Record the LLM decision (keep Qwen or move to a paid API) in an issue, so it's documented.
+3. Record the LLM decision (keep Qwen or move to a paid API) in `docs/DECISIONS.md` (open question O7).
 
 ### Gate 3: Tue Dec 8 (results frozen)
 1. From a fresh Colab, regenerate every table (`12_make_tables.py`) and check that they match.

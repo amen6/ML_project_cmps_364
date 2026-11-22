@@ -1,0 +1,21 @@
+# Evaluation settings. Owner: Member 4. Read with foodkg.config.load_config("eval").
+systems: [llm_only, text_rag, graph_rag_untrained, ours]   # the four systems (RQ3)
+ablations: [ours_before_repair, ours_m2_stage1_only, ours_predicted_levels]
+oracle: oracle_gold_paths     # the LLM gets the gold paths: upper bound for the answer step
+primary_seed: 0               # McNemar's test uses ours with seed 0; seeds 1-2 in the appendix
+seeds: [0, 1, 2]
+bootstrap_resamples: 1000     # 95% CIs over questions
+ci_level: 0.95
+top_k: 5
+splits_reported: [english, arabic, two_constraint]
+
+test_set:
+  questions: 200              # ~50 per type: level, allergen, suitability, two_constraint
+  arabic: 50
+  consistency_questions: 30   # x 3 rewordings each
+  unanswerable: 20
+  blind_answers_member1: 40
+
+traceability:
+  human_sample_per_system: 50
+  ratings_per_member: 55      # 50 first ratings + 5 second ratings

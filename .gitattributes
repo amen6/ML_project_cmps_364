@@ -1,0 +1,14 @@
+# Store every text file with LF line endings, on every operating system.
+# Without this, Windows checkouts turn files into CRLF: bash scripts break
+# ("$'\r': command not found") and every file shows up as modified.
+* text=auto eol=lf
+
+# Binary files: never touch them.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.pt binary
+*.parquet binary
+*.xlsx binary
+*.zip binary
