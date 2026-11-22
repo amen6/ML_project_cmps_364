@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets: never commit tokens or API keys
+.env
+*.key
+secrets*.json
+
+# Large or licensed data: lives in the Drive folder P12-data, never in git
+data/raw/
+data/graph/*
+!data/graph/.gitkeep
+*.parquet
+*.pt
+*.pth
+*.bin
+*.safetensors
+artifacts/
+.cache/
+llm_cache/
+wandb/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

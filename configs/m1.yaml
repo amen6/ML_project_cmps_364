@@ -1,0 +1,13 @@
+# M1 (R-GCN) starting settings, from the plan. Owner: Member 2.
+hidden: 128
+layers: 2
+dropout: 0.2
+lr: 0.001
+epochs: 200
+arab_loss_weight: 0.2
+negatives_per_edge: 5
+seeds: [0, 1, 2]
+grid:
+  hidden: [64, 128]
+  layers: [1, 2]
+  lr: [0.001, 0.0003]

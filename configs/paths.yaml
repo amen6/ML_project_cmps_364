@@ -1,0 +1,6 @@
+# Where large data lives. In Colab, mount Drive first.
+data_root: /content/drive/MyDrive/P12-data
+raw: ${data_root}/raw
+graph: ${data_root}/graph
+artifacts: ${data_root}/artifacts
+llm_cache: ${data_root}/llm_cache

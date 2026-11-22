@@ -1,0 +1,56 @@
+title	member	milestone
+List ~100 Arab dishes (arab_dishes.csv) and make split.json (70/30, seed 42)	member-1	Gate 1
+Transcribe AUB/FAO tables and recipes (photo + OCR), second member checks numbers	member-1	Gate 1
+Enter fat, saturated fat, sugars, sodium per 100 g (arab_dish_nutrients.csv)	member-1	Gate 1
+Extraction prompt + 03_extract_arab.py on all Arab recipes	member-1	Gate 1
+USDA linking (rapidfuzz + embeddings, LLM picks one)	member-1	Gate 1
+allergen_map.csv for every Arab-dish ingredient	member-1	Gate 1
+04_build_graph.py: nodes.csv + edges.csv (graph v0), pytest passes	member-1	Gate 1
+Label 200 extracted contains triples (triples_labeled.csv)	member-1	Gate 2
+Link test questions to gold_edge_ids (with Member 4)	member-1	Gate 2
+passages.jsonl for text RAG (recipes, table rows, rule sentences, level cutoffs)	member-1	Gate 2
+Answer 40 blind test questions	member-1	Gate 2
+Gradio demo (demo/app.py)	member-1	Gate 3
+Three worked examples in results/examples.md + 2-minute backup video	member-1	Gate 3
+01_prepare_usda.py: usda_foods.csv	member-2	Gate 1
+02_prepare_recipes.py: r1m_dishes.parquet (RecipeNLG stand-in until access)	member-2	Gate 1
+05_node_features.py: e5-small embeddings for every node	member-2	Gate 1
+to_pyg.py: PyG graph with reverse edges and masks (dish levels are labels only)	member-2	Gate 1
+Baselines (most-frequent, MLP) + first R-GCN training with --resume	member-2	Gate 1
+M1 on joint graph with 8-setting grid, USDA features, Arab loss weight	member-2	Gate 2
+Link prediction: MRR and Hits@10 vs DistMult alone	member-2	Gate 2
+Error detection with 5 folds (m1_triple_scores.csv) + CV level predictions	member-2	Gate 2
+07_detect_repair.py: edges_repaired.csv, may_contain, m1_level_predictions.csv	member-2	Gate 2
+USDA calculator baseline	member-2	Gate 2
+First node_embeddings.pt to Member 3	member-2	Gate 2
+Final M1 + baselines, seeds 0-2, with and without Recipe1M+	member-2	Gate 3
+llm.py with disk cache, Qwen2.5-7B 4-bit on T4, backend frozen	member-3	Gate 1
+aliases.csv (3+ aliases per dish, conditions, allergens)	member-3	Gate 1
+link.py: Arabic normalization + exact then fuzzy (>=90) matching	member-3	Gate 1
+paths.py: schema paths up to 3 hops (cap 300) as sentences with edge ids	member-3	Gate 1
+gen_questions.py: ~50 templates x 20 EN + 20 AR paraphrases	member-3	Gate 1
+qa/prompt.py + answer.py: numbered facts in, JSON verdict out	member-3	Gate 1
+Walking skeleton with Member 4	member-3	Gate 1
+08_gen_m2_data.py: m2_train.jsonl, m2_val.jsonl (training dishes only)	member-3	Gate 2
+M2 stage 1: fine-tune e5-small, Recall@5 on validation	member-3	Gate 2
+BM25 and untrained rankers behind the same interface	member-3	Gate 2
+text_rag/index.py + retrieve.py	member-3	Gate 2
+M2 stage 2 (M1 fusion), seeds 0-2	member-3	Gate 3
+10_eval_retrieval.py + final checkpoints in configs/m2.yaml	member-3	Gate 3
+Repository skeleton, CI, board	member-4	Gate 1
+rules.csv + one-page verdict guide	member-4	Gate 1
+200 test questions + 30 consistency (x3) + 20 unanswerable	member-4	Gate 1
+Sheet-to-JSONL converter with pytest; llm_only.py on 10 questions	member-4	Gate 1
+Walking skeleton with Member 3	member-4	Gate 1
+Tag gate1-data (test files and split frozen)	member-4	Gate 1
+text_rag.py, graph_rag.py, 11_run_systems.py with flags	member-4	Gate 2
+score.py, bootstrap.py, 12_make_tables.py	member-4	Gate 2
+Gate 2: all four systems answer the full test set; LLM decision	member-4	Gate 2
+All runs: systems, ablations, consistency, unanswerable, oracle	member-4	Gate 3
+Traceability: export 50 blinded answers per system + automatic check	member-4	Gate 3
+Unsafe-answer rate, allergen split, error breakdown	member-4	Gate 3
+Tables with CIs and McNemar; tag gate3-results	member-4	Gate 3
+Rate 55 traceability answers (each member)	everyone	Gate 3
+Draft report sections (each owner)	everyone	Submission
+Review another member's section; rehearse	everyone	Submission
+Clean repo, tag v1.0, submit	member-4	Submission

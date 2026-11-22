@@ -1,0 +1,3 @@
+# Full environment for Colab/Kaggle (torch is already installed there).
+# Member 3 pins exact versions on day 0 (pip freeze) once the LLM backend is frozen.
+-e .[gnn,llm,demo,eval,dev]

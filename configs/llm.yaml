@@ -1,0 +1,6 @@
+# Frozen on day 0. Never change mid-project. Owner: Member 3.
+model: Qwen/Qwen2.5-7B-Instruct
+quantization: 4bit
+temperature: 0
+max_new_tokens: 200
+backend: hf   # hf (batched transformers + bitsandbytes) or vllm (AWQ), whichever worked on day 0

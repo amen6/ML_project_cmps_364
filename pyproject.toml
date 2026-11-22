@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "foodkg"
+version = "0.1.0"
+description = "P12: Food and Health Knowledge Graph with a GNN (M1) and a trained retriever (M2)"
+requires-python = ">=3.10"
+# Light core only, so CI installs in seconds. Heavy libraries are optional extras.
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "networkx",
+    "rapidfuzz",
+    "pyyaml",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+gnn = ["torch", "torch_geometric"]
+llm = ["transformers", "accelerate", "bitsandbytes", "sentence-transformers", "rank_bm25"]
+demo = ["gradio"]
+eval = ["scikit-learn", "statsmodels"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

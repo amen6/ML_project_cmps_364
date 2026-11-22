@@ -1,0 +1,12 @@
+# M2 (retriever) settings, from the plan. Owner: Member 3.
+encoder: intfloat/multilingual-e5-small
+batch_size: 32
+lr: 2.0e-5
+epochs: 2
+hard_negatives: 3
+top_k: 5
+max_paths_per_question: 300
+max_hops: 3
+seeds: [0, 1, 2]
+# Final checkpoint paths go here at gate 3:
+checkpoints: {}
