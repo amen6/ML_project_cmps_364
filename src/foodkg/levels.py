@@ -1,8 +1,10 @@
 """Nutrient levels: grams per 100 g -> "low", "medium" or "high".
 
-These are the UK front-of-pack traffic-light criteria for FOODS (not drinks), per 100 g.
-They are the same criteria behind the Recipe1M+ ``fsa_lights_per100g`` labels, so our
-Arab-dish labels (from the AUB and FAO tables) and the Recipe1M+ training labels match.
+These are the UK front-of-pack traffic-light criteria for FOODS (not drinks), per 100 g, from
+the Department of Health / FSA "Guide to creating a front of pack nutrition label" (2016).
+Every label in the project goes through this one function, whatever its source (Lebanese
+University measurements, the AUB book, our recipe calculator, USDA FNDDS), so all labels mean
+the same thing.
 
     Nutrient        Low            Medium              High
     fat             <= 3.0 g       > 3.0 to 17.5 g     > 17.5 g
@@ -10,10 +12,12 @@ Arab-dish labels (from the AUB and FAO tables) and the Recipe1M+ training labels
     sugars          <= 5.0 g       > 5.0 to 22.5 g     > 22.5 g
     salt            <= 0.3 g       > 0.3 to 1.5 g      > 1.5 g
 
-Most tables give sodium, not salt: salt = sodium x 2.5.
+Tables give sodium, not salt: salt = sodium x 2.5 (sodium in mg: salt g = mg x 2.5 / 1000).
+Use the sodium column even when a table also prints salt: the LU salt column is rounded down
+to one decimal (docs/DECISIONS.md, D5).
 
-Owner: Member 1. Used by: graph building (Member 1), Recipe1M+ label checks (Member 2),
-text RAG passages (Member 1 writes them, Member 3 indexes them).
+Owner: Member 1. Used by: graph building (Member 1), FNDDS and calculator labels (Member 2),
+text RAG passages (Member 1 writes them, Member 3 indexes them), test references (Member 4).
 """
 
 from __future__ import annotations
@@ -34,15 +38,20 @@ CUTOFFS = {
 
 SALT_PER_SODIUM = 2.5
 
-# Recipe1M+ nutrition file: traffic-light colours -> our level names, and its nutrient keys
-# -> our nutrient names. Member 2: check both against the downloaded file before relying on them.
-FSA_LIGHT_TO_LEVEL = {"green": "low", "orange": "medium", "red": "high"}
-R1M_NUTRIENT_KEYS = {"fat": "fat", "saturates": "saturated_fat", "sugars": "sugars", "salt": "salt"}
-
 
 def sodium_to_salt(sodium_g: float) -> float:
     """Salt in grams from sodium in grams (salt = sodium x 2.5)."""
     return sodium_g * SALT_PER_SODIUM
+
+
+def sodium_mg_to_salt_g(sodium_mg: float | None) -> float | None:
+    """Salt in grams from sodium in milligrams, the unit every table we use prints.
+
+    None (not reported) stays None, so it can never turn into a fake "low".
+    """
+    if sodium_mg is None or (isinstance(sodium_mg, float) and math.isnan(sodium_mg)):
+        return None
+    return sodium_mg * SALT_PER_SODIUM / 1000.0
 
 
 def level_of(nutrient: str, grams_per_100g: float | None) -> str | None:

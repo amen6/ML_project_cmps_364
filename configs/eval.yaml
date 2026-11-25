@@ -15,6 +15,12 @@ test_set:
   consistency_questions: 30   # x 3 rewordings each
   unanswerable: 20
   blind_answers_member1: 40
+  max_share_one_verdict: 0.6  # within each question type, where the 30 dishes allow it (D14)
+
+# M1 level results (RQ1): every table shows accuracy AND macro-F1 next to the most-frequent
+# baseline, because the 30 test dishes are 89% majority class (docs/VALIDATION.md, D8).
+level_metrics: [macro_f1, accuracy]
+single_class_on_arab_test: [sugars]  # all 30 test dishes are low: report accuracy only
 
 traceability:
   human_sample_per_system: 50

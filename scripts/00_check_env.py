@@ -99,7 +99,7 @@ def main() -> None:
             continue
         p = config.path(key)
         state = "exists " if p.exists() else "not yet"
-        r.line("OK" if p.exists() else "WARN", f"{key:<22} {state}  {p}")
+        r.line("OK" if p.exists() else "WARN", f"{key:<24} {state}  {p}")
 
     print(f"\n{r.failures} required check(s) failed.")
     if args.strict and r.failures:

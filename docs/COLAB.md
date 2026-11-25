@@ -18,6 +18,19 @@ which Colab cannot open by a fixed path. So each member does this once:
 See [CONTRIBUTING.md](../CONTRIBUTING.md#working-from-colab): a fine-grained token limited to
 this repository, saved as `GH_TOKEN` in Colab **Secrets** (the key icon). Never paste it in a cell.
 
+### c. The downloads (Member 2, once, day 0)
+Three public downloads go into `P12-data/raw/` ([DATASETS.md](DATASETS.md) has the links):
+
+| Download | Unzip or save to (path name) |
+|---|---|
+| FoodData Central → "SR Legacy April 2018 (CSV)" | `raw/usda_sr_legacy/` (`usda_raw_dir`) |
+| FoodData Central → "FNDDS 2021-2023 (CSV)" | `raw/fndds_2021_2023/` (`fndds_raw_dir`) |
+| ARS FNDDS 2021–2023 page → "Ingredient Nutrient Values" | `raw/fndds_ars/ingredient_nutrient_values.xlsx` (`fndds_ingredient_values`) |
+
+In Colab you can `!wget` the link copied from the download page straight into the Drive
+folder, then `!unzip -q` it there. Keep the zip's own folder structure; script 01 finds the
+CSVs inside. Then `python scripts/00_check_env.py` shows OK for each.
+
 ## 2. Start of every Colab session
 
 ```python

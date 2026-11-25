@@ -1,0 +1,15 @@
+# Issue titles made obsolete by the data plan of Nov 25 (docs/DECISIONS.md D1-D18).
+# tools/setup_github.sh closes any OPEN issue with exactly one of these titles.
+02_prepare_recipes.py: r1m_dishes.parquet (RecipeNLG stand-in until access)
+Day 0: download RecipeNLG and USDA SR Legacy into P12-data/raw
+Day 0: request Recipe1M+ access (university email) and borrow the AUB tables book
+Day 0: send the plan to the instructor and confirm the deep learning scope
+Enter fat, saturated fat, sugars, sodium per 100 g (arab_dish_nutrients.csv)
+Final M1 + baselines, seeds 0-2, with and without Recipe1M+
+List ~100 Arab dishes (arab_dishes.csv) and make split.json (70/30, seed 42)
+Note whether recipes give grams or household measures; send grams per ingredient to Member 2
+Post nutrient counts per dish (which of the 4 nutrients the tables report) to the team
+Spot-check 20 Recipe1M+ recipes: fsa_lights_per100g vs levels.py
+Transcribe AUB/FAO tables and recipes (photo + OCR), second member checks numbers
+Type a quarter of the Arab recipes (Thu Nov 19 - Fri Nov 20)
+USDA calculator baseline

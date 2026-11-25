@@ -1,0 +1,105 @@
+book_no,book_code,name_en,name_translit,section,decision,dish_slug,reason
+1,SAWR,Basic white sauce,Salsa baida,cereals_pulses,excluded_scope,,basic component (white sauce); used only as a sub-recipe of other recipes
+2,MCCR,Macaroni and cheese,Macaroni ma'jibn,cereals_pulses,excluded_scope,,Western pasta dish
+3,MCMR,Macaroni and meat,Macaroni ma'lahm,cereals_pulses,excluded_scope,,Western pasta dish
+4,MCFR,Macaroni and frankfurter,Macaroni ma'makanek,cereals_pulses,excluded_scope,,Western pasta dish
+5,SPMR,Spaghetti and meat,Macaroni (Italieh) ma'lahm,cereals_pulses,excluded_scope,,Western pasta dish
+6,HERR,Hreese,Hreese,cereals_pulses,train,hreeseh,Arab dish with a book recipe; training labels: book fat + calculated values
+7,PRAR,Leeks and rice,Barasia ma'ruz,cereals_pulses,train,barasia_bi_ruz,Arab dish with a book recipe; training labels: book fat + calculated values
+8,SAFR,Quince and rice,Safarjal ma'ruz,cereals_pulses,train,safarjal_bi_ruz,Arab dish with a book recipe; training labels: book fat + calculated values
+9,RIPR,Rice,Ruz mufalfal,cereals_pulses,train,ruz_mfalfal,Arab dish with a book recipe; training labels: book fat + calculated values
+10,PURR,Rice pudding,Ruz b'halib,cereals_pulses,train,ruz_bi_halib,Arab dish with a book recipe; training labels: book fat + calculated values
+11,RBDR,Rice with chickpeas,Ruz b'dfeen,cereals_pulses,train,ruz_bi_dfeen,Arab dish with a book recipe; training labels: book fat + calculated values
+12,MGAR,Rice with lentils,Mgaddara,cereals_pulses,test_recipe,mujaddara,same dish as LU test dish (Moujadara); its recipe feeds only the calculator baseline
+13,RVER,Rice with vermicelli,Ruz b'shaireya,cereals_pulses,train,ruz_bi_shairieh,Arab dish with a book recipe; training labels: book fat + calculated values
+14,HOTR,Chickpea salad dip,Himmos b'tehineh,cereals_pulses,test_recipe,hummus_bi_tahini,same dish as LU test dish (Hummus bi tahini); its recipe feeds only the calculator baseline
+15,MCLR,Macaroni and laban salad,Salatat il macaroni ma'laban,cereals_pulses,excluded_scope,,Western pasta salad
+16,EMAR,Ema soup,Shourbat Ema,cereals_pulses,train,shourbat_ema,Arab dish with a book recipe; training labels: book fat + calculated values
+17,KISR,Kishk soup,Shourbat kishk,cereals_pulses,train,shourbat_kishk,Arab dish with a book recipe; training labels: book fat + calculated values
+18,LESR,Lentil soup,Shourbat 'adas,cereals_pulses,train,shourbat_adas,Arab dish with a book recipe; training labels: book fat + calculated values
+19,RILR,Lentil soup with rice,Shourbat il 'adas ma' ruz,cereals_pulses,train,shourbat_adas_bi_ruz,Arab dish with a book recipe; training labels: book fat + calculated values
+20,ARTR,Artichoke in oil,Ardishoki b'zeit,vegetables,train,ardishawki_bi_zeit,Arab dish with a book recipe; training labels: book fat + calculated values
+21,CICR,Chicory in oil,Hindbe b'zeit,vegetables,test_recipe,hindbeh_bi_zeit,same dish as LU test dish (Hindbe b zet); its recipe feeds only the calculator baseline
+22,AUBR,Eggplant in oil,Badhinjan b'zeit,vegetables,excluded_duplicate,,"possibly the same dish as test dish musakaa_batinjan (eggplant cooked in oil); kept out of training. If its recipe has eggplant + chickpeas + tomato, change to test_recipe"
+23,BRER,Green beans in oil,Fassoulia khadra b'zeit,vegetables,test_recipe,loubieh_bi_zeit,same dish as LU test dish (Loubieh b zet); its recipe feeds only the calculator baseline
+24,OKRR,Okra in oil,Bamyah bil zeit,vegetables,train,bamieh_bi_zeit,Arab dish with a book recipe; training labels: book fat + calculated values
+25,TNGR,Beef tongue salad,Salatat il lisan,vegetables,train,salatet_lsan,Arab dish with a book recipe; training labels: book fat + calculated values
+26,BESR,Beet salad 1,Salatat il shamandar,vegetables,train,salatet_shmandar,Arab dish with a book recipe; training labels: book fat + calculated values
+27,BETR,Beet salad 2 (Tripoli salad),Salatat traboulsieh,vegetables,train,salata_trabolsieh,Arab dish with a book recipe; training labels: book fat + calculated values
+28,BEHR,Harvard beets,Salatat harvard,vegetables,excluded_scope,,American dish (Harvard beets)
+29,FATR,Bread salad,Fattoush,vegetables,test_recipe,fattoush,same dish as LU test dish (Fattoush); its recipe feeds only the calculator baseline
+30,BFAR,Broad bean dip,Foul moudamas,vegetables,test_recipe,foul_mudammas,same dish as LU test dish (Foul moudamas); its recipe feeds only the calculator baseline
+31,CASR,Cabbage salad,Salatat il malfouf,vegetables,train,salatet_malfouf,Arab dish with a book recipe; training labels: book fat + calculated values
+32,CABR,Cabbage slaw,Salatat il malfouf il afranjieh,vegetables,excluded_scope,,foreign-style slaw ('il afranjieh')
+33,CULR,Cucumber with yoghurt,Khiyar bi laban,vegetables,train,khiyar_bi_laban,Arab dish with a book recipe; training labels: book fat + calculated values
+34,CISR,Chicory salad,Salatat hindbe,vegetables,train,salatet_hindbeh,Arab dish with a book recipe; training labels: book fat + calculated values
+35,BAGR,Eggplant dip,Baba gannuj,vegetables,test_recipe,baba_ghanouj,same dish as LU test dish (Baba Ghanouj); its recipe feeds only the calculator baseline
+36,BRSR,Green bean salad,Salatat il lubieh,vegetables,train,salatet_loubieh,Arab dish with a book recipe; training labels: book fat + calculated values
+37,BHAR,Dried lima bean salad,Salatat il fassoulia,vegetables,train,salatet_fassoulia,Arab dish with a book recipe; training labels: book fat + calculated values
+38,SAGR,Mixed vegetable salad,Salatat il khudra,vegetables,train,salatet_khudra,Arab dish with a book recipe; training labels: book fat + calculated values
+39,TEHR,Parsley and tehineh salad,Taratour b'tehineh,vegetables,train,tarator_bi_tahini,Arab dish with a book recipe; training labels: book fat + calculated values
+40,POER,Potato egg salad,Salatat il batata ma'baid,vegetables,train,salatet_batata_bi_bayd,Arab dish with a book recipe; training labels: book fat + calculated values
+41,POSR,Syrian potato salad,Salatat il batata (Surieh),vegetables,train,salatet_batata_suriyeh,Arab dish with a book recipe; training labels: book fat + calculated values
+42,SPNR,Spinach salad,Salatat il sabanekh,vegetables,train,salatet_sabanekh,Arab dish with a book recipe; training labels: book fat + calculated values
+43,TABR,Tabbouli,Tabbouli,vegetables,test_recipe,tabbouleh,same dish as LU test dish (Tabboule); its recipe feeds only the calculator baseline
+44,TOSR,Tomato-onion salad,Salatat il banadoura ma'bassal,vegetables,train,salatet_banadoura_bi_basal,Arab dish with a book recipe; training labels: book fat + calculated values
+45,STOR,Tomato soup,Shourbat il banadoura,vegetables,train,shourbat_banadoura,Arab dish with a book recipe; training labels: book fat + calculated values
+46,SVER,Vegetable soup,Shourbat il khudra,vegetables,train,shourbat_khudra,Arab dish with a book recipe; training labels: book fat + calculated values
+47,YARR,Artichoke stew,Yakhnet ardishoki,vegetables,train,yakhnet_ardishawki,Arab dish with a book recipe; training labels: book fat + calculated values
+48,YKAR,Cauliflower stew,Yakhnet karnabeet,vegetables,train,yakhnet_arnabeet,Arab dish with a book recipe; training labels: book fat + calculated values
+49,YLUR,Green bean stew,Yakhnet fassoulia khadra,vegetables,train,yakhnet_fassoulia_khadra,Arab dish with a book recipe; training labels: book fat + calculated values
+50,YBLR,Lima bean stew,Yakhnet fassoulia,vegetables,excluded_duplicate,,same Arabic name as test dish yakhnet_fassoulia (bean stew; lima beans here); kept out of training
+51,YBDR,Navy bean stew,Yakhnet fassoulia nashef,vegetables,test_recipe,yakhnet_fassoulia,same dish as LU test dish (Yakhnet Fassoulia); its recipe feeds only the calculator baseline
+52,YMAR,Jew's mallow stew,Yakhnet mulukhiyah,vegetables,test_recipe,yakhnet_mloukhieh,same dish as LU test dish (Yakhnet Mloukhie); its recipe feeds only the calculator baseline
+53,YVER,Mixed vegetable stew,Yakhnet khudra mishakali,vegetables,train,yakhnet_khudra,Arab dish with a book recipe; training labels: book fat + calculated values
+54,YOKR,Okra stew,Yakhnet bamieh,vegetables,test_recipe,yakhnet_bamieh,same dish as LU test dish (Yakhnet Bemieh); its recipe feeds only the calculator baseline
+55,YPER,Pea stew,Yakhnet bazzelah,vegetables,train,yakhnet_bazella,Arab dish with a book recipe; training labels: book fat + calculated values
+56,YPOR,Potato stew,Yakhnet batata,vegetables,train,yakhnet_batata,Arab dish with a book recipe; training labels: book fat + calculated values
+57,YDER,Rosary of the dervish,Masbahat el darwish,vegetables,train,masbahet_el_darwish,Arab dish with a book recipe; training labels: book fat + calculated values
+58,YSPR,Spinach stew,Yakhnet sabanegh,vegetables,train,yakhnet_sabanekh,Arab dish with a book recipe; training labels: book fat + calculated values
+59,YSQR,Squash stew,Yakhnet kussa,vegetables,train,yakhnet_kousa,Arab dish with a book recipe; training labels: book fat + calculated values
+60,YTOR,Tomato stew,Yakhnet banadoura,vegetables,train,yakhnet_banadoura,Arab dish with a book recipe; training labels: book fat + calculated values
+61,STUR,Basic stuffing,Hashwat il mahashi,vegetables,excluded_scope,,basic component (stuffing); used only as a sub-recipe of stuffed dishes
+62,ARSR,Stuffed artichokes,Ardishawki mihshi,vegetables,train,ardishawki_mihshi,Arab dish with a book recipe; training labels: book fat + calculated values
+63,MALR,Stuffed cabbage,Malfouf mihshi,vegetables,test_recipe,malfouf_mihshi,same dish as LU test dish (Malfouf mehche); its recipe feeds only the calculator baseline
+64,JAZR,Stuffed carrots,Jazar mihshi,vegetables,train,jazar_mihshi,Arab dish with a book recipe; training labels: book fat + calculated values
+65,MAKR,Eggplant with rice,Makloubeh,vegetables,train,maqloubeh,Arab dish with a book recipe; training labels: book fat + calculated values
+66,SHER,Stuffed eggplant,Sheikh-el-mihshi,vegetables,train,sheikh_el_mihshi,Arab dish with a book recipe; training labels: book fat + calculated values
+67,KARR,Stuffed gourds,Kare' mihshi,vegetables,train,ara_mihshi,Arab dish with a book recipe; training labels: book fat + calculated values
+68,WARR,Stuffed grape leaves,Warak inab mihshi,vegetables,test_recipe,warak_enab,same dish as LU test dish (Warak enab); its recipe feeds only the calculator baseline
+69,FULR,Stuffed green peppers,Fulful akhdar mihshi,vegetables,train,flayfleh_mihshi,Arab dish with a book recipe; training labels: book fat + calculated values
+70,POTR,Stuffed potatoes,Batata mihshi,vegetables,test_recipe,batata_mihshi,same dish as LU test dish (Batata mihchi); its recipe feeds only the calculator baseline
+71,KIPR,Potato kibbi,Kibbet el batata,vegetables,train,kibbet_batata,Arab dish with a book recipe; training labels: book fat + calculated values
+72,KUSR,Stuffed squash,Kussa mihshi,vegetables,test_recipe,kousa_mihshi,same dish as LU test dish (Koussa Mihchi); its recipe feeds only the calculator baseline
+73,IJER,Omelet,Ijee,eggs_fish_meat_poultry,train,ijeh,Arab dish with a book recipe; training labels: book fat + calculated values
+74,MUFR,Omelet with squash,Mufarraket kussa,eggs_fish_meat_poultry,train,mfarraket_kousa,Arab dish with a book recipe; training labels: book fat + calculated values
+75,INKR,Scrambled eggs with brains,Inkha' b'baid,eggs_fish_meat_poultry,train,nkhaat_bi_bayd,Arab dish with a book recipe; training labels: book fat + calculated values
+76,ETOR,Tomatoes and eggs,Banadoura b'baid,eggs_fish_meat_poultry,train,banadoura_bi_bayd,Arab dish with a book recipe; training labels: book fat + calculated values
+77,SAMR,Broiled fish with spice sauce,Semak mishwi ma' salsa harra,eggs_fish_meat_poultry,train,samak_mishwi_bi_salsa_harra,Arab dish with a book recipe; training labels: book fat + calculated values
+78,SAYR,Fish with rice,Sayadieh,eggs_fish_meat_poultry,test_recipe,sayadieh,same dish as LU test dish (Sayadieh); its recipe feeds only the calculator baseline
+79,KAFR,Kafta,Kafta,eggs_fish_meat_poultry,train,kafta,Arab dish with a book recipe; training labels: book fat + calculated values
+80,KASR,Kafta with pine nuts,Kafta b'snobar,eggs_fish_meat_poultry,train,kafta_bi_snobar,Arab dish with a book recipe; training labels: book fat + calculated values
+81,KHAR,Stuffed lamb (whole),Kharouf mihshi,eggs_fish_meat_poultry,train,kharouf_mihshi,Arab dish with a book recipe; training labels: book fat + calculated values
+82,KABR,Lamb kabab,Lahm mishwi,eggs_fish_meat_poultry,train,lahm_mishwi,Arab dish with a book recipe; training labels: book fat + calculated values
+83,LAYR,Lamb with yoghurt,Laban imoo,eggs_fish_meat_poultry,train,laban_immo,Arab dish with a book recipe; training labels: book fat + calculated values
+84,KIBR,Lamb kibbi,Kibbeh,eggs_fish_meat_poultry,test_recipe,kibbeh_bil_saniyeh,same dish as LU test dish (Kibbeh b sayniye); its recipe feeds only the calculator baseline
+85,YMUR,Mutton stew,Yakhnet lahm kharouf,eggs_fish_meat_poultry,train,yakhnet_lahm_kharouf,Arab dish with a book recipe; training labels: book fat + calculated values
+86,ZNER,Meat egg roll,Znood il banat ma'baid,eggs_fish_meat_poultry,train,znoud_el_banat_bi_bayd,Arab dish with a book recipe; training labels: book fat + calculated values
+87,ZNOR,Meat loaf,Znood il banat,eggs_fish_meat_poultry,train,znoud_el_banat,Arab dish with a book recipe; training labels: book fat + calculated values
+88,SHAR,Shawarma,Shawarma,eggs_fish_meat_poultry,test_recipe,shawarma_lahmeh,same dish as LU test dish (Shawarma Lahme); its recipe feeds only the calculator baseline
+89,CKKR,Broiled chicken,Dajaj mishwi,eggs_fish_meat_poultry,train,djej_mishwi,Arab dish with a book recipe; training labels: book fat + calculated values
+90,CKRR,Chicken with rice,Dajaj ma'ruz,eggs_fish_meat_poultry,test_recipe,riz_aa_djej,same dish as LU test dish (Riz a djeij); its recipe feeds only the calculator baseline
+91,CKSR,Stuffed chicken,Dajaj mihshi,eggs_fish_meat_poultry,train,djej_mihshi,Arab dish with a book recipe; training labels: book fat + calculated values
+92,DOUR,Basic pie dough,Ajeen,pastries_sweets,excluded_scope,,basic component (pie dough); used only as a sub-recipe of pastries
+93,PICR,Cheese pie,Sambousek b'jibn,pastries_sweets,train,sambousek_bi_jibneh,Arab dish with a book recipe; training labels: book fat + calculated values
+94,PIMR,Meat pie,Sambousek b'lahm,pastries_sweets,train,sambousek_bi_lahmeh,Arab dish with a book recipe; training labels: book fat + calculated values
+95,FTYR,Spinach turnover,Fatayer,pastries_sweets,test_recipe,fatayer_sabanekh,same dish as LU test dish (Fatayer Sabanikh); its recipe feeds only the calculator baseline
+96,GHRR,Sugar cookies,Ghraibeh,pastries_sweets,train,ghraybeh,Arab dish with a book recipe; training labels: book fat + calculated values
+97,CAKR,Cake (plain),Kaak afranji,pastries_sweets,excluded_scope,,foreign-style plain cake ('Kaak afranji')
+98,DACR,Date cake,Kaak b'ajwa,pastries_sweets,train,kaak_bi_ajweh,Arab dish with a book recipe; training labels: book fat + calculated values
+99,ZALR,Doughnut cake,Zalabia,pastries_sweets,train,zalabia,Arab dish with a book recipe; training labels: book fat + calculated values
+100,AWAR,Spoon doughnuts,Awamat,pastries_sweets,train,awamat,Arab dish with a book recipe; training labels: book fat + calculated values
+101,MACR,Macaroons,Ma'caroon,pastries_sweets,train,maakaroun,Arab dish with a book recipe; training labels: book fat + calculated values
+102,MUHR,Ground rice milk pudding,Muhalabiyyeh,pastries_sweets,train,mhallabieh,Arab dish with a book recipe; training labels: book fat + calculated values
+103,MUGR,Ground rice pudding,Mughli,pastries_sweets,train,meghli,Arab dish with a book recipe; training labels: book fat + calculated values
+104,NAMR,Wheatmeal cookies,Nammourah,pastries_sweets,train,nammoura,Arab dish with a book recipe; training labels: book fat + calculated values

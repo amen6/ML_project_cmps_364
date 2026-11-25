@@ -11,7 +11,7 @@ repository root, then `import foodkg` works everywhere (on Colab see
 |---|---|---|
 | [`config.py`](config.py) | `path("name", seed=0)` for every file, `load_config("m1")` for settings, `data_root()` | 4 |
 | [`schema.py`](schema.py) | id helpers (`dish_id`, `ing_id`, `level_id`, `allergen_id`, `cond_id`), `RELATIONS`, `CONDITIONS`, `ALLERGENS`, `edge_id()`, `in_gnn_graph()`, `validate_edge()`, column lists | 1 |
-| [`levels.py`](levels.py) | `NUTRIENTS`, `LEVELS`, `CUTOFFS`, `level_of()`, `sodium_to_salt()`, Recipe1M+ light mapping, `cutoff_sentences()` | 1 |
+| [`levels.py`](levels.py) | `NUTRIENTS`, `LEVELS`, `CUTOFFS`, `level_of()`, `sodium_to_salt()`, `sodium_mg_to_salt_g()`, `cutoff_sentences()` | 1 |
 | [`verdict.py`](verdict.py) | the verdict vocabulary, `condition_verdict()`, `allergen_verdict()`, `two_constraint_verdict()`, `normalize()`, `verdicts_match()` | 4 |
 | `llm.py` | *to write (Member 3, day 0)*: the one LLM wrapper (Qwen2.5-7B 4-bit, temperature 0, batched, disk cache, JSON parsing with one retry) | 3 |
 
@@ -32,7 +32,7 @@ everyone can see (with a test), not a private copy in your folder.
 
 | Folder | Part | Owner |
 |---|---|---|
-| [`data/`](data/README.md) | loaders for USDA, Recipe1M+, RecipeNLG and the Arab tables | 2 (`arab.py`: 1) |
+| [`data/`](data/README.md) | USDA (SR Legacy, FNDDS) and Arab-table loaders; the recipe calculator (`calc.py`, written) | 2 (`arab.py`: 1) |
 | [`extraction/`](extraction/README.md) | LLM ingredient extraction and USDA linking | 1 |
 | [`graph/`](graph/README.md) | build the graph (1), PyG conversion (2), path listing (3) | 1, 2, 3 |
 | [`m1/`](m1/README.md) | the GNN, its baselines, error detection, repair | 2 |

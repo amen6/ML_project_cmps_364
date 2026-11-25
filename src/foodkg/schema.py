@@ -7,11 +7,15 @@ docs/DATA_CONTRACTS.md in the same pull request.
 
 Id formats
     dish:arab:<slug>        e.g. dish:arab:tabbouleh       (slug: lowercase, a-z 0-9 and _)
-    dish:r1m:<recipe id>    e.g. dish:r1m:000018c8a5        (Recipe1M+ id)
-    ing:<fdc_id>            USDA FoodData Central id of the SR Legacy food
+    dish:fndds:<food code>  e.g. dish:fndds:58100100       (USDA FNDDS 2021-2023 8-digit food code)
+    ing:<ndb>               e.g. ing:11529                 (USDA NDB number = FNDDS ingredient code)
     level:<nutrient>:<lvl>  e.g. level:sugars:high
     allergen:<name>         e.g. allergen:sesame            (names in ALLERGENS)
     cond:<name>             e.g. cond:diabetes              (names in CONDITIONS)
+
+Why NDB numbers for ingredients (docs/DECISIONS.md, D3): FNDDS lists each food's ingredients by
+their NDB number ("SR code"), and SR Legacy and Foundation Foods both carry the NDB number, so one
+key joins all three without a crosswalk. The FDC id is kept as a column in usda_foods.csv.
 """
 
 from __future__ import annotations
@@ -22,40 +26,64 @@ import re
 from foodkg.levels import LEVELS, NUTRIENTS
 
 NODE_TYPES = ("dish", "ing", "level", "allergen", "cond")
-DISH_ORIGINS = ("arab", "r1m")
+DISH_ORIGINS = ("arab", "fndds")
 
 # The five conditions in the plan.
 CONDITIONS = ("diabetes", "high_blood_pressure", "heart_disease", "overweight", "kidney_disease")
 
-# The 14 EU allergen groups (Regulation 1169/2011, Annex II), as short ids.
+# The 14 EU allergen groups (Regulation (EU) No 1169/2011, Annex II), as short ids.
+# Map ingredients by the Annex II wording, not by everyday usage (docs/DECISIONS.md, D11).
 ALLERGENS = (
-    "gluten",        # cereals containing gluten (wheat, bulgur, freekeh, barley, ...)
+    "gluten",        # cereals containing gluten: wheat (incl. bulgur, freekeh, semolina,
+                     # moghrabieh, flour, bread), rye, barley, oats
     "crustaceans",
     "egg",
     "fish",
     "peanuts",
-    "soy",
-    "milk",          # includes yoghurt, labneh, cheese, butter, ghee
-    "tree_nuts",     # almonds, pistachios, walnuts, pine nuts, cashews, ...
+    "soy",           # Annex II exempts fully refined soybean oil
+    "milk",          # milk and milk products: yoghurt, laban, labneh, cheese, butter, ghee, kishk
+    "tree_nuts",     # ONLY the 8 Annex II nuts: almond, hazelnut, walnut, cashew, pecan, Brazil
+                     # nut, pistachio, macadamia. Pine nuts are NOT in the list -> none
     "celery",
     "mustard",
-    "sesame",        # includes tahini
-    "sulphites",
+    "sesame",        # sesame seeds and products: tahini, sesame oil
+    "sulphites",     # added sulphur dioxide/sulphites > 10 mg/kg: not visible in ingredient lists
     "lupin",
     "molluscs",
 )
 
 # relation -> (allowed head node types, tail node type)
 RELATIONS = {
-    "contains": (("dish",), "ing"),               # source fact (recipe list or LLM extraction)
-    "has_level": (("dish", "ing"), "level"),      # dish levels: tables / Recipe1M+; ing: USDA
+    "contains": (("dish",), "ing"),               # FNDDS ingredient list, or LLM extraction
+    "has_level": (("dish", "ing"), "level"),      # dish: LU / AUB / calculated / FNDDS; ing: USDA
     "in_group": (("ing",), "allergen"),           # hand-made allergen map
     "limit_for": (("level",), "cond"),            # rules.csv
     "avoid_for": (("level",), "cond"),            # rules.csv
     "may_contain": (("dish",), "ing"),            # predicted by M1, always shown as predicted
 }
 
-SOURCES = ("recipe1m", "aub", "fao", "usda", "llm", "manual", "m1")
+# Where an edge comes from (docs/DATA_CONTRACTS.md §5 says which relation uses which):
+#   lu     Lebanese University lab measurements (test dishes' levels)
+#   aub    AUB 1970 book, Section IVb (training dishes' fat level)
+#   calc   our recipe calculator, book grams x USDA (training dishes' other levels)
+#   fndds  USDA FNDDS 2021-2023 (Western dishes: ingredients and levels)
+#   usda   USDA per-100 g values (ingredient levels)
+#   llm    LLM extraction (Arab dishes' ingredients)
+#   manual hand-made files (allergen map, rules)
+#   m1     M1 predictions and repairs
+SOURCES = ("lu", "aub", "calc", "fndds", "usda", "llm", "manual", "m1")
+
+# Which sources may produce which relation ("dish:" / "ing:" split the two has_level kinds).
+RELATION_SOURCES = {
+    "contains": ("fndds", "llm", "m1"),
+    "has_level:dish": ("lu", "aub", "calc", "fndds", "m1"),
+    "has_level:ing": ("usda",),
+    "in_group": ("manual",),
+    "limit_for": ("manual",),
+    "avoid_for": ("manual",),
+    "may_contain": ("m1",),
+}
+
 STATUSES = ("extracted", "verified", "predicted", "removed")
 SPLITS = ("train", "test", "")  # "" for edges that do not belong to an Arab dish
 
@@ -66,23 +94,36 @@ EDGE_COLUMNS = (
 NODE_COLUMNS = ("node_id", "type", "name", "name_ar")
 
 _SLUG = re.compile(r"^[a-z0-9_]+$")
+_DIGITS = re.compile(r"^[0-9]+$")
 
 
 # ---------------------------------------------------------------- ids
 
 
-def dish_id(slug: str, origin: str = "arab") -> str:
-    """dish:arab:<slug> or dish:r1m:<recipe id>."""
+def dish_id(slug: str | int, origin: str = "arab") -> str:
+    """dish:arab:<slug> or dish:fndds:<8-digit food code>."""
     if origin not in DISH_ORIGINS:
         raise ValueError(f"unknown dish origin {origin!r}; expected one of {DISH_ORIGINS}")
+    slug = str(slug)
     if origin == "arab" and not _SLUG.match(slug):
         raise ValueError(f"Arab dish slug must be lowercase a-z, 0-9 and _: {slug!r}")
+    if origin == "fndds" and not (_DIGITS.match(slug) and len(slug) == 8):
+        raise ValueError(f"FNDDS food codes have 8 digits: {slug!r}")
     return f"dish:{origin}:{slug}"
 
 
-def ing_id(fdc_id: int | str) -> str:
-    """ing:<fdc_id>, the USDA FoodData Central id of an SR Legacy food."""
-    return f"ing:{fdc_id}"
+def ing_id(ndb: int | str) -> str:
+    """ing:<ndb>: the USDA NDB number of the ingredient (= FNDDS 'ingredient code', 'SR code').
+
+    Pass the number, not the FDC id: SR Legacy's NDB numbers look like 11529 (tomatoes, raw),
+    FDC ids like 170457. usda_foods.csv has both columns.
+    """
+    ndb = str(ndb).strip()
+    if ndb.endswith(".0"):  # pandas reads integer columns with gaps as floats
+        ndb = ndb[:-2]
+    if not _DIGITS.match(ndb) or int(ndb) == 0:
+        raise ValueError(f"an ingredient id is a positive USDA NDB number, got {ndb!r}")
+    return f"ing:{int(ndb)}"
 
 
 def level_id(nutrient: str, level: str) -> str:
@@ -168,6 +209,13 @@ def validate_edge(row: dict) -> list[str]:
         problems.append(str(err))
     if row["source"] not in SOURCES:
         problems.append(f"unknown source {row['source']!r}")
+    else:
+        key = rel
+        if rel == "has_level":
+            key = f"has_level:{row['head'].split(':', 1)[0]}"
+        allowed = RELATION_SOURCES.get(key, ())
+        if allowed and row["source"] not in allowed:
+            problems.append(f"{key} edges come from {allowed}, not {row['source']!r}")
     if row["status"] not in STATUSES:
         problems.append(f"unknown status {row['status']!r}")
     split = row["split"] if isinstance(row["split"], str) else ""

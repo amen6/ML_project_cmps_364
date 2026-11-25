@@ -13,7 +13,7 @@ The bottom row of the system diagram: question → linked entities → candidate
 
 The not-medical-advice notice is added by code (demo), never by the LLM.
 
-## Walking skeleton (Mon Nov 23, with Member 4)
+## Walking skeleton (Sat Nov 28, with Member 4)
 
 On the toy graph (`tests/fixtures/toy_graph/`) or 10 real dishes: `link` → `paths` →
 BM25 top 5 → `prompt` → `llm` → `answer` → Member 4's scorer. Stand-ins: most-frequent

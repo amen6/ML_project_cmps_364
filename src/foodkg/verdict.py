@@ -78,7 +78,7 @@ def allergen_verdict(
 ) -> str:
     """contains / may contain / does not contain / I don't know.
 
-    has_ingredient_data: the dish has a sourced ingredient list (recipe or Recipe1M+)
+    has_ingredient_data: the dish has a sourced ingredient list (book recipe, LU list or FNDDS)
     sourced_hit:         a source (not M1) ingredient of the dish is in the allergen group
     predicted_hit:       only an M1 prediction (may_contain or status predicted) is in it
     """

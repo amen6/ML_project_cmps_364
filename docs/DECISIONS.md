@@ -1,17 +1,41 @@
 # Decision log
 
 Every decision that changes how someone works goes here, with the date and why.
-Plan decisions are summarised in [PROJECT.md](PROJECT.md#what-changed-from-the-original-description-nov-11--plan-nov-18).
+Plan decisions are summarised in [PROJECT.md](PROJECT.md#what-changed-from-the-plan).
 To propose a change: open an issue with the `decision` label, agree in the team chat or at
 the gate call, then add a row here in the same PR that makes the change.
 
 Status: **decided** (follow it) · **proposed** (follow it unless the owner objects before gate 1) ·
-**open** (needs an answer).
+**open** (needs an answer) · **superseded** (replaced by a later row).
+
+## Data plan and final validation (Nov 25)
+
+The team agreed a new data plan (Recipe1M+ access never came). The final validation
+([VALIDATION.md](VALIDATION.md)) checked it against every source and settled the details
+below. Sources and licences: [DATASETS.md](DATASETS.md).
+
+| # | Decision | Why | Status | Owner |
+|---|---|---|---|---|
+| D1 | **USDA FNDDS 2021–2023 replaces Recipe1M+** as M1's large labeled dish set (up to 4,827 foods; levels from each food's own per-100 g values) | Recipe1M+ access never arrived; FNDDS gives the same thing (dishes as USDA ingredient lists, levels per 100 g calculated from recipes), public domain, documented | decided (team) | 2 |
+| D2 | **Test = the 30 dishes measured by the Lebanese University; train = 71 AUB-book dishes** with book fat + calculated saturated fat, sugars, salt. "Train on calculated labels, test on measured ones" | measured values are the only trustworthy ground truth for Arab dishes; the book gives exact recipes for training | decided (team) | 1 |
+| D3 | Ingredient ids are `ing:<ndb>` (USDA NDB number); supersedes R5 | FNDDS lists ingredients by NDB number (`sr_code`); SR Legacy and Foundation Foods both carry it; one key, no crosswalk | decided | 2 |
+| D4 | `usda_foods` values: SR Legacy first; FNDDS ingredient codes missing from SR Legacy, and empty SR cells, filled from the ARS FNDDS "Ingredient Nutrient Values" file; `value_source` column | FNDDS uses 163 Foundation Foods codes; SR Legacy lacks some sugars values | decided | 2 |
+| D5 | LU salt = **sodium (mg) × 2.5 / 1000**, never the printed salt column | the salt column is rounded down; falafel and malfouf mihshi are high salt by sodium, medium by the column | decided | 1 |
+| D6 | LU fat = Nutrients 2021 Table 1 "Fat" (total fatty acids, mean) | the only measured fat; slightly below total fat, changes no test dish's level | decided | 1 |
+| D7 | Book dishes: 71 train, 20 `test_recipe` (calculator baseline only), 11 out of scope (Western dishes; basic components 1, 61, 92 stay usable as sub-recipes), 2 possible duplicates of test dishes kept out of training (22, 50) | no test dish may have a twin in training; when in doubt, keep it out | proposed (Member 1 reads recipe 22) | 1 |
+| D8 | Level results on three sets: **Arab test** (main), **Arab CV** over the 71 training dishes, **FNDDS 10% hold-out**; always accuracy + macro-F1 + most-frequent; sugars on the Arab test reported as single-class. The test set is not extended with LU Arabic sweets (fat only, no ingredient lists) | the 30 test dishes are 89% majority class (VALIDATION.md §C) | decided | 2, 4 |
+| D9 | Calculator: grams × USDA per 100 g; cooked weight = dry matter / (1 − book water/100); a nutrient is left empty if ingredients without a value exceed 5% of the weight; fat check vs book (2 g or 25%) | the book prints water, so cooking losses can be corrected; missing USDA values must not become fake lows | decided (code: `foodkg/data/calc.py`) | 2 |
+| D10 | Calculator-only USDA link fixes go in `calc_link_overrides.csv` and never change graph edges | labels should be right; the graph keeps the LLM's mistakes for M1 to find | decided | 1, 2 |
+| D11 | Allergen groups follow Annex II exactly: "tree nuts" = 8 nuts; **pine nuts are `none`**; butter/ghee/laban/labneh/kishk are milk; bulgur/freekeh/semolina/moghrabieh are gluten; refined soybean oil is `none` | test writers, the allergen map and the verdict guide must agree; pine nuts are in many test dishes | decided | 1, 4 |
+| D12 | No test questions about sulphites or lupin | ingredient lists cannot show them | proposed | 4 |
+| D13 | Gate 1 moves to **Sat Nov 28**; gates 2 (Tue Dec 1) and 3 (Tue Dec 8) stay | the data plan was settled after the original gate 1 | proposed (team confirms at kickoff) | 4 |
+| D14 | Rule table: decide medium-level rules on purpose (each with a quote); within each question type, no verdict above 60% where the 30 dishes allow; all 13 minority-class level pairs appear in the level questions | otherwise suitability answers are almost all "fine" and accuracy says little | proposed | 4 |
+| D15 | M1 CV folds split only the 71 training dishes; error-detection folds split all Arab extracted triples. Updates R8 | no M1 run ever sees a test dish's level | decided | 2 |
+| D16 | FNDDS preparation: drop beverages, foods with < 2 ingredients after expansion, and any food matching an Arab-dish alias; expand "as ingredient" codes; drop single-nutrient codes; split 80/10/10 with seed 42 | the cutoffs are for foods; single ingredients are not dishes; no Arab dish may enter from FNDDS | decided | 2 |
+| D17 | `arab_recipes` (Drive) is one row per ingredient line with grams and sub-recipe references; LU lists are one text row per dish. Updates R10 | the calculator needs grams per line; the extraction keeps `line_no` so the two join | decided | 1 |
+| D18 | Fit to the project description: the LLM drafts rules from guideline text (quote kept) and a person checks; a vision LLM transcribes tables and recipes and a person checks every number; the report calls M2 a fine-tuned multilingual language model for retrieval in the GraphRAG pipeline | the description asks for LLM extraction from recipes, composition tables and guidelines | decided (team) | everyone |
 
 ## Decisions from the repository review (Nov 22)
-
-The first skeleton matched the plan well. The review fixed two bugs and settled details the
-plan left open, because two members would otherwise make different choices.
 
 | # | Decision | Why | Status | Owner |
 |---|---|---|---|---|
@@ -19,29 +43,31 @@ plan left open, because two members would otherwise make different choices.
 | R2 | A suitability verdict is **"I don't know"** when a nutrient the dish has no level for has a rule that could make the verdict worse | the old code answered "fine" for diabetes when sugars were unknown: an unsafe answer from missing data | decided | 4 |
 | R3 | Two-constraint verdicts are written `"<suitability> \| <allergen>"`, e.g. `"limit \| contains"`; `verdict.verdicts_match` needs both parts | the plan said "both parts must be right" but no format existed for test references, the prompt or the scorer | decided | 4 |
 | R4 | Canonical ids: conditions `diabetes, high_blood_pressure, heart_disease, overweight, kidney_disease`; allergens = the 14 EU groups in `schema.ALLERGENS` | rules, aliases, test questions and the allergen map must use the same ids | decided | 1 |
-| R5 | Ingredient ids are `ing:<fdc_id>`, the FoodData Central id of the SR Legacy food (not the old 5-digit NDB number) | the SR Legacy CSVs are keyed by `fdc_id`; one key avoids a join and mismatches between Members 1 and 2 | proposed (Member 2 confirms when preparing USDA) | 2 |
-| R6 | M2 uses `m1_node_embeddings` from the **main 70/30 M1 model, seed 0 only**; 5-fold CV runs are saved in a separate folder (`m1_cv_dir`) | CV runs trained on test-dish levels in 4 of 5 folds, so their embeddings would leak test labels into M2 | decided | 2, 3 |
-| R7 | `r1m_dishes` keeps ingredient ids and the 4 levels only, never per-ingredient weights or nutrient values | the Recipe1M+ labels were computed from those values | decided | 2 |
-| R8 | 5-fold runs: **error-detection folds split each Arab dish's extracted triples** (a dish keeps ~80% of its ingredients when one is scored); **level folds split dishes**. Both happen inside the same 5 runs | folding triples by dish would leave dishes with no ingredients at scoring time, making detection artificially hard | proposed | 2 |
-| R9 | Edge `status`: `extracted` = LLM, unchecked; `verified` = from a table, USDA, Recipe1M+ or a hand-made file; `predicted` = M1; `removed` = M1 repair | the plan listed the statuses but not when to use each | decided | 1 |
-| R10 | Typed Arab recipes live on Drive (`raw/arab_recipes.csv`, from a shared sheet), not in git | it is the book's text; the repo zip is what we submit | proposed | 1 |
+| R5 | Ingredient ids are `ing:<fdc_id>` | (FDC ids join SR Legacy only) | superseded by D3 | 2 |
+| R6 | M2 uses `m1_node_embeddings` from the **main M1 model, seed 0 only**; 5-fold CV runs are saved in a separate folder (`m1_cv_dir`) | CV embeddings come from runs trained on different label subsets; one fixed source keeps M2 clean and reproducible | decided | 2, 3 |
+| R7 | `fndds_dishes` keeps ingredient ids and the 4 levels only, never ingredient gram weights or nutrient values (was: `r1m_dishes`) | the labels were computed from those values | decided | 2 |
+| R8 | 5-fold runs: **error-detection folds split each Arab dish's extracted triples** (a dish keeps ~80% of its ingredients when one is scored); **level folds split the 71 training dishes** (D15). Both happen inside the same 5 runs | folding triples by dish would leave dishes with no ingredients at scoring time, making detection artificially hard | decided | 2 |
+| R9 | Edge `status`: `extracted` = LLM, unchecked; `verified` = from LU, the AUB book, the calculator, FNDDS, USDA or a hand-made file; `predicted` = M1; `removed` = M1 repair | the plan listed the statuses but not when to use each | decided | 1 |
+| R10 | Typed Arab recipes live on Drive (`raw/arab_recipes.csv`, from a shared sheet), not in git; format in D17 | it is the book's text; the repo zip is what we submit | decided | 1 |
 | R11 | `arab_dish_nutrients.csv` stores sodium in **mg** per 100 g; code converts to salt in g. Empty cell = not reported, never 0 | tables print sodium in mg; 0 would become a fake "low" | decided | 1 |
 | R12 | Every Arab-dish ingredient appears in `allergen_map.csv`, with `allergen = none` if it has no allergen | "checked, none" must be different from "forgot to check" (allergen answers are high-risk) | decided | 1 |
 | R13 | All text files use LF line endings (`.gitattributes`) | Windows clones showed every file as modified and would break `tools/setup_github.sh` | decided | 4 |
 | R14 | CI runs on Python 3.10 and 3.12 and rejects data or weight files and any file over 2 MB | catches version problems and keeps licensed data out of git | decided | 4 |
-| R15 | Starting values the plan does not give are marked `[ours]` in `configs/*.yaml` (e.g. early-stopping patience 20, stage-2 MLP size) | so the report can say which settings came from the plan and which we chose | decided | 2, 3 |
+| R15 | Starting values the plan does not give are marked `[ours]` in `configs/*.yaml` (e.g. early-stopping patience 20, stage-2 MLP size); values that follow from the data plan are marked `[data]` | so the report can say which settings came from the plan and which we chose | decided | 2, 3 |
 
-## Open questions (from the plan, still unanswered)
+## Open questions
 
 | # | Question | Who answers | By |
 |---|---|---|---|
 | O1 | Exact submission date, and what is handed in (code, report, slides, live demo)? | Member 4 asks the instructor | Gate 1 |
-| O2 | Has the instructor confirmed the deep learning scope? | Member 4 | Gate 1 |
-| O3 | Who is Member 1, 2, 3 and 4? (fill in docs/ROLES.md and README) | team | now |
-| O4 | Recipe1M+ access: requested? granted? If not by gate 1, it is the gate's first decision | Member 1 | Gate 1 |
-| O5 | Which nutrients do the AUB/FAO tables report, for how many dishes, per 100 g or per portion? | Member 1 | Thu Nov 19 |
-| O6 | LLM backend frozen (hf or vllm)? | Member 3 | Day 0 |
+| O2 | Has the instructor seen the data switch (FNDDS, LU test set) and confirmed the deep learning scope? (The instructor approved the project idea; the detailed plan was never formally approved.) | Member 4 | Gate 1 |
+| O3 | Which of Jad, Amen, Jouni and Moussa is Member 1, 2, 3 and 4? (fill in docs/ROLES.md and README) | team | kickoff |
+| O6 | LLM backend frozen (hf or vllm)? | Member 3 | Thu Nov 26 |
 | O7 | Keep Qwen or switch all systems to a paid API? | Member 4, at gate 2 | Tue Dec 1 |
+
+Closed: **O4** (Recipe1M+ access) → replaced by FNDDS (D1). **O5** (which nutrients the
+tables give) → the AUB book gives fat (and water) per 100 g for 104 dishes; LU gives all four
+for 30 dishes; FAO dropped (DATASETS.md §8).
 
 ## Later decisions
 

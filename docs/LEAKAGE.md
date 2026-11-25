@@ -3,37 +3,48 @@
 **Leakage** means the model sees, during training or tuning, something it is later tested on.
 It is like a student who saw the exam paper the night before: a high score means nothing.
 An examiner will look for it first, and one leak can invalidate a whole results table.
-These rules come from the plan; each has an owner who enforces it in code.
+Each rule has an owner who enforces it in code. Rules 15–19 came with the data plan of Nov 25
+([DECISIONS.md](DECISIONS.md) D1–D18).
 
 ## The rules
 
 | # | Rule | Why | Enforced by |
 |---|---|---|---|
-| 1 | The Arab dishes are split **70/30 once** (`data/manual/split.json`, seed 42) and the split is frozen at gate 1 | every other rule depends on a fixed test set | Member 1 makes it; Member 4 tags `gate1-data` |
-| 2 | Every human test question is about a **test (30%) dish**. No test dish appears in M2's training or validation questions | otherwise M2 memorises the answers | `08_gen_m2_data.py` fails if a test dish appears (Member 3) |
-| 3 | The test sets are written from the **sources** (tables, rules, recipe text read by hand), never from our graph or the LLM extraction | otherwise graph errors become "correct" answers | Member 4 (verdict guide) |
+| 1 | The Arab dishes are split **once, by source**: the 30 LU-measured dishes are the test set, the 71 AUB-book training dishes the training set (`data/manual/split.json`), frozen at gate 1 | every other rule depends on a fixed test set | `tests/test_manual_data.py`; Member 4 tags `gate1-data` |
+| 2 | Every human test question is about a **test dish**. No test dish appears in M2's training or validation questions | otherwise M2 memorises the answers | `08_gen_m2_data.py` fails if a test dish appears (Member 3) |
+| 3 | The test sets are written from the **sources** (LU tables, rule table, LU ingredient lists read by hand), never from our graph or the LLM extraction | otherwise graph errors become "correct" answers | Member 4 (verdict guide) |
 | 4 | Test sets are **frozen before any model is trained** (tag `gate1-data`) | no tuning against the test set | Member 4 |
 | 5 | **Dish nutrient levels are labels, never edges** in M1's graph | if the answer is an edge, the GNN can read it instead of predicting it | `schema.in_gnn_graph()`; `graph/to_pyg.py` (Member 2) |
-| 6 | M1 never sees the **test dishes' levels** in its main training run | they are the RQ1 test labels | `06_train_m1.py --mode main` (Member 2) |
+| 6 | **No M1 run** (main, CV or Arab-only) ever sees the 30 test dishes' levels | they are the RQ1 test labels | `06_train_m1.py` (Member 2) |
 | 7 | Every extracted triple is scored by a model that **did not train on it** (5 folds: train on 4, score the 5th) | otherwise M1 just recognises triples it saw | `07_detect_repair.py` (Member 2) |
 | 8 | Link prediction hides 20% of Arab `contains` edges **together with their reverse edges** | the reverse edge would give the answer away | `graph/to_pyg.py` (Member 2) |
-| 9 | M2 only uses `m1_node_embeddings` from the **main 70/30 M1 model** (seed 0), never from a 5-fold CV run | the CV runs trained on test-dish levels in 4 of 5 folds, so their embeddings would carry test labels into M2 | `configs/m2.yaml: stage2.m1_embeddings_seed`; `paths.yaml` keeps CV runs in a separate folder (Member 3) |
-| 10 | Recipe1M+ per-ingredient **weights and nutrient values are never M1 inputs** | the labels were computed from them | `02_prepare_recipes.py` keeps only ingredient ids (Member 2) |
-| 11 | All tuning (the 8-setting grid, the repair threshold, early stopping) uses **validation data or injected corruptions only**, never the test dishes or `triples_labeled` | tuning on the test set is training on it | Members 2 and 3 |
+| 9 | M2 only uses `m1_node_embeddings` from the **main M1 model** (seed 0), never from a 5-fold CV run | one fixed, clean source of embeddings | `configs/m2.yaml: stage2.m1_embeddings_seed`; `paths.yaml` keeps CV runs in a separate folder (Member 3) |
+| 10 | FNDDS ingredient **gram weights and nutrient values are never M1 inputs**; `fndds_dishes` keeps ingredient ids and levels only | the labels were computed from them | `02_prepare_recipes.py` (Member 2) |
+| 11 | All tuning (the 8-setting grid, the repair threshold, early stopping) uses **validation data or injected corruptions only**, never the test dishes, the FNDDS test split or `triples_labeled` | tuning on the test set is training on it | Members 2 and 3 |
 | 12 | **No one labels data for a model they train**: Member 1 labels triples (M1 is Member 2's); Member 4 writes test questions | removes unconscious bias | everyone |
-| 13 | Extraction is **frozen after week 1**: no fixing triples by hand | M1 is evaluated on catching those errors | Member 1 |
+| 13 | Extraction is **frozen after gate 1**: no fixing triples by hand | M1 is evaluated on catching those errors | Member 1 |
 | 14 | All four systems use the **same LLM, prompt, temperature 0 and k = 5 facts** | so differences come from retrieval and the graph | `foodkg.llm`, `configs/llm.yaml` (Members 3, 4) |
+| 15 | **No FNDDS food may be an Arab dish**: any food whose description contains an alias of any of the 101 dishes is dropped and logged (`fndds_excluded`, reviewed once by Members 1 and 2) | an American "hummus" with its USDA levels would teach M1 a test dish | `02_prepare_recipes.py` (Member 2) |
+| 16 | The AUB book rows of test dishes (`use = calculator_only`) and the two possible duplicates (book 22, 50) **never become training dishes, labels or edges**; they feed only the calculator baseline | the book's hummus is the test set's hummus | `tests/test_manual_data.py`; `04_build_graph.py` (Member 1); `03b_calc_values.py` (Member 2) |
+| 17 | A test dish's graph facts come from LU only: levels from the LU values, ingredients from the extraction of its LU list | one source per test dish, the same one the test writers read | `04_build_graph.py` (Member 1) |
+| 18 | `calc_link_overrides.csv` changes **only the calculator's inputs**, never graph edges | rule 13 must still hold for the graph | `03b_calc_values.py` reads it; `04_build_graph.py` must not (Members 1, 2) |
+| 19 | The **FNDDS test split** (10%, seed 42) is never used for training, early stopping or tuning | it is the second level test (D8) | `06_train_m1.py` (Member 2) |
 
 ## What is allowed (and why it is not leakage)
 
-- **The graph stores the test dishes' table levels and ingredients.** The system answers test
-  questions from them: that is the task. M1 hides those levels from itself during training
+- **The graph stores the test dishes' LU levels and ingredients.** The system answers test
+  questions from them: that is the task. M1 hides those levels from itself in every run
   (rule 6), and the "predicted levels" ablation hides them from the system too.
-- **The 5-fold CV runs see test-dish levels in 4 of 5 folds.** Each dish's CV prediction comes
-  from the one fold where it was hidden, so the CV score is clean. Only the *embeddings* of
-  those runs must not travel to M2 (rule 9).
+- **Test dishes are nodes in M1's graph** (with their `contains` edges, without levels). That
+  is ordinary transductive learning: the inputs are visible, the labels are not.
 - **Text RAG passages include test dishes.** Same information as the graph, so the
   comparison is fair.
+- **Calculated training labels use human-checked links** (rule 18). Labels should be as right
+  as we can make them; what M1 is tested on (finding wrong extracted links) is the graph,
+  which keeps the LLM's links untouched.
+- **Similar but different dishes in training** (e.g. book 49 green-bean stew with meat vs the
+  test dish loubieh bi zeit, or kafta vs kafta bi batata). Learning from related dishes is
+  exactly what M1 is for; only the *same* dish is excluded (rules 15, 16).
 
 ## Before you merge a pull request that trains or evaluates
 

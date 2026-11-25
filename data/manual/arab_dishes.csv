@@ -1,1 +1,102 @@
-dish_slug,name_en,name_ar,source,source_ref,recipe_source,recipe_ref,notes
+dish_slug,name_en,name_ar,lu_name,book_no,label_source,ingredients_source,notes
+ara_mihshi,Ara mihshi (stuffed gourds),قرع محشي,,67,aub_calc,aub_book,
+ardishawki_bi_zeit,Ardishawki bi zeit (artichoke in oil),أرضي شوكي بالزيت,,20,aub_calc,aub_book,
+ardishawki_mihshi,Ardishawki mihshi (stuffed artichokes),أرضي شوكي محشي,,62,aub_calc,aub_book,
+awamat,Awamat (syrup dumplings),عوامات,,100,aub_calc,aub_book,
+baba_ghanouj,Baba ghanouj,بابا غنوج,Baba Ghanouj,35,lu,lu_table1,book no. 35 is the same dish (calculator baseline only)
+bamieh_bi_zeit,Bamieh bi zeit (okra in oil),بامية بالزيت,,24,aub_calc,aub_book,
+banadoura_bi_bayd,Banadoura bi bayd (tomatoes with eggs),بندورة ببيض,,76,aub_calc,aub_book,
+barasia_bi_ruz,Barasia bi ruz (leeks with rice),براصيا بالرز,,7,aub_calc,aub_book,
+batata_mihshi,Batata mihshi,بطاطا محشية,Batata mihchi,70,lu,lu_table1,book no. 70 is the same dish (calculator baseline only)
+burghul_bi_banadoura,Burghul bi banadoura,برغل بالبندورة,Bulgur b banadoura,,lu,lu_table1,not in the AUB book
+djej_mihshi,Djej mihshi (stuffed chicken),دجاج محشي,,91,aub_calc,aub_book,
+djej_mishwi,Djej mishwi (grilled chicken),دجاج مشوي,,89,aub_calc,aub_book,
+falafel,Falafel,فلافل,Falafel,,lu,lu_table1,not in the AUB book
+fatayer_sabanekh,Fatayer sabanekh,فطاير بسبانخ,Fatayer Sabanikh,95,lu,lu_table1,book no. 95 is the same dish (calculator baseline only)
+fatteh_hummus,Fatteh hummus,فتة حمص,Fatteh,,lu,lu_table1,not in the AUB book
+fattoush,Fattoush,فتوش,Fattoush,29,lu,lu_table1,book no. 29 is the same dish (calculator baseline only)
+flayfleh_mihshi,Flayfleh mihshi (stuffed green peppers),فليفلة محشية,,69,aub_calc,aub_book,
+foul_mudammas,Foul mudammas,فول مدمس,Foul moudamas,30,lu,lu_table1,book no. 30 is the same dish (calculator baseline only)
+ghraybeh,Ghraybeh (butter cookies),غريبة,,96,aub_calc,aub_book,
+hindbeh_bi_zeit,Hindbeh bi zeit,هندبة بالزيت,Hindbe b zet,21,lu,lu_table1,book no. 21 is the same dish (calculator baseline only)
+hreeseh,Hreeseh,هريسة,,6,aub_calc,aub_book,
+hummus_bi_tahini,Hummus bi tahini,حمص بطحينة,Hummus bi tahini,14,lu,lu_table1,book no. 14 is the same dish (calculator baseline only)
+ijeh,Ijeh (omelette),عجة,,73,aub_calc,aub_book,
+jazar_mihshi,Jazar mihshi (stuffed carrots),جزر محشي,,64,aub_calc,aub_book,
+kaak_bi_ajweh,Kaak bi ajweh (date cake),كعك بالعجوة,,98,aub_calc,aub_book,
+kafta,Kafta,كفتة,,79,aub_calc,aub_book,
+kafta_bi_batata,Kafta bi batata,كفتة بالبطاطا,Kafta w batata,,lu,lu_table1,not in the AUB book
+kafta_bi_snobar,Kafta bi snobar (kafta with pine nuts),كفتة بالصنوبر,,80,aub_calc,aub_book,
+kharouf_mihshi,Kharouf mihshi (whole stuffed lamb),خاروف محشي,,81,aub_calc,aub_book,
+khiyar_bi_laban,Khiyar bi laban (cucumber with yoghurt),خيار بلبن,,33,aub_calc,aub_book,
+kibbeh_bil_saniyeh,Kibbeh bil saniyeh,كبة بالصينية,Kibbeh b sayniye,84,lu,lu_table1,book no. 84 is the same dish (calculator baseline only)
+kibbet_batata,Kibbet batata (potato kibbeh),كبة بطاطا,,71,aub_calc,aub_book,
+kousa_mihshi,Kousa mihshi,كوسا محشي,Koussa Mihchi,72,lu,lu_table1,book no. 72 is the same dish (calculator baseline only)
+laban_immo,Laban immo (lamb in yoghurt),لبن أمه,,83,aub_calc,aub_book,
+lahm_bi_ajeen,Lahm bi ajeen,لحم بعجين,Lahm bi ajeen,,lu,lu_table1,not in the AUB book
+lahm_mishwi,Lahm mishwi (lamb kebab),لحم مشوي,,82,aub_calc,aub_book,
+loubieh_bi_zeit,Loubieh bi zeit,لوبية بالزيت,Loubieh b zet,23,lu,lu_table1,book no. 23 is the same dish (calculator baseline only)
+maakaroun,Maakaroun (fried semolina fingers),معكرون,,101,aub_calc,aub_book,
+malfouf_mihshi,Malfouf mihshi,ملفوف محشي,Malfouf mehche,63,lu,lu_table1,book no. 63 is the same dish (calculator baseline only)
+maqloubeh,Maqloubeh (eggplant and rice),مقلوبة,,65,aub_calc,aub_book,
+masbahet_el_darwish,Masbahet el darwish (vegetable casserole),مسبحة الدرويش,,57,aub_calc,aub_book,
+meghli,Meghli (spiced rice pudding),مغلي,,103,aub_calc,aub_book,
+mfarraket_kousa,Mfarraket kousa (eggs with squash),مفركة كوسا,,74,aub_calc,aub_book,
+mhallabieh,Mhallabieh (milk pudding),مهلبية,,102,aub_calc,aub_book,
+moghrabieh,Moghrabieh,مغربية,Moghrabieh,,lu,lu_table1,not in the AUB book
+mujaddara,Mujaddara,مجدرة,Moujadara,12,lu,lu_table1,book no. 12 is the same dish (calculator baseline only)
+musakaa_batinjan,Musakaa batinjan,مسقعة باذنجان,Mousaka batinjen,,lu,lu_table1,not in the AUB book; book no. 22 may be the same dish (see book_dishes.csv)
+nammoura,Nammoura (semolina cake),نمورة,,104,aub_calc,aub_book,
+nkhaat_bi_bayd,Nkhaat bi bayd (brains with eggs),نخاعات ببيض,,75,aub_calc,aub_book,
+riz_aa_djej,Riz aa djej,رز على دجاج,Riz a djeij,90,lu,lu_table1,book no. 90 is the same dish (calculator baseline only)
+riz_bi_lahmeh,Riz bi lahmeh,رز باللحمة,Riz b lahme,,lu,lu_table1,not in the AUB book
+ruz_bi_dfeen,Ruz bi dfeen (rice with chickpeas),رز بدفين,,11,aub_calc,aub_book,
+ruz_bi_halib,Ruz bi halib (rice pudding),رز بحليب,,10,aub_calc,aub_book,
+ruz_bi_shairieh,Ruz bi shairieh (rice with vermicelli),رز بشعيرية,,13,aub_calc,aub_book,
+ruz_mfalfal,Ruz mfalfal (plain rice),رز مفلفل,,9,aub_calc,aub_book,
+safarjal_bi_ruz,Safarjal bi ruz (quince with rice),سفرجل بالرز,,8,aub_calc,aub_book,
+salata_trabolsieh,Salata trabolsieh (Tripoli beet salad),سلطة طرابلسية,,27,aub_calc,aub_book,
+salatet_banadoura_bi_basal,Salatet banadoura bi basal (tomato and onion salad),سلطة بندورة ببصل,,44,aub_calc,aub_book,
+salatet_batata_bi_bayd,Salatet batata bi bayd (potato and egg salad),سلطة بطاطا ببيض,,40,aub_calc,aub_book,
+salatet_batata_suriyeh,Salatet batata suriyeh (Syrian potato salad),سلطة بطاطا سورية,,41,aub_calc,aub_book,
+salatet_fassoulia,Salatet fassoulia (dried lima bean salad),سلطة فاصوليا,,37,aub_calc,aub_book,
+salatet_hindbeh,Salatet hindbeh (chicory salad),سلطة هندبة,,34,aub_calc,aub_book,
+salatet_khudra,Salatet khudra (mixed vegetable salad),سلطة خضرة,,38,aub_calc,aub_book,
+salatet_loubieh,Salatet loubieh (green bean salad),سلطة لوبية,,36,aub_calc,aub_book,
+salatet_lsan,Salatet lsan (beef tongue salad),سلطة لسانات,,25,aub_calc,aub_book,
+salatet_malfouf,Salatet malfouf (cabbage salad),سلطة ملفوف,,31,aub_calc,aub_book,
+salatet_sabanekh,Salatet sabanekh (spinach salad),سلطة سبانخ,,42,aub_calc,aub_book,
+salatet_shmandar,Salatet shmandar (beet salad),سلطة شمندر,,26,aub_calc,aub_book,
+samak_mishwi_bi_salsa_harra,"Samak mishwi bi salsa harra (grilled fish, spicy sauce)",سمك مشوي مع صلصة حرة,,77,aub_calc,aub_book,
+sambousek_bi_jibneh,Sambousek bi jibneh (cheese pastries),سمبوسك بالجبنة,,93,aub_calc,aub_book,
+sambousek_bi_lahmeh,Sambousek bi lahmeh (meat pastries),سمبوسك باللحمة,,94,aub_calc,aub_book,
+sayadieh,Sayadieh,صيادية,Sayadieh,78,lu,lu_table1,book no. 78 is the same dish (calculator baseline only)
+shawarma_djej,Shawarma djej,شاورما دجاج,Shawarma Djeij,,lu,lu_table1,not in the AUB book
+shawarma_lahmeh,Shawarma lahmeh,شاورما لحمة,Shawarma Lahme,88,lu,lu_table1,book no. 88 is the same dish (calculator baseline only)
+sheikh_el_mihshi,Sheikh el mihshi (stuffed eggplant),شيخ المحشي,,66,aub_calc,aub_book,
+shishbarak,Shishbarak,شيش برك,Chichbarak,,lu,lu_table1,not in the AUB book
+shourbat_adas,Shourbat adas (lentil soup),شوربة عدس,,18,aub_calc,aub_book,
+shourbat_adas_bi_ruz,Shourbat adas bi ruz (lentil soup with rice),شوربة عدس بالرز,,19,aub_calc,aub_book,
+shourbat_banadoura,Shourbat banadoura (tomato soup),شوربة بندورة,,45,aub_calc,aub_book,
+shourbat_ema,Shourbat Ema (Ema soup),,,16,aub_calc,aub_book,
+shourbat_khudra,Shourbat khudra (vegetable soup),شوربة خضرة,,46,aub_calc,aub_book,
+shourbat_kishk,Shourbat kishk (kishk soup),شوربة كشك,,17,aub_calc,aub_book,
+tabbouleh,Tabbouleh,تبولة,Tabboule,43,lu,lu_table1,book no. 43 is the same dish (calculator baseline only)
+tarator_bi_tahini,Tarator bi tahini (parsley and tahini salad),طرطور بطحينة,,39,aub_calc,aub_book,
+warak_enab,Warak enab,ورق عنب,Warak enab,68,lu,lu_table1,book no. 68 is the same dish (calculator baseline only)
+yakhnet_ardishawki,Yakhnet ardishawki (artichoke stew),يخنة أرضي شوكي,,47,aub_calc,aub_book,
+yakhnet_arnabeet,Yakhnet arnabeet (cauliflower stew),يخنة قرنبيط,,48,aub_calc,aub_book,
+yakhnet_bamieh,Yakhnet bamieh,يخنة بامية,Yakhnet Bemieh,54,lu,lu_table1,book no. 54 is the same dish (calculator baseline only)
+yakhnet_banadoura,Yakhnet banadoura (tomato stew),يخنة بندورة,,60,aub_calc,aub_book,
+yakhnet_batata,Yakhnet batata (potato stew),يخنة بطاطا,,56,aub_calc,aub_book,
+yakhnet_bazella,Yakhnet bazella (pea stew),يخنة بازيلا,,55,aub_calc,aub_book,
+yakhnet_fassoulia,Yakhnet fassoulia,يخنة فاصوليا,Yakhnet Fassoulia,51,lu,lu_table1,book no. 51 (navy beans) is the same dish; book no. 50 (lima beans) excluded as a possible duplicate
+yakhnet_fassoulia_khadra,Yakhnet fassoulia khadra (green bean stew),يخنة فاصوليا خضرا,,49,aub_calc,aub_book,
+yakhnet_khudra,Yakhnet khudra (mixed vegetable stew),يخنة خضرة مشكلة,,53,aub_calc,aub_book,
+yakhnet_kousa,Yakhnet kousa (squash stew),يخنة كوسا,,59,aub_calc,aub_book,
+yakhnet_lahm_kharouf,Yakhnet lahm kharouf (mutton stew),يخنة لحم خاروف,,85,aub_calc,aub_book,
+yakhnet_mloukhieh,Yakhnet mloukhieh,ملوخية,Yakhnet Mloukhie,52,lu,lu_table1,book no. 52 is the same dish (calculator baseline only)
+yakhnet_sabanekh,Yakhnet sabanekh (spinach stew),يخنة سبانخ,,58,aub_calc,aub_book,
+zalabia,Zalabia (doughnut cake),زلابية,,99,aub_calc,aub_book,
+znoud_el_banat,Znoud el banat (meat loaf),زنود البنات,,87,aub_calc,aub_book,
+znoud_el_banat_bi_bayd,Znoud el banat bi bayd (meat and egg roll),زنود البنات بالبيض,,86,aub_calc,aub_book,

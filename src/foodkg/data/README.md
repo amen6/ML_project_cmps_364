@@ -1,24 +1,30 @@
-# foodkg.data: loaders for the raw sources
+# foodkg.data: loaders for the sources, and the recipe calculator
 
 Turns raw downloads and hand-made tables into clean Python objects. No modelling here.
+Sources and licences: [docs/DATASETS.md](../../../docs/DATASETS.md).
 
-| Planned module | Does | Owner | Used by |
-|---|---|---|---|
-| `usda.py` | read the SR Legacy CSVs (`usda_raw_dir`), keep fat, saturated fat, sugars, sodium per 100 g, compute salt; write/read `usda_foods` | 2 | 01, extraction (USDA linking), graph build, node features, calculator baseline |
-| `recipe1m.py` | read the Recipe1M+ nutrition file; map ingredient descriptions to SR Legacy `fdc_id` by **exact** description match (log misses); turn `fsa_lights_per100g` into levels with `levels.FSA_LIGHT_TO_LEVEL` | 2 | 02 |
-| `recipenlg.py` | stand-in loader until Recipe1M+ arrives (at most 1 day of work; never reported) | 2 | 02 |
-| `arab.py` | load and check `arab_dishes.csv`, `arab_dish_nutrients.csv`, `allergen_map.csv`, `rules.csv`, `aliases.csv`; make and load `split.json` (random 70/30, seed 42) | 1 | almost everything |
+| Module | State | Does | Owner | Used by |
+|---|---|---|---|---|
+| `usda.py` | constants written; loaders to write | nutrient numbers (fat 204, saturated fat 606, sugars 269, sodium 307, water 255), FNDDS counts; read SR Legacy + the ARS FNDDS ingredient values → `usda_foods` keyed by NDB number (D3, D4) | 2 | 01, extraction (USDA linking), calculator, node features |
+| `fndds.py` | to write | read FNDDS 2021–2023 (`food`, `survey_fndds_food`, `input_food`, `food_nutrient`, `nutrient`, `wweia_food_category`); ingredients from `input_food.sr_code`, expanding FNDDS "as ingredient" codes with `calc.expand`; levels from the food's own values; drops and split (D16) | 2 | 02 |
+| `calc.py` | **written and tested** (`tests/test_calc.py`) | the recipe calculator: `Line`, `expand` (sub-recipes), `per_100g` (dry-matter water correction, 5% missing rule, salt from sodium), `fat_check` (D9) | 2 | 03b |
+| `arab.py` | to write | load and check `arab_dishes`, `book_dishes`, `arab_dish_nutrients`, `allergen_map`, `rules`, `aliases`, `split`; give each dish its labels by `label_source` (LU for test dishes; book fat + `calc_values` for training dishes) | 1 | almost everything |
 
 ## Watch out
 
-- **Leakage:** Recipe1M+ also has per-ingredient weights and nutrient values. Keep only
-  ingredient ids and the 4 levels (docs/LEAKAGE.md, rule 10).
-- Spot-check 20 Recipe1M+ recipes: does `fsa_lights_per100g` agree with `levels.level_of` on
-  their per-100 g values? Check the key names (`fat`, `saturates`, `sugars`, `salt`) and
-  colours (`green`, `orange`, `red`) against the real file before relying on `levels.py`.
+- **Leakage:** FNDDS also has ingredient gram weights and each food's nutrient values. Keep
+  only ingredient ids and the 4 levels in `fndds_dishes` (docs/LEAKAGE.md, rule 10). Drop
+  FNDDS foods that are Arab dishes (rule 15).
+- **Keys:** ingredients are NDB numbers (`input_food.sr_code`, `sr_legacy_food.NDB_number`,
+  `foundation_food.NDB_number`), not FDC ids. Keep `fdc_id` as an extra column for links.
+- **Nutrient ids:** select by `nutrient.nutrient_nbr` (`usda.NUTRIENTS`) and print the FDC
+  name and unit once in the log; FDC's own ids differ between tables and years.
 - Missing nutrient → no level (`levels.level_of` returns `None`). Never fill with 0.
+- A test dish's book row (`use = calculator_only`) is never a label (rule 16):
+  `arab.py` should refuse to return it as one.
 - `arab.py` should refuse unknown condition or allergen names (use `schema.cond_id` /
-  `schema.allergen_id`, which raise).
+  `schema.allergen_id`, which raise). The cross-file checks are already in
+  `tests/test_manual_data.py`.
 
-Tests to add: `tests/test_arab.py` (CSV checks, split is 70/30, deterministic with seed 42,
-no dish in both lists), `tests/test_usda.py` on a 5-row fixture.
+Tests to add: `tests/test_usda.py` and `tests/test_fndds.py` on 5-row fixtures (a food with
+an "as ingredient" code, a beverage, a single-ingredient food, an Arab-dish match).

@@ -13,8 +13,11 @@ Outputs:
     m1_triple_scores       one score per extracted triple, from the model that did NOT train on it
     edges_repaired         edges.csv + status=removed for bad triples + M1's predicted edges
     (source m1)
-    m1_level_predictions   predicted levels for every Arab dish
+    m1_level_predictions   predicted levels for every Arab dish (main model seed 0: all 101;
+                           CV folds: the 71 training dishes, each from the fold that hid it)
 Notes:
+  * Scores cover every LLM-extracted contains triple (training AND test dishes), each from the
+    fold that did not train on it (docs/LEAKAGE.md rule 7). FNDDS triples are not scored.
   * Threshold = the one that maximizes F1 on injected corruptions (never on triples_labeled).
   * Repair never deletes a row: it sets status to removed.
 

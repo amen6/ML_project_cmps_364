@@ -8,17 +8,20 @@
 # Placeholders like {seed}, {fold}, {system}, {variant} are filled by path(name, seed=0, ...).
 #
 # The full description of every file (owner, columns, who reads it) is in docs/DATA_CONTRACTS.md.
-# If you add a file, add it here AND there in the same pull request.
+# Where each download comes from (URL, version, licence) is in docs/DATASETS.md.
+# If you add a file, add it here AND in DATA_CONTRACTS.md in the same pull request.
 
 data_root: /content/drive/MyDrive/P12-data
 
 paths:
   # ---------- {repo}/data/manual: hand-made inputs, committed ----------
-  arab_dishes:          "{repo}/data/manual/arab_dishes.csv"           # Member 1
-  arab_dish_nutrients:  "{repo}/data/manual/arab_dish_nutrients.csv"   # Member 1
+  arab_dishes:          "{repo}/data/manual/arab_dishes.csv"           # Member 1: the 101 dishes
+  book_dishes:          "{repo}/data/manual/book_dishes.csv"           # Member 1: the AUB book's 104 dishes + decision
+  arab_dish_nutrients:  "{repo}/data/manual/arab_dish_nutrients.csv"   # Member 1: LU + AUB values per 100 g
   allergen_map:         "{repo}/data/manual/allergen_map.csv"          # Member 1
   aliases:              "{repo}/data/manual/aliases.csv"               # Member 3
   rules:                "{repo}/data/manual/rules.csv"                 # Member 4
+  calc_link_overrides:  "{repo}/data/manual/calc_link_overrides.csv"   # Member 1: calculator-only USDA fixes
   split:                "{repo}/data/manual/split.json"                # Member 1, frozen at gate 1
 
   # ---------- {repo}/data/test: hand-made test sets, frozen at tag gate1-data ----------
@@ -29,18 +32,20 @@ paths:
   blind_answers:        "{repo}/data/test/blind_answers_member1.csv"   # Member 1 (week 2)
 
   # ---------- {data}/raw: downloads and photos, never edited ----------
-  raw_dir:              "{data}/raw"
-  usda_raw_dir:         "{data}/raw/usda_sr_legacy"                    # Member 2, day 0
-  recipe1m_raw_dir:     "{data}/raw/recipe1m"                          # Member 2, when access arrives
-  recipenlg_raw_dir:    "{data}/raw/recipenlg"                         # Member 2, day 0 (stand-in)
-  book_photos_dir:      "{data}/raw/book_photos"                       # Member 1
-  arab_recipes:         "{data}/raw/arab_recipes.csv"                  # everyone types, Member 1 owns
+  raw_dir:                 "{data}/raw"
+  usda_raw_dir:            "{data}/raw/usda_sr_legacy"                 # Member 2: FDC SR Legacy CSV (Apr 2018)
+  fndds_raw_dir:           "{data}/raw/fndds_2021_2023"                # Member 2: FDC FNDDS 2021-2023 CSV
+  fndds_ingredient_values: "{data}/raw/fndds_ars/ingredient_nutrient_values.xlsx"  # Member 2: ARS file
+  book_photos_dir:         "{data}/raw/book_photos"                    # Member 1: AUB book pages
+  arab_recipes:            "{data}/raw/arab_recipes.csv"               # Member 1 owns, everyone types
 
-  # ---------- {data}/processed: outputs of scripts 01-03 ----------
+  # ---------- {data}/processed: outputs of scripts 01-03b ----------
   usda_foods:           "{data}/processed/usda_foods.csv"              # 01, Member 2
-  r1m_dishes:           "{data}/processed/r1m_dishes.parquet"          # 02, Member 2
+  fndds_dishes:         "{data}/processed/fndds_dishes.parquet"        # 02, Member 2
+  fndds_excluded:       "{data}/processed/fndds_excluded.csv"          # 02, Member 2 (audit log)
   arab_extracted:       "{data}/processed/arab_extracted.jsonl"        # 03, Member 1
   usda_links:           "{data}/processed/usda_links.csv"              # 03, Member 1
+  calc_values:          "{data}/processed/calc_values.csv"             # 03b, Member 2
   passages:             "{data}/processed/passages.jsonl"              # Member 1, text RAG input
 
   # ---------- {data}/graph: the knowledge graph and M1's outputs ----------
@@ -52,7 +57,7 @@ paths:
   edges_repaired:       "{data}/graph/edges_repaired.csv"              # 07, Member 2
 
   # ---------- {data}/artifacts: checkpoints (save often, Colab times out) ----------
-  m1_dir:               "{data}/artifacts/m1/seed{seed}"               # main 70/30 model
+  m1_dir:               "{data}/artifacts/m1/seed{seed}"               # main model (all training data)
   m1_model:             "{data}/artifacts/m1/seed{seed}/model.pt"
   m1_node_embeddings:   "{data}/artifacts/m1/seed{seed}/node_embeddings.pt"  # what M2 uses
   m1_cv_dir:            "{data}/artifacts/m1/cv/fold{fold}"            # 5-fold runs: NEVER feed to M2

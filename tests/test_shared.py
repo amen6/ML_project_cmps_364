@@ -49,11 +49,41 @@ def test_ids_reject_unknown_names():
         schema.dish_id("Tabbouleh Salad")  # slugs are lowercase with _
 
 
+def test_fndds_dish_and_ingredient_ids():
+    assert schema.dish_id("58100100", origin="fndds") == "dish:fndds:58100100"
+    assert schema.dish_id(58100100, origin="fndds") == "dish:fndds:58100100"
+    with pytest.raises(ValueError):
+        schema.dish_id("5810", origin="fndds")  # food codes have 8 digits
+    assert schema.ing_id(11529) == "ing:11529"
+    assert schema.ing_id("11529.0") == "ing:11529"  # pandas float columns
+    for bad in ("", "abc", "0", "-5", "11529a"):
+        with pytest.raises(ValueError):
+            schema.ing_id(bad)
+
+
 def test_vocabulary_sizes_match_the_plan():
     assert len(schema.CONDITIONS) == 5
     assert len(schema.ALLERGENS) == 14
     assert len(schema.NODE_TYPES) == 5
     assert len(schema.RELATIONS) == 6
+    assert set(schema.DISH_ORIGINS) == {"arab", "fndds"}
+    assert {"lu", "aub", "calc", "fndds"} <= set(schema.SOURCES)
+    assert "recipe1m" not in schema.SOURCES and "fao" not in schema.SOURCES
+
+
+def test_each_relation_accepts_only_its_sources():
+    def row(head, rel, tail, source, status="verified"):
+        return {
+            "edge_id": schema.edge_id(head, rel, tail, source), "head": head, "relation": rel,
+            "tail": tail, "source": source, "source_ref": "", "confidence": "1.0",
+            "status": status, "evidence": "", "split": "",
+        }
+
+    assert schema.validate_edge(row("dish:arab:x", "has_level", "level:fat:low", "lu")) == []
+    assert schema.validate_edge(row("dish:fndds:58100100", "contains", "ing:11529", "fndds")) == []
+    # a dish level never comes from USDA ingredient values, an ingredient level never from LU
+    assert schema.validate_edge(row("dish:arab:x", "has_level", "level:fat:low", "usda"))
+    assert schema.validate_edge(row("ing:11529", "has_level", "level:fat:low", "lu"))
 
 
 def test_dish_levels_never_enter_the_gnn_graph():
@@ -61,7 +91,7 @@ def test_dish_levels_never_enter_the_gnn_graph():
     assert schema.in_gnn_graph("ing:170012", "has_level")
     assert schema.in_gnn_graph("ing:170012", "in_group")
     assert not schema.in_gnn_graph("dish:arab:tabbouleh", "has_level")  # label, not an edge
-    assert not schema.in_gnn_graph("dish:r1m:abc", "has_level")
+    assert not schema.in_gnn_graph("dish:fndds:58100100", "has_level")
     assert not schema.in_gnn_graph("dish:arab:tabbouleh", "may_contain")
     assert not schema.in_gnn_graph("level:sugars:high", "limit_for")
 
@@ -99,6 +129,14 @@ def test_level_boundaries():
     assert levels.level_of("salt", 0.3) == "low"
     assert levels.level_of("salt", 1.51) == "high"
     assert levels.sodium_to_salt(0.4) == 1.0
+
+
+def test_sodium_in_mg_gives_salt_in_g():
+    assert levels.sodium_mg_to_salt_g(400) == 1.0
+    assert levels.sodium_mg_to_salt_g(None) is None
+    assert levels.sodium_mg_to_salt_g(float("nan")) is None
+    # LU falafel: the printed salt column says 1.5 (medium); sodium 620 mg gives 1.55 g (high)
+    assert levels.level_of("salt", levels.sodium_mg_to_salt_g(620)) == "high"
 
 
 def test_missing_value_gives_no_level():

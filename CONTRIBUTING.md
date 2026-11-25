@@ -95,7 +95,7 @@ Drive (through `foodkg.config.path`), not git.
 `<area>: <what changed>`, for example `m1: add DistMult link head`, `eval: bootstrap CIs`,
 `data: 20 more Arab dishes`.
 
-## Gate days (Tuesdays: Nov 24, Dec 1, Dec 8)
+## Gate days (Sat Nov 28, Tue Dec 1, Tue Dec 8)
 
 Member 4 merges everything that's ready, runs the full pipeline from a clean session, and
 tags the result (`gate1-data`, `gate2-pipeline`, `gate3-results`). Don't merge big changes in
@@ -105,7 +105,7 @@ the hour before the gate call. Checklist: [docs/GITHUB_SETUP.md](docs/GITHUB_SET
 
 | What | Frozen at | To change it |
 |---|---|---|
-| `data/manual/split.json`, `data/test/*` | tag `gate1-data` (Nov 24) | whole team agrees + a note in the report |
+| `data/manual/split.json`, `data/test/*` | tag `gate1-data` (Sat Nov 28) | whole team agrees + a note in the report |
 | `configs/llm.yaml` | day 0 | only the gate-2 switch to a paid API, for all systems |
 | `schema.edge_id()` | gate 1 | never (gold edge ids depend on it) |
 | LLM extraction output | end of week 1 | never by hand (M1 is evaluated on catching its errors) |

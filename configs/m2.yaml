@@ -34,7 +34,7 @@ stage2:
   lr: 0.001               # [ours]
   epochs: 5               # [ours]
   loss: softmax_cross_entropy_over_candidates   # [plan]
-  m1_embeddings_seed: 0   # [ours] ALWAYS the main 70/30 M1 model, never a 5-fold CV run
+  m1_embeddings_seed: 0   # [ours] ALWAYS the main M1 model (seed 0), never a 5-fold CV run
 
 seeds: [0, 1, 2]          # [plan]
 

@@ -1,6 +1,7 @@
 # M1 (R-GCN) settings. Owner: Member 2. Read with foodkg.config.load_config("m1").
-# Values marked [plan] come from Plan.pdf; [ours] are starting values chosen in the repo review:
-# change them only if validation says so, and log the change in docs/DECISIONS.md.
+# Values marked [plan] come from Plan.pdf; [ours] are starting values chosen in the repository
+# reviews (Nov 22, Nov 25): change them only if validation says so, and log the change in
+# docs/DECISIONS.md. [data] = follows from the data plan of Nov 25 (DECISIONS.md D1-D16).
 
 # ---- node features ----
 feature_encoder: intfloat/multilingual-e5-small   # [plan] 384-dim name embeddings, computed once
@@ -25,20 +26,25 @@ epochs: 200                # [plan] maximum
 early_stopping_metric: val_macro_f1   # [plan]
 early_stopping_patience: 20           # [ours]
 checkpoint_every: 10                  # [plan] epochs; save to Drive and support --resume
-arab_loss_weight: 0.2                 # [plan] Arab dishes are ~20% of the level loss
+arab_loss_weight: 0.2                 # [plan] Arab training dishes are ~20% of the level loss
 seeds: [0, 1, 2]                      # [plan]
 grid:                                 # [plan] the fixed 8-setting grid, chosen on validation only
   hidden: [64, 128]
   layers: [1, 2]
   lr: [0.001, 0.0003]
 
-# ---- data splits (validation only; the 30% test dishes come from data/manual/split.json) ----
-val_r1m_fraction: 0.1      # [plan] 10% of Recipe1M+ dishes
-val_arab_dishes: 10        # [plan] 10 of the Arab training dishes
-r1m_sample: null           # [plan] set e.g. 20000 to sample Recipe1M+ down if GPU time is short
+# ---- data (the 30 Arab test dishes come from data/manual/split.json and are never trained on) ----
+split_seed: 42             # [ours] one seed for every random split below
+fndds_val_fraction: 0.1    # [data] FNDDS foods held out for validation (early stopping, grid)
+fndds_test_fraction: 0.1   # [data] FNDDS foods held out as a second, larger level test (D8)
+fndds_sample: null         # [data] e.g. 2000 to sample FNDDS training foods down if GPU time is short
+fndds_min_ingredients: 2   # [data] after expanding sub-recipes; single-ingredient foods are not dishes
+val_arab_dishes: 10        # [plan] 10 of the 71 Arab training dishes, for validation
 
 # ---- evaluation ----
+level_evals: [arab_test, arab_cv, fndds_test]  # [data] D8: report all three, main = arab_test
 link_holdout_fraction: 0.2 # [plan] of Arab "contains" edges, removed with their reverses
-cv_folds: 5                # [plan] error detection (out-of-fold) + cross-validated levels
+cv_folds: 5                # [plan] error detection (out-of-fold, all Arab triples) + CV levels
+                           #        (folds over the 71 training dishes only; D15)
 corruption_fraction: 0.1   # [plan] swap 10% of ingredients (random and similar) to make corruptions
 repair_threshold: null     # [plan] chosen to maximize F1 on the corruptions; filled in by 07

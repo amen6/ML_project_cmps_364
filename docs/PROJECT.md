@@ -1,9 +1,13 @@
 # The project in one page (and a bit)
 
-Course: Advanced Machine Learning (deep learning), AUB, CMPS 364. Project 12, team of four.
-Due mid-December 2026. Sources of truth, in order: **Plan.pdf (Nov 18)**, then the team work
-plan, then the original P12 description (Nov 11). Where they differ, the plan wins; the
-differences are listed at the end of this page.
+Course: Advanced Machine Learning (deep learning), AUB, CMPS 364. Project 12, team of four:
+Jad, Amen, Jouni, Moussa. Due mid-December 2026 (exact date: open question O1).
+
+Sources of truth, in order: the **data plan agreed on Nov 25** and the decisions in
+[DECISIONS.md](DECISIONS.md) (they replace the plan's data sources), then **Plan.pdf
+(Nov 18)**, then the team work plan, then the original P12 description (Nov 11). The
+instructor approved the project idea (the P12 description); the detailed plan and the data
+switch still need their confirmation (O2). The changes are listed at the end of this page.
 
 ## The problem
 
@@ -17,24 +21,25 @@ little about Arab dishes, and most Arab dishes have **no measured nutrient data*
    fat / sugars / salt levels, which allergen groups its ingredients belong to, and rules
    from dietary guidelines ("high sugars: limit for diabetes"). Every fact keeps its source.
 2. Train **two neural networks** (this is the deep learning contribution):
-   - **M1, a graph neural network**, learns from 50,637 Western recipes with nutrient labels
-     and predicts Arab dishes' levels from their ingredients. It also spots and fixes
-     ingredient facts the LLM extracted wrongly.
+   - **M1, a graph neural network**, learns from thousands of USDA foods (FNDDS) and 71 Arab
+     dishes whose levels are *calculated* from recipes, and predicts an Arab dish's levels
+     from its ingredients; it is tested on 30 dishes a lab *measured*. It also spots and
+     fixes ingredient facts the LLM extracted wrongly.
    - **M2, a retriever**, picks the 5 graph facts that answer a question (English or Arabic).
 3. An LLM writes the final answer **only from those 5 facts** and cites them.
 
 **Thesis we test:** a GNN and a trained retriever make graph-based answers about Arab dishes
 more accurate, consistent and traceable than a plain LLM or standard text retrieval.
 
-The LLM is a tool (it drafts extraction, writes training questions, writes the final
-sentence). It is never the result we claim.
+The LLM is a tool (it drafts extraction and rules, writes training questions, writes the
+final sentence). It is never the result we claim.
 
 ```mermaid
 flowchart LR
   subgraph build["Build the graph (once)"]
-    S["Sources<br/>Arab recipes, AUB/FAO tables,<br/>USDA, guidelines"] --> X["LLM extraction<br/>ingredients → USDA foods"]
+    S["Sources<br/>AUB book recipes, LU lab tables,<br/>USDA, guidelines"] --> X["LLM extraction<br/>ingredients → USDA foods"]
     X --> M1["<b>M1: the GNN</b><br/>predicts levels, removes bad<br/>triples, adds may-contain"]
-    R["Recipe1M+<br/>50,637 labeled recipes"] -->|trains| M1
+    R["USDA FNDDS<br/>thousands of labeled foods"] -->|trains| M1
     M1 --> KG["Knowledge graph"]
   end
   subgraph ask["Answer each question"]
@@ -47,6 +52,24 @@ flowchart LR
   style M2 fill:#dbeafe,stroke:#2563eb
 ```
 
+## The data, in one table
+
+Details, links and licences: [DATASETS.md](DATASETS.md). Why each choice: [VALIDATION.md](VALIDATION.md).
+
+| Data | What it gives | Used for |
+|---|---|---|
+| **Lebanese University** lab measurements (Hoteit et al. 2020, 2021; CC BY) | fat, saturated fat, sugars, sodium per 100 g, measured, for **30** dishes; their ingredient lists | the **30 test dishes** (gold labels) |
+| **AUB book** (Pellett & Shadarevian, 1970) | **104** recipes in grams; fat and water per 100 g | the **71 training dishes**: fat from the book, the other 3 calculated |
+| **USDA FNDDS 2021–2023** (public domain) | up to 4,827 foods: ingredient lists + per-100 g values | M1's large training set (Western dishes) |
+| **USDA SR Legacy** (public domain) | 7,793 foods' values per 100 g | ingredient nodes, features, calculator |
+| **Guidelines** (WHO, ADA, AHA, KDIGO; UK label criteria) | daily limits; low/medium/high cutoffs | the rule table; `foodkg/levels.py` |
+| **EU Annex II** | 14 allergen groups | allergen nodes |
+
+**Train on calculated labels, test on measured ones.** Plain-language version: M1 studies
+thousands of worked examples whose answers were computed from recipes, then sits an exam
+whose answers were measured in a lab. If it passes, it learned something real about how
+ingredients drive nutrient levels.
+
 ## The knowledge graph
 
 Five node types: **dish, ingredient, nutrient level, allergen group, condition**.
@@ -54,19 +77,21 @@ Six edge types (exact formats in [DATA_CONTRACTS.md](DATA_CONTRACTS.md)):
 
 | Edge | Example | Comes from |
 |---|---|---|
-| dish `contains` ingredient | tabbouleh contains bulgur | Recipe1M+ lists; LLM extraction for Arab recipes |
+| dish `contains` ingredient | tabbouleh contains bulgur | FNDDS lists; LLM extraction for Arab dishes |
 | ingredient `has_level` level | tahini has fat: high | USDA per 100 g |
 | ingredient `in_group` allergen | tahini in sesame | allergen map, by hand |
-| dish `has_level` level | kibbeh has saturated fat: high | Recipe1M+ labels; AUB and FAO tables |
-| level `limit_for` / `avoid_for` condition | sugars: high limit for diabetes | rules from WHO, diabetes and heart guidelines |
+| dish `has_level` level | falafel has salt: high | test dishes: LU; training dishes: AUB (fat) + calculator; FNDDS foods: FNDDS |
+| level `limit_for` / `avoid_for` condition | sugars: high limit for diabetes | rules from WHO, ADA, AHA, KDIGO guidelines |
 | dish `may_contain` ingredient | mujaddara may contain cumin | predicted by M1 |
 
 - **Levels** use the UK front-of-pack traffic-light cutoffs per 100 g (`foodkg/levels.py`),
-  the same ones behind the Recipe1M+ labels, so the training labels and the Arab labels match.
-- **USDA SR Legacy ids are the shared key.** Recipe1M+ ingredients are already matched to
-  USDA; we link each Arab-recipe ingredient to USDA too, so Arab dishes and Western recipes
-  meet at the **same ingredient nodes**. Without this, nothing M1 learns can transfer.
-- **Size:** ~100 Arab dishes + 50,637 Recipe1M+ recipes (sampled down if GPU time is short).
+  for every source, so all labels mean the same thing.
+- **USDA NDB numbers are the shared key** (`ing:<ndb>`). FNDDS foods list their ingredients
+  by NDB number, and we link each Arab-recipe ingredient to a USDA food too, so Arab dishes
+  and FNDDS foods meet at the **same ingredient nodes**. Without this, nothing M1 learns can
+  transfer.
+- **Size:** 101 Arab dishes (71 train, 30 test) + a few thousand FNDDS foods + ~1,700
+  ingredients.
 
 ## M1: the GNN (Member 2)
 
@@ -83,16 +108,19 @@ that vector and says low / medium / high for each nutrient.
 - **DistMult** = a scorer for a triple (head, relation, tail): multiply the three vectors
   element by element and add up. High score = "this fact looks true". We use it to find
   wrong extracted ingredients (low score) and propose missing ones (high score, not in the graph).
-- **Training:** 50,637 Recipe1M+ recipes + the 70% training Arab dishes (weighted to ~20%
-  of the level loss so 70 dishes are not drowned by 50,000). Test-dish levels are hidden.
-- **What it is tested on (RQ1):** macro-F1 per nutrient on the held-out Arab dishes, and with
-  5-fold cross-validation over all Arab dishes; link prediction (MRR, Hits@10) on 20% hidden
-  ingredient edges; error detection AUC on injected corruptions and on 200 hand-labeled real
-  triples.
+- **Training:** FNDDS training foods + the 71 Arab training dishes (weighted to ~20% of the
+  level loss so 71 dishes are not drowned by thousands). Test-dish levels are hidden in every run.
+- **What it is tested on (RQ1):** levels on the **30 measured test dishes** (main result),
+  with 5-fold CV over the 71 training dishes and on a 10% FNDDS hold-out as larger checks
+  (the 30 test dishes are mostly "medium", so accuracy alone flatters every model: we report
+  macro-F1 and the most-frequent baseline with every number, D8); link prediction (MRR,
+  Hits@10) on 20% hidden ingredient edges; error detection AUC on injected corruptions and on
+  200 hand-labeled real triples.
 - **Baselines:** most-frequent level; an **MLP** on the average of the ingredients' features
   (same inputs, no graph); **DistMult alone** (no GNN layers); M1 trained on Arab dishes
-  only (what Recipe1M+ adds); a **USDA calculator** (grams × USDA values) for recipes that give
-  quantities. The MLP and DistMult-alone comparisons isolate what message passing adds.
+  only (what FNDDS adds); the **USDA calculator** (book grams × USDA values) on the 20 test
+  dishes that have a book recipe. The MLP and DistMult-alone comparisons isolate what
+  message passing adds.
 - **Repair:** triples scored below the threshold (chosen on corruptions) get `status=removed`;
   strong replacements and likely missing ingredients are added as `predicted` / `may_contain`.
 
@@ -129,15 +157,16 @@ Same LLM (Qwen2.5-7B-Instruct, 4-bit, temperature 0), same prompt, same JSON out
 | **Ours** | top 5 graph paths ranked by M2, M1-repaired graph |
 
 Ablations: ours on the graph **before repair**; **M2 stage 1 only** (no M1 embeddings);
-ours with test dishes' table levels hidden so answers rest on **M1's predicted levels**.
+ours with test dishes' LU levels hidden so answers rest on **M1's predicted levels**.
 Graph RAG untrained doubles as "M2 without fine-tuning". **Oracle:** the LLM gets the gold
 paths (upper bound of the answer step).
 
 ## Evaluation (RQ3, Member 4)
 
-- **Test set 1:** ~200 questions about the 30% test dishes, written by people from the
+- **Test set 1:** ~200 questions about the 30 test dishes, written by people from the
   sources, frozen at gate 1. ~50 each of level / allergen / suitability / two-constraint;
   ~50 in Arabic. Plus 30 consistency questions × 3 rewordings and 20 unanswerable questions.
+  Verdicts are balanced on purpose where the dishes allow (no verdict above 60% in a type, D14).
 - **Test set 2:** 200 extracted triples labeled correct/wrong (for M1's error detection).
 - **Accuracy:** verdict matches the reference (both parts for two-constraint).
 - **Consistency:** same verdict across 3 rewordings, on 30 questions.
@@ -155,12 +184,12 @@ paths (upper bound of the answer step).
   (linking, graph fact, retrieval, LLM reasoning, wrong reference).
 
 If a model does not beat its baseline, we report it. A measured negative result is still a
-result (e.g. "transfer from Western recipes to Arab dishes is limited").
+result (e.g. "transfer from USDA foods to Arab dishes is limited").
 
 ## Results we will present
 
-1. Level prediction: macro-F1 per nutrient, GNN vs MLP vs most-frequent, with/without
-   Recipe1M+, held-out and cross-validated, and vs the USDA calculator.
+1. Level prediction: accuracy and macro-F1 per nutrient, GNN vs MLP vs most-frequent vs the
+   calculator, with/without FNDDS, on the 30 measured dishes, in CV and on the FNDDS hold-out.
 2. Link prediction and error detection: MRR, Hits@10 vs DistMult alone; AUC; real errors caught and fixed.
 3. Retrieval: Recall@5 for the four variants.
 4. End to end: accuracy, consistency, traceability, unsafe-answer rate for the four systems, with CIs, split by EN/AR/two-constraint.
@@ -168,33 +197,40 @@ result (e.g. "transfer from Western recipes to Arab dishes is limited").
 6. Three worked examples (one failure, with its cause).
 7. Live demo (English or Arabic question → verdict + cited facts).
 
-## Timeline (restarted Nov 18)
+## Timeline (gate 1 moved to Sat Nov 28, D13)
 
 | Week | Dates | Goal | Gate |
 |---|---|---|---|
-| 1 | Nov 18–24 | Arab data, graph v0, 200 test questions; Recipe1M+ prepared; GNN and retriever code started | **Gate 1, Tue Nov 24:** test set frozen (tag `gate1-data`); 10-dish skeleton runs end to end |
-| 2 | Nov 25–Dec 1 | M1 trained, triples scored and repaired, 200 triples labeled; retriever v1; all four systems answer every test question | **Gate 2, Tue Dec 1:** full pipeline runs end to end; last moment to switch to a paid LLM |
+| 1 | Nov 25–28 | numbers checked; book recipes typed; FNDDS + USDA prepared; extraction; graph v0; rules; 200 test questions; skeleton | **Gate 1, Sat Nov 28:** test set frozen (tag `gate1-data`); 10-dish skeleton runs end to end |
+| 2 | Nov 29–Dec 1 | M1 on the joint graph, triples scored and repaired, 200 triples labeled; retriever v1; all four systems answer every test question | **Gate 2, Tue Dec 1:** full pipeline runs end to end; last moment to switch to a paid LLM |
 | 3 | Dec 2–8 | 3 seeds for M1 and M2; all systems, ablations, consistency; ratings; tables; demo; examples | **Gate 3, Tue Dec 8:** results frozen (tag `gate3-results`) |
-| 4 | from Dec 9 | report and slides; drafts Fri Dec 11; merge Sat Dec 12; rehearse Sun 13 and Mon 14; tag `v1.0` | submission (confirm the date) |
+| 4 | from Dec 9 | report and slides; drafts Fri Dec 11; merge Sat Dec 12; rehearse Sun 13 and Mon 14; tag `v1.0` | submission (confirm the date, O1) |
 
+M1 and M2 code starts now on FNDDS and the toy graph; it does not wait for gate 1.
 If time runs short, **cut in this order:** the consistency test → "may contain" completion →
-the with/without Recipe1M+ comparison. Both trained models, their baselines, level
-prediction and the four-system comparison **always stay**.
+the with/without FNDDS comparison → the FNDDS hold-out evaluation. Both trained models, their
+baselines, level prediction on the 30 measured dishes and the four-system comparison
+**always stay**.
 
-## What changed from the original description (Nov 11 → Plan, Nov 18)
+## What changed from the plan
 
 | Change | Why |
 |---|---|
-| Timeline restarts Nov 18; GNN work on Recipe1M+ runs in parallel with Arab data entry in week 1 | the description's week 1 had passed |
-| Dish levels are prediction targets for M1, never edges it passes messages over | otherwise M1 reads the answer |
-| Ingredients keyed by USDA **SR Legacy** ids | Recipe1M+ was matched to SR foods |
-| One verdict rule table, fixed in week 1, used by test writers and the graph | "fine / limit / avoid" means the same everywhere |
-| All systems answer in the same JSON | scoring is a script |
-| LLM extraction returns an evidence quote per ingredient | labeling triples is a quick check |
-| M2 trained in two stages | stage 1 alone is the "without M1 embeddings" ablation |
-| Graph in CSV files (networkx for paths, PyG for training); no graph database | nothing to host |
-| One shared LLM wrapper with a disk cache, temperature 0 | reproducible, free reruns |
-| Demo moves to Member 1 (week 3); alias table → Member 3; rule table → Member 4; USDA prep → Member 2 | balances week 1 |
-| Upgrades: walking skeleton, USDA calculator baseline, 5-fold CV for levels, oracle run + error breakdown, unsafe-answer rate + 20 unanswerable questions, automatic traceability check, USDA values as features, OCR for book pages, 40 blind answers, backup runs | each answers a question an examiner would ask |
+| FNDDS 2021–2023 replaces Recipe1M+ (D1) | Recipe1M+ access never came; FNDDS gives the same kind of labels openly |
+| Test set = the 30 LU-measured dishes, train = 71 AUB-book dishes; split by source, not random (D2) | measured values are the only trustworthy ground truth; the book gives exact recipes |
+| FAO tables dropped; the AUB book (1970) and the LU papers are the Arab sources | they cover the dishes and nutrients we need (DATASETS.md §8) |
+| Ingredients keyed by USDA NDB number (D3) | the key FNDDS, SR Legacy and Foundation Foods share |
+| Training labels for 3 of 4 nutrients come from our recipe calculator (D9) | the book prints only fat among our nutrients |
+| Level results on three sets with macro-F1 and the most-frequent baseline always shown (D8) | the 30 test dishes are 89% majority class |
+| Gate 1 moved to Sat Nov 28 (D13) | the data plan was settled after the original gate 1 |
 
-Decisions made after the plan (in the repository review) are in [DECISIONS.md](DECISIONS.md).
+From the original description to the Plan (Nov 18): timeline restarted; dish levels are
+prediction targets, never message-passing edges; one verdict rule table fixed in week 1;
+all systems answer in the same JSON; extraction returns an evidence quote per ingredient;
+M2 trained in two stages; graph in CSV files (networkx, PyG), no graph database; one shared
+LLM wrapper with a disk cache; upgrades (walking skeleton, calculator baseline, 5-fold CV,
+oracle + error breakdown, unsafe-answer rate + 20 unanswerable questions, automatic
+traceability check, USDA values as features, OCR for book pages, blind answers, backup runs).
+
+Decisions made in the repository reviews (Nov 22, Nov 25) are in [DECISIONS.md](DECISIONS.md);
+the final validation is in [VALIDATION.md](VALIDATION.md).

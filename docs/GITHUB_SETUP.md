@@ -6,9 +6,14 @@ Repo: https://github.com/amen6/ML_project_cmps_364 (private, free plan, collabor
 
 ## Part A: Setup (do once, about 1 hour)
 
-> **Status (Nov 22):** steps 1–3 are done (commit `53e99f6`, then the review commit that added
-> the docs and fixes). Steps 4–7 are still to check. This part is kept as a record and for
-> re-creating the repo if ever needed.
+> **Status (Nov 25):** steps 1–3 are done (commit `53e99f6`, the review of Nov 22, and the
+> final validation of Nov 25 that switched the data plan). Steps 4–7 are still to check. This
+> part is kept as a record and for re-creating the repo if ever needed.
+>
+> **After the Nov 25 update, re-run step 5** (`bash tools/setup_github.sh`): it moves the Gate 1
+> milestone to Sat Nov 28, closes the open issues listed in `tools/tasks_obsolete.txt` (13 tasks
+> about Recipe1M+, RecipeNLG, FAO and the random split) with a comment, and creates the 14 new
+> tasks of the data plan. Nothing is duplicated.
 
 ### 1. Put the skeleton into your repo
 
@@ -66,9 +71,10 @@ bash tools/setup_github.sh
 ```
 
 This creates:
-- labels `member-1` … `member-4`, `everyone`, `task`, `blocked` and `report`
-- milestones Gate 1, Gate 2, Gate 3 and Submission
-- about 55 task issues from the team plan, each labelled with its owner
+- labels `member-1` … `member-4`, `everyone`, `task`, `blocked`, `report`, `bug` and `decision`
+- milestones Gate 1 (Sat Nov 28), Gate 2, Gate 3 and Submission (existing ones get these dates)
+- about 70 task issues from the team plan, each labelled with its owner; open issues listed in
+  `tools/tasks_obsolete.txt` are closed
 
 Close the issues for tasks that are already done.
 
@@ -107,10 +113,10 @@ Close the issues for tasks that are already done.
   ```
   Squash-merged PRs end in `(#N)`. A line without it means someone pushed directly, so remind them of the rule.
 
-### Gate 1: Tue Nov 24 (test set frozen, skeleton runs end to end)
+### Gate 1: Sat Nov 28 (test set frozen, graph v0, skeleton runs end to end)
 1. Merge everything that's approved and green.
 2. In a fresh Colab, clone `main`, run `python scripts/00_check_env.py`, `pytest -q`, and the 10-dish skeleton.
-3. Check the freeze list: `data/manual/split.json`, `data/test/questions.jsonl`, `consistency.jsonl`, `unanswerable.jsonl` exist and are reviewed.
+3. Check the freeze list: `data/manual/split.json`, `data/test/questions.jsonl`, `consistency.jsonl`, `unanswerable.jsonl` exist and are reviewed; every row of `data/manual/arab_dish_nutrients.csv` has `checked_by` filled; `rules.csv` is filled and checked.
 4. Tag it:
    ```bash
    git checkout main && git pull
