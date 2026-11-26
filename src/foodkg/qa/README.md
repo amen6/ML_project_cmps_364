@@ -9,7 +9,7 @@ The bottom row of the system diagram: question → linked entities → candidate
 | Module | Does |
 |---|---|
 | `normalize.py` (done) | `normalize(text)`: drop Arabic diacritics and tatweel; أ إ آ ٱ → ا, ى → ي, ة → ه, ؤ → و, ئ → ي; lowercase Latin; punctuation → space. Tests: `tests/test_link.py` |
-| `link.py` (done) | `link(question, aliases, fuzzy_threshold=90)` → `{"dish", "condition", "allergen", "nutrient", "matches"}`: exact alias match on whole tokens (longest per node type), rapidfuzz `partial_ratio` ≥ 90 only if no dish matched; nutrients by keyword (`NUTRIENT_WORDS`). Tests: `tests/test_link.py` (20 tricky names) |
+| `link.py` (done) | `link(question, aliases, fuzzy_threshold=90)` → `{"dish", "condition", "allergen", "nutrient", "matches"}`: exact alias match on whole tokens (longest per node type; the first word may carry an attached Arabic و ف ب ل ك or لل; words of the matched dish name are not reused), rapidfuzz `partial_ratio` ≥ 90 only if no dish matched; nutrients by keyword (`NUTRIENT_WORDS`). Tests: `tests/test_link.py` (20 tricky names) |
 | `retrieve.py` | `retrieve(question, graph, ranker, k=5)`: link → `graph.paths` candidates → rank → top k. The ranker is a parameter, so BM25, untrained, M2 and gold paths (oracle) all go through the same code |
 | `prompt.py` | the one prompt every system uses: numbered facts, then the question. Rules: answer only from the facts; cite fact numbers; say "may contain" for facts marked predicted; answer "I don't know" when no fact supports a verdict |
 | `answer.py` | call `foodkg.llm`, parse `{"verdict", "reason", "cited"}`, retry once if it does not parse (a second failure counts as wrong), check the verdict is in `foodkg.verdict`'s vocabulary |

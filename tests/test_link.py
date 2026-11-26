@@ -141,6 +141,51 @@ def test_shellfish_is_crustaceans(aliases):
     assert link("I am allergic to shellfish", aliases)["allergen"] == "allergen:crustaceans"
 
 
+@pytest.mark.parametrize(
+    "question, key, node",
+    [
+        ("ورق عنب للقلب", "condition", "cond:heart_disease"),  # ل + القلب
+        ("شاورما دجاج للضغط", "condition", "cond:high_blood_pressure"),
+        ("هل هو مناسب لمريض قلب", "condition", "cond:heart_disease"),  # prefix on 1st word
+        ("هل هو مناسب لورق عنب", "dish", "dish:arab:warak_enab"),
+        ("بالسمسم", "allergen", "allergen:sesame"),  # ب + السمسم
+        ("وفلافل", "dish", "dish:arab:falafel"),
+    ],
+)
+def test_arabic_attached_prefixes(aliases, question, key, node):
+    assert link(question, aliases)[key] == node
+
+
+@pytest.mark.parametrize(
+    "question, nutrient", [("بالملح", "salt"), ("للدهون", "fat"), ("بالسكر", "sugars")]
+)
+def test_arabic_prefixes_on_nutrient_words(aliases, question, nutrient):
+    assert link(question, aliases)["nutrient"] == nutrient
+
+
+@pytest.mark.parametrize(
+    "question, dish",
+    [("بامية", "bamieh_bi_zeit"), ("فلافل", "falafel"), ("كبة", "kibbeh_bil_saniyeh")],
+)
+def test_words_starting_with_a_prefix_letter_still_match_as_written(aliases, question, dish):
+    assert link(question, aliases)["dish"] == f"dish:arab:{dish}"
+
+
+@pytest.mark.parametrize(
+    "question", ["رز بحليب", "Potato egg salad", "سمك مشوي مع صلصة حرة", "Sugar cookies"]
+)
+def test_words_of_the_dish_name_are_not_reused(aliases, question):
+    r = link(question, aliases)
+    assert r["dish"] is not None
+    assert r["allergen"] is None and r["condition"] is None and r["nutrient"] is None
+
+
+def test_allergen_outside_the_dish_name_still_links(aliases):
+    r = link("does potato egg salad contain sesame", aliases)
+    assert r["dish"] == "dish:arab:salatet_batata_bi_bayd"
+    assert r["allergen"] == "allergen:sesame"
+
+
 @pytest.mark.parametrize("question", ["what is the weather today", "hello", "is it salty", ""])
 def test_no_dish_gives_none(aliases, question):
     assert link(question, aliases)["dish"] is None
