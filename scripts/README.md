@@ -10,25 +10,26 @@ python scripts/11_run_systems.py --system ours --seed 0
 ```
 
 Every script except 00 is a **stub** right now: its docstring says exactly what it reads,
-writes and must watch out for; its owner replaces the body of `main()`. Script 03b's
+writes and must watch out for; its owner replaces the body of `main()` following their
+playbook ([docs/members/](../docs/members/README.md)). Script 03b's
 calculation is already written and tested in `src/foodkg/data/calc.py`; only the wiring is left. Run any script with
 `--help` to see its options.
 
 | # | Script | Owner | Reads (path names) | Writes (path names) | Due |
 |---|---|---|---|---|---|
 | 00 | `00_check_env.py` | 4 | configs | nothing (prints a report) | **ready** |
-| 01 | `01_prepare_usda.py` | 2 | `usda_raw_dir`, `fndds_raw_dir`, `fndds_ingredient_values` | `usda_foods` | Thu Nov 26 |
+| 01 | `01_prepare_usda.py` | 1 | `usda_raw_dir`, `fndds_raw_dir`, `fndds_ingredient_values` | `usda_foods` | Thu Nov 26 |
 | 02 | `02_prepare_recipes.py` | 2 | `fndds_raw_dir`, `usda_foods`, `aliases`, `arab_dishes` | `fndds_dishes`, `fndds_excluded` | Fri Nov 27 |
 | 03 | `03_extract_arab.py` | 1 | `arab_recipes`, `arab_dishes`, `book_dishes`, `usda_foods` | `arab_extracted`, `usda_links` | gate 1, then frozen |
-| 03b | `03b_calc_values.py` | 2 | `arab_recipes`, `usda_links`, `calc_link_overrides`, `usda_foods`, `arab_dish_nutrients` | `calc_values` | gate 1 |
-| 04 | `04_build_graph.py` | 1 | manual CSVs, `split`, 01–03b outputs | `nodes`, `edges` | gate 1 |
+| 03b | `03b_calc_values.py` | 1 | `arab_recipes`, `usda_links`, `calc_link_overrides`, `usda_foods`, `arab_dish_nutrients` | `calc_values` | gate 1 |
+| 04 | `04_build_graph.py` | 1 | manual CSVs, `split`, 01–03b outputs | `nodes`, `edges`, `graph_stats`, `passages` (phase 2) | gate 1 |
 | 05 | `05_node_features.py` | 2 | `nodes`, `usda_foods` | `node_features` | gate 1 |
 | 06 | `06_train_m1.py` | 2 | `nodes`, `edges`, `node_features`, `split` | `m1_model`, `m1_node_embeddings`, `m1_cv_dir`, `m1_*_json` | gates 1–3 |
 | 07 | `07_detect_repair.py` | 2 | `edges`, CV runs, main seed 0 | `m1_triple_scores`, `edges_repaired`, `m1_level_predictions` | gates 2–3 |
 | 08 | `08_gen_m2_data.py` | 3 | graph, `split`, `aliases`, `rules` | `m2_train`, `m2_val` | gate 2 |
 | 09 | `09_train_m2.py` | 3 | `m2_train`, `m2_val`, `m1_node_embeddings` (seed 0) | `m2_encoder`, `m2_fusion` | gates 2–3 |
 | 10 | `10_eval_retrieval.py` | 3 | `test_questions`, graph, M2 | `retrieval_run` | gate 3 |
-| 11 | `11_run_systems.py` | 4 | test sets, graph, M1 predictions, M2, LLM | `run_file` | gates 2–3 |
+| 11 | `11_run_systems.py` | 4 | test sets (or `dev_questions`), graph, M1 predictions, M2, LLM | `run_file` | gates 2–3 |
 | 12 | `12_make_tables.py` | 4 | all result files | `tables_dir` | gate 3 |
 
 Path names are defined in `configs/paths.yaml` and described in

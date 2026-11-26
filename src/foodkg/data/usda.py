@@ -1,6 +1,6 @@
 """USDA FoodData Central constants for scripts 01 (usda_foods), 02 (FNDDS) and 03b (calculator).
 
-Owner: Member 2. The functions that read the downloads go here too; scripts only wire them.
+Owner: Member 1. The functions that read the downloads go here too; scripts only wire them.
 
 FoodData Central names a nutrient two ways: ``nutrient.nutrient_nbr`` is the old SR number and
 is the same in SR Legacy, Foundation Foods and FNDDS; ``nutrient.id`` is FDC's own id (what

@@ -24,6 +24,7 @@ loss: MultipleNegativesRankingLoss        # [plan]
 batch_size: 32                            # [plan]
 lr: 2.0e-5                                # [plan]
 epochs: 2                                 # [plan] 1 to 2
+warmup_fraction: 0.1                      # [ours] of the training steps
 hard_negatives: 3                         # [plan] 1 to 3, from the same question's candidates
 
 # ---- stage 2: add M1's embeddings (encoder frozen) ----
@@ -38,5 +39,7 @@ stage2:
 
 seeds: [0, 1, 2]          # [plan]
 
-# Final checkpoint paths go here at gate 3 (Member 3 tells Member 4):
+# Filled by Member 3 on Sun Dec 6 (then Member 4 runs every system with them), e.g.
+#   checkpoints: {final: true, seeds: [0, 1, 2], m1_embeddings: "main seed 0, Fri Dec 4", prompt_version: v1}
+# The files themselves are path("m2_encoder", seed=s) and path("m2_fusion", seed=s).
 checkpoints: {}

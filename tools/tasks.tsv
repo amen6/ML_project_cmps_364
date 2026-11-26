@@ -1,70 +1,84 @@
 title	member	milestone
+Download SR Legacy (CSV, Apr 2018) into P12-data/raw (Thu)	member-1	Gate 1
+01_prepare_usda.py: usda_foods.csv	member-1	Gate 1
+Check the 91 AUB rows of arab_dish_nutrients.csv against the book photos (checked_by)	member-1	Gate 1
+Day 0: create the Drive folder P12-data and share it with the team (Editors)	member-1	Gate 1
+Recipe sheet: 30 LU lists + 94 book recipes split between the four members	member-1	Gate 1
 Extraction prompt + 03_extract_arab.py on all Arab recipes	member-1	Gate 1
 USDA linking (rapidfuzz + embeddings, LLM picks one)	member-1	Gate 1
-allergen_map.csv for every Arab-dish ingredient	member-1	Gate 1
-04_build_graph.py: nodes.csv + edges.csv (graph v0), pytest passes	member-1	Gate 1
-Day 0: create the Drive folder P12-data and share it with the team (Editors)	member-1	Gate 1
-Check Member 4's rules.csv	member-1	Gate 1
-Check every number in arab_dish_nutrients.csv against the LU tables and book photos (checked_by)	member-1	Gate 1
-Settle book recipe 22 (D7), resolve the 2 flagged LU rows, freeze the dish list and split	member-1	Gate 1
-Recipe sheet: 30 LU lists + 94 book recipes split between the four members	member-1	Gate 1
-Review the FNDDS arab_dish_match list with Member 2 (LEAKAGE rule 15)	member-1	Gate 1
+03b_calc_values.py: calculator labels for the 71 training dishes + baseline on 20 test dishes	member-1	Gate 1
 Fat-check list from 03b: calc_link_overrides.csv or a note per dish	member-1	Gate 1
+allergen_map.csv for every Arab-dish ingredient	member-1	Gate 1
+Check Member 4's rules.csv	member-1	Gate 1
+Review the FNDDS arab_dish_match list with Member 2 (LEAKAGE rule 15)	member-1	Gate 1
+Freeze the dish list and split.json after the number checks	member-1	Gate 1
+graph/io.py: load_graph() for everyone (toy graph first)	member-1	Gate 1
+data/arab.py: load and check the manual tables; labels by label_source	member-1	Gate 1
+04_build_graph.py: nodes.csv + edges.csv (graph v0), pytest passes	member-1	Gate 1
+Email the instructor: data switch (FNDDS, LU test set), deep learning scope, what is handed in on Dec 14	member-1	Gate 1
 Label 200 extracted contains triples (triples_labeled.csv)	member-1	Gate 2
 Link test questions to gold_edge_ids (with Member 4)	member-1	Gate 2
 passages.jsonl for text RAG (recipes, table rows, rule sentences, level cutoffs)	member-1	Gate 2
 Answer 40 blind test questions	member-1	Gate 2
+Demo skeleton (Gradio) on the stand-in pipeline	member-1	Gate 2
+Gate 2 captain: full pipeline in a fresh Colab, pytest, tag gate2-pipeline	member-1	Gate 2
+Extraction quality for the report: triple precision, error types, graph statistics	member-1	Gate 3
+Check M1's replacement triples: fixed or not (for RQ1)	member-1	Gate 3
 Gradio demo (demo/app.py)	member-1	Gate 3
 Three worked examples in results/examples.md + 2-minute backup video	member-1	Gate 3
-01_prepare_usda.py: usda_foods.csv	member-2	Gate 1
+Download FNDDS 2021-2023 (CSV) and the ARS ingredient values into P12-data/raw (Thu)	member-2	Gate 1
+02_prepare_recipes.py: fndds_dishes.parquet + fndds_excluded.csv (FNDDS 2021-2023)	member-2	Gate 1
 05_node_features.py: e5-small embeddings for every node	member-2	Gate 1
 to_pyg.py: PyG graph with reverse edges and masks (dish levels are labels only)	member-2	Gate 1
 Baselines (most-frequent, MLP) + first R-GCN training with --resume	member-2	Gate 1
-Day 0: download SR Legacy, FNDDS 2021-2023 (CSV) and the ARS ingredient values into P12-data/raw	member-2	Gate 1
-02_prepare_recipes.py: fndds_dishes.parquet + fndds_excluded.csv (FNDDS 2021-2023)	member-2	Gate 1
-03b_calc_values.py: calculator labels for the 71 training dishes + baseline on 20 test dishes	member-2	Gate 1
+Test set: ~50 allergen + ~50 two-constraint questions and the hand-read allergen table of the 30 test dishes	member-2	Gate 1
 M1 on joint graph with 8-setting grid, USDA features, Arab loss weight	member-2	Gate 2
+First node_embeddings.pt to Member 3	member-2	Gate 2
 Link prediction: MRR and Hits@10 vs DistMult alone	member-2	Gate 2
 Error detection with 5 folds (m1_triple_scores.csv) + CV level predictions	member-2	Gate 2
 07_detect_repair.py: edges_repaired.csv, may_contain, m1_level_predictions.csv	member-2	Gate 2
-First node_embeddings.pt to Member 3	member-2	Gate 2
 Calculator baseline numbers on the 20 test dishes vs LU measurements	member-2	Gate 2
-Count real extraction errors caught and fixed; CV levels; M1 vs USDA calculator	member-2	Gate 3
+Final M1 outputs (seed 0) to Member 4 by Fri Dec 4	member-2	Gate 3
 Final M1 + baselines, seeds 0-2, with and without FNDDS, on the three level sets	member-2	Gate 3
-llm.py with disk cache, Qwen2.5-7B 4-bit on T4, backend frozen	member-3	Gate 1
+Count real extraction errors caught and fixed; CV levels; M1 vs USDA calculator	member-2	Gate 3
+RQ1 tables and figures	member-2	Gate 3
+Gate 3 captain: regenerate every table in a fresh Colab, pytest, tag gate3-results	member-2	Gate 3
+Check the 30 LU rows of arab_dish_nutrients.csv against F1000 Table 3 and Nutrients Table 1 (2 flagged rows first)	member-3	Gate 1
+Check the 30 LU lists in the recipe sheet against F1000 Table 1	member-3	Gate 1
 aliases.csv (3+ aliases per dish, conditions, allergens)	member-3	Gate 1
 link.py: Arabic normalization + exact then fuzzy (>=90) matching	member-3	Gate 1
 paths.py: schema paths up to 3 hops (cap 300) as sentences with edge ids	member-3	Gate 1
 gen_questions.py: ~50 templates x 20 EN + 20 AR paraphrases	member-3	Gate 1
-qa/prompt.py + answer.py: numbered facts in, JSON verdict out	member-3	Gate 1
 Walking skeleton with Member 4	member-3	Gate 1
-Day 0: try vLLM with the AWQ checkpoint in a separate session; freeze the backend	member-3	Gate 1
 08_gen_m2_data.py: m2_train.jsonl, m2_val.jsonl (training dishes only)	member-3	Gate 2
-M2 stage 1: fine-tune e5-small, Recall@5 on validation	member-3	Gate 2
 BM25 and untrained rankers behind the same interface	member-3	Gate 2
-text_rag/index.py + retrieve.py	member-3	Gate 2
 retrieve.py: question -> entities -> candidates -> top 5, ranker as a parameter	member-3	Gate 2
+M2 stage 1: fine-tune e5-small, Recall@5 on validation	member-3	Gate 2
 M2 stage 2 (M1 fusion), seeds 0-2	member-3	Gate 3
 10_eval_retrieval.py + final checkpoints in configs/m2.yaml	member-3	Gate 3
-Repository skeleton, CI, board	member-4	Gate 1
+Retrieval error analysis by question type (RQ2)	member-3	Gate 3
+Clean repo, tag v1.0, submit	member-3	Submission
+llm.py with disk cache, Qwen2.5-7B 4-bit on T4, backend frozen	member-4	Gate 1
+Day 0: try vLLM with the AWQ checkpoint in a separate session; freeze the backend	member-4	Gate 1
 rules.csv + one-page verdict guide	member-4	Gate 1
-200 test questions + 30 consistency (x3) + 20 unanswerable	member-4	Gate 1
+Test set: ~50 level + ~50 suitability questions, 30 consistency (x3), 20 unanswerable	member-4	Gate 1
+Dev questions: 20 questions about training dishes (data/dev/questions.jsonl)	member-4	Gate 1
 Sheet-to-JSONL converter with pytest; llm_only.py on 10 questions	member-4	Gate 1
+qa/prompt.py + answer.py: numbered facts in, JSON verdict out	member-3	Gate 1
 Walking skeleton with Member 3	member-4	Gate 1
 Tag gate1-data (test files and split frozen)	member-4	Gate 1
-Email the instructor: data switch (FNDDS, LU test set), deep learning scope, submission date	member-4	Gate 1
-Confirm gate dates (D13); run tools/setup_github.sh to close obsolete issues and add new ones	member-4	Gate 1
+Run tools/setup_github.sh once (milestones, labels, moved and obsolete tasks)	member-4	Gate 1
+text_rag/index.py + retrieve.py	member-4	Gate 2
 text_rag.py, graph_rag.py, 11_run_systems.py with flags	member-4	Gate 2
 score.py, bootstrap.py, 12_make_tables.py	member-4	Gate 2
-Gate 2: all four systems answer the full test set; LLM decision	member-4	Gate 2
+Double-label 50 of Member 1's triples (agreement)	member-4	Gate 2
 Report agreement on Member 1's 40 blind answers; log any reference fixed	member-4	Gate 2
+Gate 2: all four systems answer the full test set; LLM decision	member-4	Gate 2
 Optional: AUB nutrition faculty member reviews 20 reference answers	member-4	Gate 2
 All runs: systems, ablations, consistency, unanswerable, oracle	member-4	Gate 3
 Traceability: export 50 blinded answers per system + automatic check	member-4	Gate 3
 Unsafe-answer rate, allergen split, error breakdown	member-4	Gate 3
-Tables with CIs and McNemar; tag gate3-results	member-4	Gate 3
-Clean repo, tag v1.0, submit	member-4	Submission
-Fill the Member 1-4 names in docs/ROLES.md and README (O3)	everyone	Gate 1
+Tables with CIs and McNemar from a clean session	member-4	Gate 3
 Transcribe and check a quarter of the AUB book recipes (Thu Nov 26 - Fri Nov 27)	everyone	Gate 1
 Run your review partner's scripts once from a fresh Colab session (backup)	everyone	Gate 2
 Rate 55 traceability answers (each member)	everyone	Gate 3

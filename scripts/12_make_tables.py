@@ -9,6 +9,7 @@ Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name"))
     retrieval_run (all)
     m1_levels_json, m1_links_json, m1_errors_json
     ratings
+    graph_stats, triples_labeled (extraction quality: foodkg.extraction.quality.summarize)
     configs/eval.yaml
 Outputs:
     tables_dir   one Markdown + CSV file per table in the report

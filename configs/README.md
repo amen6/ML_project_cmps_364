@@ -14,8 +14,8 @@ ckpt = path("m1_model", seed=0)    # placeholders filled by keyword
 |---|---|---|---|
 | [`paths.yaml`](paths.yaml) | the name and location of every file; `{repo}` = this repository, `{data}` = the Drive folder `P12-data` | 4 (everyone adds their files by PR) | names are; add new ones freely |
 | [`m1.yaml`](m1.yaml) | M1: node features, R-GCN, heads, training, grid, splits, evaluation | 2 | no |
-| [`m2.yaml`](m2.yaml) | M2: entity linking, candidate paths, training questions, stage 1, stage 2, final checkpoints | 3 | checkpoints filled at gate 3 |
-| [`llm.yaml`](llm.yaml) | the one LLM every step and system uses | 3 | **yes, from day 0** (only the gate-2 switch to a paid API) |
+| [`m2.yaml`](m2.yaml) | M2: entity linking, candidate paths, training questions, stage 1, stage 2, final checkpoints | 3 | checkpoints filled on Sun Dec 6 |
+| [`llm.yaml`](llm.yaml) | the one LLM every step and system uses | 4 | **yes, from Thu Nov 26** (only the gate-2 switch to a paid API) |
 | [`eval.yaml`](eval.yaml) | system names, ablations, seeds, bootstrap, test-set sizes | 4 | no |
 
 ## Conventions

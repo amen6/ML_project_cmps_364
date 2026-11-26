@@ -1,6 +1,6 @@
 """01: Write usda_foods.csv: one row per USDA ingredient, keyed by NDB number, values per 100 g.
 
-Owner: Member 2. Due: Thu Nov 26 (Member 1's USDA linking and the calculator read it).
+Owner: Member 1. Due: Thu Nov 26 (the USDA linking and the calculator read it).
 Status: STUB. Replace the body of main(); keep the docstring up to date.
 
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):

@@ -158,3 +158,11 @@ def test_filled_allergen_and_rule_rows_use_known_ids():
         assert r["nutrient"] in levels.NUTRIENTS and r["level"] in levels.LEVELS, r
         assert r["relation"] in ("limit_for", "avoid_for"), r
         assert r["quote"].strip() and r["url"].startswith("http"), r
+
+
+def test_arabic_names_come_from_the_book(dishes):
+    """D21: every book row has its glossary name; training dishes use it as their name_ar."""
+    for r in read("book_dishes"):
+        assert r["name_ar"].strip(), f"book no. {r['book_no']} has no Arabic name"
+        if r["decision"] == "train":
+            assert dishes[r["dish_slug"]]["name_ar"] == r["name_ar"], r["dish_slug"]

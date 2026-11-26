@@ -1,6 +1,6 @@
 """03: LLM extraction of Arab-dish ingredients (with evidence quotes) and linking to USDA.
 
-Owner: Member 1. Due: Gate 1 (Sat Nov 28), then FROZEN: no fixing triples by hand.
+Owner: Member 1. Due: Gate 1 (Sun Nov 29), then FROZEN: no fixing triples by hand.
 Status: STUB. Replace the body of main(); keep the docstring up to date.
 
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):

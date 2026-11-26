@@ -1,5 +1,5 @@
 # Full environment for Colab / Kaggle (torch is already installed there).
 # Usage, from the repository root:   pip install -r requirements.txt
-# Member 3 pins exact versions on day 0 (pip freeze) once the LLM backend is frozen;
+# Member 4 pins exact versions on Thu Nov 26 (pip freeze) once the LLM backend is frozen;
 # Member 4 pins them again from the final Colab session before tagging v1.0.
 -e .[gnn,llm,demo,eval,dev]

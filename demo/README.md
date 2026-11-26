@@ -1,4 +1,4 @@
-# demo/: the question-answering demo (Member 1, week 3)
+# demo/: the question-answering demo (Member 1, phase 3)
 
 A Gradio app that shows, for a question in English or Arabic, the verdict **and the facts
 behind it**. It is slide 12 of the presentation, with a 2-minute backup video in case the
@@ -23,4 +23,4 @@ pip install -e ".[llm,demo]"
 python demo/app.py          # on Colab: launch(share=True) prints a public link
 ```
 
-`app.py` is a stub until week 3.
+`app.py` is a stub until phase 3.

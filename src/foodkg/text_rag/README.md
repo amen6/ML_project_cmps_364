@@ -1,4 +1,4 @@
-# foodkg.text_rag: passage index for the text RAG system (Member 3)
+# foodkg.text_rag: passage index for the text RAG system (Member 4)
 
 Text RAG is the "standard retrieval" baseline: the LLM answers from the 5 most similar
 **text passages** instead of graph paths.

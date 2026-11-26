@@ -26,7 +26,7 @@ repo was changed; "Check" = needs a person (section E).
 | A6 | The AUB book gives recipes in grams and per-100 g composition for composite dishes | Photos: Section IVa "Amt. in Grams" (salt in grams too); Section IVb "Composition of recipes, 100 g edible portion", 104 dishes | OK |
 | A7 | Among our 4 nutrients, the book gives only fat | IVb columns: water, protein, fat, energy, Ca, Fe, retinol, thiamine, riboflavin, niacin, lysine, S.A.A. | OK (sugars, sat. fat, salt are calculated, D9) |
 | A8 | The book's dish values are calculated, not measured | 2nd-edition introduction: computer-aided calculations for recipes and composite dishes | OK (so "train on calculated, test on measured" is accurate) |
-| A9 | Book fat and water read correctly | All 104 rows read from the photos; each passes protein×4 + fat×9 + carbohydrate×4 ≈ printed kcal. Two oddities noted in the file (row 37 handwritten "3.6"; row 62 protein misprint, not used) | OK, **Check** (a person ticks `checked_by`) |
+| A9 | Book fat and water read correctly | All 104 rows read from the photos; about two thirds cross-checked against the printed energy (protein×4 + fat×9 + carbohydrate×4 ≈ kcal), all agreeing. Oddities noted in the file (row 37 handwritten "3.6"; row 62 protein misprint, not used; rows in curved parts of the page) | OK, **Check** (a person ticks `checked_by`) |
 | A10 | FNDDS 2021–2023 is downloadable, open, with fat, saturated fat, total sugars, sodium per 100 g | FDC download page lists "FNDDS 2021-2023 (CSV)"; FNDDS fact sheet lists all four among 65 nutrients; FDC data are CC0 | OK |
 | A11 | FNDDS gives each food's ingredients as USDA foods | FDC data dictionary: `input_food.sr_code` (SR/NDB code of the ingredient, survey foods only) and `gram_weight`; FNDDS doc: 1,549 SR Legacy + 163 Foundation Foods ingredient codes; recipe file covers 5,431 food codes | OK (ingredient ids → NDB numbers, D3) |
 | A12 | FNDDS size | FNDDS doc: 5,432 items = 4,827 foods + 605 beverages | OK (drop beverages, D16) |
@@ -43,7 +43,7 @@ repo was changed; "Check" = needs a person (section E).
 | # | Check | Result | Status |
 |---|---|---|---|
 | B1 | Which book dishes are the same as LU test dishes | 20 matches by name and main ingredients (book 12, 14, 21, 23, 29, 30, 35, 43, 51, 52, 54, 63, 68, 70, 72, 78, 84, 88, 90, 95). Bean stew: LU uses white haricot beans → book 51 (navy beans), not 50 (lima) | OK |
-| B2 | Near-duplicates that could leak a test dish into training | Book 50 has the test dish's exact name; book 22 ("eggplant in oil") may be the same dish as LU's eggplant musakaa | **Fixed** (D7): both kept out of training. Check: if book 22's recipe has chickpeas + tomato, mark it `test_recipe` |
+| B2 | Near-duplicates that could leak a test dish into training | Book 50 is a white bean stew like the test bean stew; book 22 ("eggplant in oil") is close to LU's eggplant musakaa, but its recipe (read on Nov 25) has no chickpeas | **Fixed** (D7): both kept out of training; neither feeds the calculator |
 | B3 | Out-of-scope book entries | 11: four Western pasta dishes, macaroni salad, Harvard beets, "foreign" slaw and cake, and three basic components (white sauce 1, stuffing 61, dough 92), which stay usable as sub-recipes | OK (D7) |
 | B4 | Final dish set | 71 training + 30 test = **101 Arab dishes**; test share 29.7% (the plan's 70/30) | OK |
 | B5 | Split is consistent everywhere | `tests/test_manual_data.py` checks dish list ↔ split ↔ book decisions ↔ nutrient rows ↔ aliases | OK (tested on every PR) |
@@ -54,7 +54,7 @@ repo was changed; "Check" = needs a person (section E).
 | B10 | CV runs and M2 | CV folds now split only the 71 training dishes, so no M1 run ever sees a test dish's level; M2 still takes the main model's embeddings only | OK (D15) |
 | B11 | Ingredient ids join all sources | NDB number is in FNDDS (`sr_code`), SR Legacy and Foundation Foods; FDC ids are not in FNDDS ingredient rows | **Fixed** (D3: `ing:<ndb>`) |
 | B12 | Every trained model keeps its baseline | M1: most-frequent, MLP, DistMult alone, Arab-only, calculator; M2: BM25, untrained encoder, stage 1 only | OK (unchanged) |
-| B13 | Timeline | Original gate 1 (Tue Nov 24) passed before the data plan was final | **Fixed** (D13, proposed): gate 1 Sat Nov 28; gates 2 and 3 unchanged |
+| B13 | Timeline | Original gate 1 (Tue Nov 24) passed before the data plan was final; submission is Mon Dec 14 | **Fixed** (D13): gates Sun Nov 29, Thu Dec 3, Tue Dec 8 |
 
 ## C. The test set and what it can measure
 
@@ -107,12 +107,17 @@ ablations, three seeds and confidence intervals: unchanged by the data switch.
 
 ## E. What a person still has to do before gate 1
 
+Done since the first version of this page: dish 22 settled (no chickpeas, D7); every Arabic
+dish name taken from the book's glossary (D21); the submission date (Mon Dec 14) and the
+calendar (D13, D26); the work split and the owners (D19, D22); a playbook per person
+(docs/members/), the git and coordination guides, and AGENTS.md for AI agents.
+
 | Item | Who | Why |
 |---|---|---|
-| Fill the Member 1–4 names in `docs/ROLES.md` | team | ownership and reviews depend on it |
-| Check every number in `arab_dish_nutrients.csv` against the source (LU tables online; book photos) and fill `checked_by` | Member 1 + a second member | numbers were read by Claude; the plan requires a human check |
-| Verify the two flagged LU rows (musakaa and riz bi lahmeh have identical fat/SFA in our lookup) | Member 1 | possible copy error |
-| Read book recipe 22; if it has chickpeas and tomato, change it to `test_recipe` | Member 1 | D7 |
-| Fill the empty Arabic name (Ema soup) and check the drafted Arabic names | any Arabic speaker | aliases and Arabic questions use them |
-| Confirm gate dates (D13) and ask the instructor the submission date (O1) | Member 4 | timeline |
-| Close the obsolete GitHub issues and re-run `tools/setup_github.sh` | Member 4 | see `docs/GITHUB_SETUP.md` |
+| Check every number in `arab_dish_nutrients.csv` against its source and fill `checked_by` (LU rows: Moussa; book rows: Jad) | Moussa, Jad | numbers were read by Claude; the plan requires a human check |
+| Verify the two flagged LU rows (musakaa and riz bi lahmeh have identical fat/SFA in our lookup) | Moussa | possible copy error |
+| Transcribe and check the 94 book recipes (a quarter each) | everyone | the calculator labels and the Arab graph need them |
+| Create the Google Drive `P12-data` folder and share it (D20) | Jad | Colab cannot mount OneDrive |
+| Hide the test files in every clone (`tools/hide_test_set.sh`, D25) | Jad, Moussa | LEAKAGE rule 20 |
+| Ask the instructor what is handed in, and confirm the data switch and the deep learning scope (O1, O2) | Jad | |
+| Repository settings (merge commits on, auto-delete off, D23) and `tools/setup_github.sh` once | Amen | see `docs/GITHUB_SETUP.md` |

@@ -9,15 +9,15 @@ Where the numbers come from: [docs/DATASETS.md](../../docs/DATASETS.md).
 |---|---|---|---|
 | `arab_dishes.csv` | **filled**: 101 dishes (30 test, 71 train) | 1 | everyone (it fixes the scope) |
 | `book_dishes.csv` | **filled**: the AUB book's 104 dishes and the decision for each | 1 | calculator, graph build |
-| `arab_dish_nutrients.csv` | **filled, needs checking**: 30 LU rows + 91 book rows | 1 (a second member checks every number) | graph build, labels, calculator, test writers |
+| `arab_dish_nutrients.csv` | **filled, needs checking**: 30 LU rows (Member 3 checks) + 91 book rows (Member 1 checks) | 1 | graph build, labels, calculator, test writers |
 | `split.json` | **filled**: test = the 30 LU dishes; **frozen at gate 1** | 1 | M1, M2 data generation, test writers |
-| `aliases.csv` | **starter set** (545 rows from the source names) | 3 | entity linking, M2 question generation, FNDDS de-duplication |
+| `aliases.csv` | **starter set** (593 rows from the source names and the book's Arabic glossary) | 3 | entity linking, M2 question generation, FNDDS de-duplication |
 | `allergen_map.csv` | header only | 1 | graph build, M2 templates, demo |
 | `rules.csv` | header only; fixed at gate 1 | 4 (1 checks it) | graph build, `foodkg.verdict`, test writers |
 | `calc_link_overrides.csv` | header only | 1 | the calculator only (never the graph) |
 
 The filled files were drafted by Claude on Nov 25 from the LU papers and Jad's photos of the
-AUB book ([docs/VALIDATION.md](../../docs/VALIDATION.md)). The `checked_by` column is empty
+AUB book (Arabic names of book dishes: the book's own glossary, Appendix III B, pp. 96–97, D21) ([docs/VALIDATION.md](../../docs/VALIDATION.md)). The `checked_by` column is empty
 on purpose: **a member compares every number with its source and writes their initials**.
 
 ## How to fill them in
@@ -48,9 +48,9 @@ on purpose: **a member compares every number with its source and writes their in
 - **Which book dishes are in** (`book_dishes.csv`, D7): 71 training dishes; 20 rows are the
   book's recipe of a test dish (`test_recipe`: used only by the calculator baseline); 11 are out
   of scope (Western dishes, and the basic components 1, 61, 92, which other recipes still use
-  as sub-recipes); 2 are kept out of training as possible duplicates of test dishes (50 has
-  the test dish's name; 22 may be the same dish as LU's eggplant musakaa — Member 1 reads its
-  recipe and, if it has chickpeas and tomato, changes it to `test_recipe`).
+  as sub-recipes); 2 near-duplicates of test dishes are kept out of training: 50 (white bean
+  stew, the same family as the test bean stew) and 22 (eggplant in oil; its recipe has no
+  chickpeas, so it is not LU's musakaa and does not feed the calculator either). Settled Nov 25.
 - **Book row `use`** (`arab_dish_nutrients.csv`): `label` for training dishes;
   `calculator_only` for a test dish's book row. A test fails if a test dish gets a `label` book
   row (LEAKAGE rule 16).

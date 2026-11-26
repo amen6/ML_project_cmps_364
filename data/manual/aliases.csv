@@ -9,6 +9,7 @@ dish:arab:batata_mihshi,Batata mihshi,translit
 dish:arab:batata_mihshi,بطاطا محشية,ar
 dish:arab:batata_mihshi,Batata mihchi,translit
 dish:arab:batata_mihshi,Batata mahchi,translit
+dish:arab:batata_mihshi,بطاطا محشي,ar
 dish:arab:batata_mihshi,stuffed potatoes,en
 dish:arab:burghul_bi_banadoura,Burghul bi banadoura,translit
 dish:arab:burghul_bi_banadoura,برغل بالبندورة,ar
@@ -28,6 +29,7 @@ dish:arab:fatayer_sabanekh,Fatayer sabanekh,translit
 dish:arab:fatayer_sabanekh,فطاير بسبانخ,ar
 dish:arab:fatayer_sabanekh,Fatayer Sabanikh,translit
 dish:arab:fatayer_sabanekh,Fatayer,translit
+dish:arab:fatayer_sabanekh,فطاير,ar
 dish:arab:fatayer_sabanekh,spinach fatayer,en
 dish:arab:fatayer_sabanekh,spinach pie,en
 dish:arab:fatteh_hummus,Fatteh hummus,translit
@@ -54,6 +56,7 @@ dish:arab:hummus_bi_tahini,Hummus bi tahini,translit
 dish:arab:hummus_bi_tahini,حمص بطحينة,ar
 dish:arab:hummus_bi_tahini,Hommos bi tahini,translit
 dish:arab:hummus_bi_tahini,Himmos b'tehineh,translit
+dish:arab:hummus_bi_tahini,حمص بطحينه,ar
 dish:arab:hummus_bi_tahini,hummus,en
 dish:arab:hummus_bi_tahini,houmous,en
 dish:arab:hummus_bi_tahini,chickpea dip,en
@@ -67,6 +70,7 @@ dish:arab:kibbeh_bil_saniyeh,كبة بالصينية,ar
 dish:arab:kibbeh_bil_saniyeh,Kibbeh b sayniye,translit
 dish:arab:kibbeh_bil_saniyeh,Kebba bil sayniya,translit
 dish:arab:kibbeh_bil_saniyeh,Kibbeh,translit
+dish:arab:kibbeh_bil_saniyeh,كبة,ar
 dish:arab:kibbeh_bil_saniyeh,kibbeh,en
 dish:arab:kibbeh_bil_saniyeh,kibbe,en
 dish:arab:kibbeh_bil_saniyeh,baked kibbeh,en
@@ -87,6 +91,7 @@ dish:arab:loubieh_bi_zeit,لوبية بالزيت,ar
 dish:arab:loubieh_bi_zeit,Loubieh b zet,translit
 dish:arab:loubieh_bi_zeit,Loubia bil zet,translit
 dish:arab:loubieh_bi_zeit,Fassoulia khadra b'zeit,translit
+dish:arab:loubieh_bi_zeit,فاصوليا خضراء بالزيت,ar
 dish:arab:loubieh_bi_zeit,green beans in oil,en
 dish:arab:malfouf_mihshi,Malfouf mihshi,translit
 dish:arab:malfouf_mihshi,ملفوف محشي,ar
@@ -117,6 +122,7 @@ dish:arab:riz_aa_djej,رز على دجاج,ar
 dish:arab:riz_aa_djej,Riz a djeij,translit
 dish:arab:riz_aa_djej,Riz a dajaj,translit
 dish:arab:riz_aa_djej,Dajaj ma'ruz,translit
+dish:arab:riz_aa_djej,دجاج مع رز,ar
 dish:arab:riz_aa_djej,chicken and rice,en
 dish:arab:riz_aa_djej,chicken with rice,en
 dish:arab:riz_bi_lahmeh,Riz bi lahmeh,translit
@@ -139,6 +145,7 @@ dish:arab:shawarma_lahmeh,شاورما لحمة,ar
 dish:arab:shawarma_lahmeh,Shawarma Lahme,translit
 dish:arab:shawarma_lahmeh,Shawarma lahma,translit
 dish:arab:shawarma_lahmeh,Shawarma,translit
+dish:arab:shawarma_lahmeh,شاورما,ar
 dish:arab:shawarma_lahmeh,shawarma,en
 dish:arab:shawarma_lahmeh,meat shawarma,en
 dish:arab:shawarma_lahmeh,beef shawarma,en
@@ -148,12 +155,14 @@ dish:arab:tabbouleh,تبولة,ar
 dish:arab:tabbouleh,Tabboule,translit
 dish:arab:tabbouleh,Tabboula,translit
 dish:arab:tabbouleh,Tabbouli,translit
+dish:arab:tabbouleh,تبوله,ar
 dish:arab:tabbouleh,tabouli,en
 dish:arab:tabbouleh,tabouleh,en
 dish:arab:tabbouleh,tabbouli,en
 dish:arab:warak_enab,Warak enab,translit
 dish:arab:warak_enab,ورق عنب,ar
 dish:arab:warak_enab,Warak inab mihshi,translit
+dish:arab:warak_enab,ورق عنب محشي,ar
 dish:arab:warak_enab,stuffed grape leaves,en
 dish:arab:warak_enab,stuffed vine leaves,en
 dish:arab:warak_enab,dolma,en
@@ -166,12 +175,15 @@ dish:arab:yakhnet_fassoulia,Yakhnet fassoulia,translit
 dish:arab:yakhnet_fassoulia,يخنة فاصوليا,ar
 dish:arab:yakhnet_fassoulia,Yakhnat Fassoulia,translit
 dish:arab:yakhnet_fassoulia,Yakhnet fassoulia nashef,translit
+dish:arab:yakhnet_fassoulia,يخنة فاصوليا ناشفة,ar
+dish:arab:yakhnet_fassoulia,يخنة فاصوليا بيضاء,ar
 dish:arab:yakhnet_fassoulia,white bean stew,en
 dish:arab:yakhnet_mloukhieh,Yakhnet mloukhieh,translit
 dish:arab:yakhnet_mloukhieh,ملوخية,ar
 dish:arab:yakhnet_mloukhieh,Yakhnet Mloukhie,translit
 dish:arab:yakhnet_mloukhieh,Yakhnat Mouloukhia,translit
 dish:arab:yakhnet_mloukhieh,Yakhnet mulukhiyah,translit
+dish:arab:yakhnet_mloukhieh,يخنة ملوخية,ar
 dish:arab:yakhnet_mloukhieh,mloukhieh,en
 dish:arab:yakhnet_mloukhieh,mulukhiyah,en
 dish:arab:yakhnet_mloukhieh,molokhia,en
@@ -181,10 +193,12 @@ dish:arab:hreeseh,Hreese,translit
 dish:arab:hreeseh,Hreese,en
 dish:arab:barasia_bi_ruz,Barasia bi ruz,translit
 dish:arab:barasia_bi_ruz,براصيا بالرز,ar
+dish:arab:barasia_bi_ruz,براصيا مع الرز,ar
 dish:arab:barasia_bi_ruz,Barasia ma'ruz,translit
 dish:arab:barasia_bi_ruz,Leeks and rice,en
 dish:arab:safarjal_bi_ruz,Safarjal bi ruz,translit
 dish:arab:safarjal_bi_ruz,سفرجل بالرز,ar
+dish:arab:safarjal_bi_ruz,سفرجل مع الرز,ar
 dish:arab:safarjal_bi_ruz,Safarjal ma'ruz,translit
 dish:arab:safarjal_bi_ruz,Quince and rice,en
 dish:arab:ruz_mfalfal,Ruz mfalfal,translit
@@ -205,17 +219,21 @@ dish:arab:ruz_bi_shairieh,رز بشعيرية,ar
 dish:arab:ruz_bi_shairieh,Ruz b'shaireya,translit
 dish:arab:ruz_bi_shairieh,Rice with vermicelli,en
 dish:arab:shourbat_ema,Shourbat Ema,translit
+dish:arab:shourbat_ema,شوربة الأما,ar
 dish:arab:shourbat_ema,Ema soup,en
 dish:arab:shourbat_ema,shorbet ema,en
 dish:arab:shourbat_kishk,Shourbat kishk,translit
 dish:arab:shourbat_kishk,شوربة كشك,ar
+dish:arab:shourbat_kishk,شوربة الكشك,ar
 dish:arab:shourbat_kishk,Kishk soup,en
 dish:arab:shourbat_adas,Shourbat adas,translit
 dish:arab:shourbat_adas,شوربة عدس,ar
+dish:arab:shourbat_adas,شوربة العدس,ar
 dish:arab:shourbat_adas,Shourbat 'adas,translit
 dish:arab:shourbat_adas,Lentil soup,en
 dish:arab:shourbat_adas_bi_ruz,Shourbat adas bi ruz,translit
 dish:arab:shourbat_adas_bi_ruz,شوربة عدس بالرز,ar
+dish:arab:shourbat_adas_bi_ruz,شوربة العدس مع الرز,ar
 dish:arab:shourbat_adas_bi_ruz,Shourbat il 'adas ma' ruz,translit
 dish:arab:shourbat_adas_bi_ruz,Lentil soup with rice,en
 dish:arab:ardishawki_bi_zeit,Ardishawki bi zeit,translit
@@ -224,14 +242,17 @@ dish:arab:ardishawki_bi_zeit,Ardishoki b'zeit,translit
 dish:arab:ardishawki_bi_zeit,Artichoke in oil,en
 dish:arab:bamieh_bi_zeit,Bamieh bi zeit,translit
 dish:arab:bamieh_bi_zeit,بامية بالزيت,ar
+dish:arab:bamieh_bi_zeit,باميه بالزيت,ar
 dish:arab:bamieh_bi_zeit,Bamyah bil zeit,translit
 dish:arab:bamieh_bi_zeit,Okra in oil,en
 dish:arab:salatet_lsan,Salatet lsan,translit
 dish:arab:salatet_lsan,سلطة لسانات,ar
+dish:arab:salatet_lsan,سلطة اللسانات,ar
 dish:arab:salatet_lsan,Salatat il lisan,translit
 dish:arab:salatet_lsan,Beef tongue salad,en
 dish:arab:salatet_shmandar,Salatet shmandar,translit
 dish:arab:salatet_shmandar,سلطة شمندر,ar
+dish:arab:salatet_shmandar,سلطة الشمندر,ar
 dish:arab:salatet_shmandar,Salatat il shamandar,translit
 dish:arab:salatet_shmandar,Beet salad 1,en
 dish:arab:salatet_shmandar,beet salad,en
@@ -242,6 +263,7 @@ dish:arab:salata_trabolsieh,Beet salad 2 (Tripoli salad),en
 dish:arab:salata_trabolsieh,tripoli salad,en
 dish:arab:salatet_malfouf,Salatet malfouf,translit
 dish:arab:salatet_malfouf,سلطة ملفوف,ar
+dish:arab:salatet_malfouf,سلطة الملفوف,ar
 dish:arab:salatet_malfouf,Salatat il malfouf,translit
 dish:arab:salatet_malfouf,Cabbage salad,en
 dish:arab:khiyar_bi_laban,Khiyar bi laban,translit
@@ -254,46 +276,56 @@ dish:arab:salatet_hindbeh,Salatat hindbe,translit
 dish:arab:salatet_hindbeh,Chicory salad,en
 dish:arab:salatet_loubieh,Salatet loubieh,translit
 dish:arab:salatet_loubieh,سلطة لوبية,ar
+dish:arab:salatet_loubieh,سلطة الفاصوليا الخضراء,ar
 dish:arab:salatet_loubieh,Salatat il lubieh,translit
 dish:arab:salatet_loubieh,Green bean salad,en
 dish:arab:salatet_fassoulia,Salatet fassoulia,translit
 dish:arab:salatet_fassoulia,سلطة فاصوليا,ar
+dish:arab:salatet_fassoulia,سلطة الفاصولياء الناشفة,ar
 dish:arab:salatet_fassoulia,Salatat il fassoulia,translit
 dish:arab:salatet_fassoulia,Dried lima bean salad,en
 dish:arab:salatet_fassoulia,lima bean salad,en
 dish:arab:salatet_khudra,Salatet khudra,translit
 dish:arab:salatet_khudra,سلطة خضرة,ar
+dish:arab:salatet_khudra,سلطة الخضرة,ar
 dish:arab:salatet_khudra,Salatat il khudra,translit
 dish:arab:salatet_khudra,Mixed vegetable salad,en
 dish:arab:tarator_bi_tahini,Tarator bi tahini,translit
 dish:arab:tarator_bi_tahini,طرطور بطحينة,ar
+dish:arab:tarator_bi_tahini,طرطور,ar
 dish:arab:tarator_bi_tahini,Taratour b'tehineh,translit
 dish:arab:tarator_bi_tahini,Parsley and tehineh salad,en
 dish:arab:tarator_bi_tahini,tarator,en
 dish:arab:tarator_bi_tahini,tahini sauce with parsley,en
 dish:arab:salatet_batata_bi_bayd,Salatet batata bi bayd,translit
 dish:arab:salatet_batata_bi_bayd,سلطة بطاطا ببيض,ar
+dish:arab:salatet_batata_bi_bayd,سلطة البطاطا مع بيض,ar
 dish:arab:salatet_batata_bi_bayd,Salatat il batata ma'baid,translit
 dish:arab:salatet_batata_bi_bayd,Potato egg salad,en
 dish:arab:salatet_batata_suriyeh,Salatet batata suriyeh,translit
 dish:arab:salatet_batata_suriyeh,سلطة بطاطا سورية,ar
+dish:arab:salatet_batata_suriyeh,سلطة البطاطا السورية,ar
 dish:arab:salatet_batata_suriyeh,Salatat il batata (Surieh),translit
 dish:arab:salatet_batata_suriyeh,Syrian potato salad,en
 dish:arab:salatet_sabanekh,Salatet sabanekh,translit
 dish:arab:salatet_sabanekh,سلطة سبانخ,ar
+dish:arab:salatet_sabanekh,سلطة السبانخ,ar
 dish:arab:salatet_sabanekh,Salatat il sabanekh,translit
 dish:arab:salatet_sabanekh,Spinach salad,en
 dish:arab:salatet_banadoura_bi_basal,Salatet banadoura bi basal,translit
 dish:arab:salatet_banadoura_bi_basal,سلطة بندورة ببصل,ar
+dish:arab:salatet_banadoura_bi_basal,سلطة البندورة مع بصل,ar
 dish:arab:salatet_banadoura_bi_basal,Salatat il banadoura ma'bassal,translit
 dish:arab:salatet_banadoura_bi_basal,Tomato-onion salad,en
 dish:arab:salatet_banadoura_bi_basal,tomato onion salad,en
 dish:arab:shourbat_banadoura,Shourbat banadoura,translit
 dish:arab:shourbat_banadoura,شوربة بندورة,ar
+dish:arab:shourbat_banadoura,شوربة البندورة,ar
 dish:arab:shourbat_banadoura,Shourbat il banadoura,translit
 dish:arab:shourbat_banadoura,Tomato soup,en
 dish:arab:shourbat_khudra,Shourbat khudra,translit
 dish:arab:shourbat_khudra,شوربة خضرة,ar
+dish:arab:shourbat_khudra,شوربة الخضرة,ar
 dish:arab:shourbat_khudra,Shourbat il khudra,translit
 dish:arab:shourbat_khudra,Vegetable soup,en
 dish:arab:yakhnet_ardishawki,Yakhnet ardishawki,translit
@@ -302,17 +334,21 @@ dish:arab:yakhnet_ardishawki,Yakhnet ardishoki,translit
 dish:arab:yakhnet_ardishawki,Artichoke stew,en
 dish:arab:yakhnet_arnabeet,Yakhnet arnabeet,translit
 dish:arab:yakhnet_arnabeet,يخنة قرنبيط,ar
+dish:arab:yakhnet_arnabeet,يخنة قرنابيط,ar
 dish:arab:yakhnet_arnabeet,Yakhnet karnabeet,translit
 dish:arab:yakhnet_arnabeet,Cauliflower stew,en
 dish:arab:yakhnet_fassoulia_khadra,Yakhnet fassoulia khadra,translit
 dish:arab:yakhnet_fassoulia_khadra,يخنة فاصوليا خضرا,ar
+dish:arab:yakhnet_fassoulia_khadra,يخنة فاصوليا خضراء,ar
 dish:arab:yakhnet_fassoulia_khadra,Green bean stew,en
 dish:arab:yakhnet_khudra,Yakhnet khudra,translit
 dish:arab:yakhnet_khudra,يخنة خضرة مشكلة,ar
+dish:arab:yakhnet_khudra,خضرة مشكلة,ar
 dish:arab:yakhnet_khudra,Yakhnet khudra mishakali,translit
 dish:arab:yakhnet_khudra,Mixed vegetable stew,en
 dish:arab:yakhnet_bazella,Yakhnet bazella,translit
 dish:arab:yakhnet_bazella,يخنة بازيلا,ar
+dish:arab:yakhnet_bazella,يخنة بازلا,ar
 dish:arab:yakhnet_bazella,Yakhnet bazzelah,translit
 dish:arab:yakhnet_bazella,Pea stew,en
 dish:arab:yakhnet_batata,Yakhnet batata,translit
@@ -356,11 +392,13 @@ dish:arab:ara_mihshi,Kare' mihshi,translit
 dish:arab:ara_mihshi,Stuffed gourds,en
 dish:arab:flayfleh_mihshi,Flayfleh mihshi,translit
 dish:arab:flayfleh_mihshi,فليفلة محشية,ar
+dish:arab:flayfleh_mihshi,فليفله خضرة محشية,ar
 dish:arab:flayfleh_mihshi,Fulful akhdar mihshi,translit
 dish:arab:flayfleh_mihshi,Stuffed green peppers,en
 dish:arab:flayfleh_mihshi,stuffed peppers,en
 dish:arab:kibbet_batata,Kibbet batata,translit
 dish:arab:kibbet_batata,كبة بطاطا,ar
+dish:arab:kibbet_batata,كبة البطاطا,ar
 dish:arab:kibbet_batata,Kibbet el batata,translit
 dish:arab:kibbet_batata,Potato kibbi,en
 dish:arab:kibbet_batata,potato kibbeh,en
@@ -371,19 +409,23 @@ dish:arab:ijeh,Omelet,en
 dish:arab:ijeh,eggah,en
 dish:arab:mfarraket_kousa,Mfarraket kousa,translit
 dish:arab:mfarraket_kousa,مفركة كوسا,ar
+dish:arab:mfarraket_kousa,مفرقة كوسا,ar
 dish:arab:mfarraket_kousa,Mufarraket kussa,translit
 dish:arab:mfarraket_kousa,Omelet with squash,en
 dish:arab:mfarraket_kousa,omelette with squash,en
 dish:arab:nkhaat_bi_bayd,Nkhaat bi bayd,translit
 dish:arab:nkhaat_bi_bayd,نخاعات ببيض,ar
+dish:arab:nkhaat_bi_bayd,نخاع بالبيض,ar
 dish:arab:nkhaat_bi_bayd,Inkha' b'baid,translit
 dish:arab:nkhaat_bi_bayd,Scrambled eggs with brains,en
 dish:arab:banadoura_bi_bayd,Banadoura bi bayd,translit
 dish:arab:banadoura_bi_bayd,بندورة ببيض,ar
+dish:arab:banadoura_bi_bayd,بندوره بالبيض,ar
 dish:arab:banadoura_bi_bayd,Banadoura b'baid,translit
 dish:arab:banadoura_bi_bayd,Tomatoes and eggs,en
 dish:arab:samak_mishwi_bi_salsa_harra,Samak mishwi bi salsa harra,translit
 dish:arab:samak_mishwi_bi_salsa_harra,سمك مشوي مع صلصة حرة,ar
+dish:arab:samak_mishwi_bi_salsa_harra,سمك مشوي مع صالصة حرة,ar
 dish:arab:samak_mishwi_bi_salsa_harra,Semak mishwi ma' salsa harra,translit
 dish:arab:samak_mishwi_bi_salsa_harra,Broiled fish with spice sauce,en
 dish:arab:samak_mishwi_bi_salsa_harra,grilled fish with spicy sauce,en
@@ -397,6 +439,7 @@ dish:arab:kafta_bi_snobar,Kafta b'snobar,translit
 dish:arab:kafta_bi_snobar,Kafta with pine nuts,en
 dish:arab:kharouf_mihshi,Kharouf mihshi,translit
 dish:arab:kharouf_mihshi,خاروف محشي,ar
+dish:arab:kharouf_mihshi,خاروف محشي (اوزي),ar
 dish:arab:kharouf_mihshi,Stuffed lamb (whole),en
 dish:arab:kharouf_mihshi,stuffed lamb,en
 dish:arab:lahm_mishwi,Lahm mishwi,translit
@@ -406,6 +449,7 @@ dish:arab:lahm_mishwi,lamb kebab,en
 dish:arab:lahm_mishwi,grilled meat,en
 dish:arab:laban_immo,Laban immo,translit
 dish:arab:laban_immo,لبن أمه,ar
+dish:arab:laban_immo,لبن أمو,ar
 dish:arab:laban_immo,Laban imoo,translit
 dish:arab:laban_immo,Lamb with yoghurt,en
 dish:arab:laban_immo,laban ummo,en
@@ -414,6 +458,7 @@ dish:arab:yakhnet_lahm_kharouf,يخنة لحم خاروف,ar
 dish:arab:yakhnet_lahm_kharouf,Mutton stew,en
 dish:arab:znoud_el_banat_bi_bayd,Znoud el banat bi bayd,translit
 dish:arab:znoud_el_banat_bi_bayd,زنود البنات بالبيض,ar
+dish:arab:znoud_el_banat_bi_bayd,زنود البنات مع البيض,ar
 dish:arab:znoud_el_banat_bi_bayd,Znood il banat ma'baid,translit
 dish:arab:znoud_el_banat_bi_bayd,Meat egg roll,en
 dish:arab:znoud_el_banat,Znoud el banat,translit
@@ -431,11 +476,13 @@ dish:arab:djej_mihshi,Dajaj mihshi,translit
 dish:arab:djej_mihshi,Stuffed chicken,en
 dish:arab:sambousek_bi_jibneh,Sambousek bi jibneh,translit
 dish:arab:sambousek_bi_jibneh,سمبوسك بالجبنة,ar
+dish:arab:sambousek_bi_jibneh,سمبوسك بجبن,ar
 dish:arab:sambousek_bi_jibneh,Sambousek b'jibn,translit
 dish:arab:sambousek_bi_jibneh,Cheese pie,en
 dish:arab:sambousek_bi_jibneh,cheese sambousek,en
 dish:arab:sambousek_bi_lahmeh,Sambousek bi lahmeh,translit
 dish:arab:sambousek_bi_lahmeh,سمبوسك باللحمة,ar
+dish:arab:sambousek_bi_lahmeh,سمبوسك بلحم,ar
 dish:arab:sambousek_bi_lahmeh,Sambousek b'lahm,translit
 dish:arab:sambousek_bi_lahmeh,Meat pie,en
 dish:arab:sambousek_bi_lahmeh,meat sambousek,en
@@ -446,6 +493,7 @@ dish:arab:ghraybeh,Sugar cookies,en
 dish:arab:ghraybeh,ghorayeba,en
 dish:arab:kaak_bi_ajweh,Kaak bi ajweh,translit
 dish:arab:kaak_bi_ajweh,كعك بالعجوة,ar
+dish:arab:kaak_bi_ajweh,كعك بعجوة,ar
 dish:arab:kaak_bi_ajweh,Kaak b'ajwa,translit
 dish:arab:kaak_bi_ajweh,Date cake,en
 dish:arab:zalabia,Zalabia,translit

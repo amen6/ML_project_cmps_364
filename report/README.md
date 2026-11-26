@@ -1,13 +1,15 @@
 # report/: final report and slides
 
-Drafts may live in a shared doc; link it here and put the final PDF and slides in this folder.
+Drafts live in the Google Doc "P12 report" and the Google Slides "P12 slides" (Jad creates
+both on Wed Dec 9 with the headings below); the final PDF and slides go in this folder.
+What each section contains: the owner's playbook, phase 4 ([docs/members/](../docs/members/README.md)).
 Every number comes from `results/tables/` (never typed by hand).
 
 ## Report sections and owners
 
 | Section | Owner |
 |---|---|
-| Abstract, 1 Introduction | 4 |
+| Abstract, 1 Introduction | 1 |
 | 2 Related work | 3 |
 | 3 Data and the knowledge graph | 1 |
 | 4 M1: the GNN | 2 |
@@ -16,12 +18,13 @@ Every number comes from `results/tables/` (never typed by hand).
 | 7 Results: RQ1 (2), RQ2 (3), RQ3 and ablations (4) | 2, 3, 4 |
 | 8 Worked examples and error analysis | 1 |
 | 9 Limitations (incl. responsible use: not medical advice) | 1 |
+| 10 Conclusion | 4 |
 
 ## Slides and owners
 
 | Slides | Owner |
 |---|---|
-| 1–3 (problem, thesis, system) | 4 |
+| 1–3 (problem, thesis, system) | 1 |
 | 4–5 (data and graph) | 1 |
 | 6–7 (M1) | 2 |
 | 8–9 (M2) | 3 |
@@ -31,8 +34,9 @@ Every number comes from `results/tables/` (never typed by hand).
 
 ## Dates
 
-Drafts by **Fri Dec 11** · review another member's section and merge **Sat Dec 12** · timed
-rehearsals **Sun Dec 13** and **Mon Dec 14** · submit (confirm the exact date; docs/DECISIONS.md O1).
+Drafts by **Thu Dec 10** · review the next member's section and merge **Fri Dec 11** · polish
+**Sat Dec 12** · timed rehearsal **Sun Dec 13** · **submit Mon Dec 14** (tag `v1.0`).
+Section owners: [docs/ROLES.md](../docs/ROLES.md) (top table).
 
 Every model result is shown **next to its baseline**, with seeds and confidence intervals,
 and negative results are reported as measured.

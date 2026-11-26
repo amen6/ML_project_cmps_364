@@ -17,7 +17,7 @@ any difference in the scores comes from retrieval and the graph.
 
 | Planned module | Does |
 |---|---|
-| `llm_only.py` | the question alone (working on 10 questions in week 1) |
+| `llm_only.py` | the question alone (working on the 20 dev questions in phase 1) |
 | `text_rag.py` | `text_rag.index.search` → prompt |
 | `graph_rag.py` | `qa.retrieve` with a ranker, a graph version and a levels source as parameters; covers untrained, ours, the ablations and the oracle |
 

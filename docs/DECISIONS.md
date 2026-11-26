@@ -22,18 +22,31 @@ below. Sources and licences: [DATASETS.md](DATASETS.md).
 | D4 | `usda_foods` values: SR Legacy first; FNDDS ingredient codes missing from SR Legacy, and empty SR cells, filled from the ARS FNDDS "Ingredient Nutrient Values" file; `value_source` column | FNDDS uses 163 Foundation Foods codes; SR Legacy lacks some sugars values | decided | 2 |
 | D5 | LU salt = **sodium (mg) × 2.5 / 1000**, never the printed salt column | the salt column is rounded down; falafel and malfouf mihshi are high salt by sodium, medium by the column | decided | 1 |
 | D6 | LU fat = Nutrients 2021 Table 1 "Fat" (total fatty acids, mean) | the only measured fat; slightly below total fat, changes no test dish's level | decided | 1 |
-| D7 | Book dishes: 71 train, 20 `test_recipe` (calculator baseline only), 11 out of scope (Western dishes; basic components 1, 61, 92 stay usable as sub-recipes), 2 possible duplicates of test dishes kept out of training (22, 50) | no test dish may have a twin in training; when in doubt, keep it out | proposed (Member 1 reads recipe 22) | 1 |
+| D7 | Book dishes: 71 train, 20 `test_recipe` (calculator baseline only), 11 out of scope (Western dishes; basic components 1, 61, 92 stay usable as sub-recipes), 2 near-duplicates of test dishes kept out of training: 22 (eggplant in oil; its recipe has no chickpeas, so it is not the LU musakaa and is not used for the calculator) and 50 (white bean stew, same family as the test bean stew) | no test dish may have a twin in training; when in doubt, keep it out | decided (recipe 22 read on Nov 25) | 1 |
 | D8 | Level results on three sets: **Arab test** (main), **Arab CV** over the 71 training dishes, **FNDDS 10% hold-out**; always accuracy + macro-F1 + most-frequent; sugars on the Arab test reported as single-class. The test set is not extended with LU Arabic sweets (fat only, no ingredient lists) | the 30 test dishes are 89% majority class (VALIDATION.md §C) | decided | 2, 4 |
 | D9 | Calculator: grams × USDA per 100 g; cooked weight = dry matter / (1 − book water/100); a nutrient is left empty if ingredients without a value exceed 5% of the weight; fat check vs book (2 g or 25%) | the book prints water, so cooking losses can be corrected; missing USDA values must not become fake lows | decided (code: `foodkg/data/calc.py`) | 2 |
 | D10 | Calculator-only USDA link fixes go in `calc_link_overrides.csv` and never change graph edges | labels should be right; the graph keeps the LLM's mistakes for M1 to find | decided | 1, 2 |
 | D11 | Allergen groups follow Annex II exactly: "tree nuts" = 8 nuts; **pine nuts are `none`**; butter/ghee/laban/labneh/kishk are milk; bulgur/freekeh/semolina/moghrabieh are gluten; refined soybean oil is `none` | test writers, the allergen map and the verdict guide must agree; pine nuts are in many test dishes | decided | 1, 4 |
 | D12 | No test questions about sulphites or lupin | ingredient lists cannot show them | proposed | 4 |
-| D13 | Gate 1 moves to **Sat Nov 28**; gates 2 (Tue Dec 1) and 3 (Tue Dec 8) stay | the data plan was settled after the original gate 1 | proposed (team confirms at kickoff) | 4 |
+| D13 | Calendar: **Gate 1 Sun Nov 29**, **Gate 2 Thu Dec 3**, **Gate 3 Tue Dec 8**, report drafts Thu Dec 10, merged Fri Dec 11, rehearsal Sun Dec 13, **submission Mon Dec 14**; sync points Thu Nov 26 and Tue Dec 1 | the data plan was settled after the original gate 1, and the submission date is known; 4 days of models after gate 1, 5 days of final runs, 5 days of writing | decided | everyone |
 | D14 | Rule table: decide medium-level rules on purpose (each with a quote); within each question type, no verdict above 60% where the 30 dishes allow; all 13 minority-class level pairs appear in the level questions | otherwise suitability answers are almost all "fine" and accuracy says little | proposed | 4 |
 | D15 | M1 CV folds split only the 71 training dishes; error-detection folds split all Arab extracted triples. Updates R8 | no M1 run ever sees a test dish's level | decided | 2 |
 | D16 | FNDDS preparation: drop beverages, foods with < 2 ingredients after expansion, and any food matching an Arab-dish alias; expand "as ingredient" codes; drop single-nutrient codes; split 80/10/10 with seed 42 | the cutoffs are for foods; single ingredients are not dishes; no Arab dish may enter from FNDDS | decided | 2 |
 | D17 | `arab_recipes` (Drive) is one row per ingredient line with grams and sub-recipe references; LU lists are one text row per dish. Updates R10 | the calculator needs grams per line; the extraction keeps `line_no` so the two join | decided | 1 |
 | D18 | Fit to the project description: the LLM drafts rules from guideline text (quote kept) and a person checks; a vision LLM transcribes tables and recipes and a person checks every number; the report calls M2 a fine-tuned multilingual language model for retrieval in the GraphRAG pipeline | the description asks for LLM extraction from recipes, composition tables and guidelines | decided (team) | everyone |
+
+## Team split (Nov 25)
+
+| # | Decision | Why | Status | Owner |
+|---|---|---|---|---|
+| D19 | Four workstreams, one long-lived branch each: 1 data and graph (`data-kg`), 2 M1 (`m1-gnn`), 3 M2 (`m2-retriever`), 4 answering and evaluation (`qa-eval`). Moves from the old split: `usda_foods` and the calculator to 1; the LLM wrapper and text RAG to 4 (the answer step stays with 3, who sees no test question before the model is final); LU number checks to 3; allergen and two-constraint test questions to 2. No repository-only role: gate captains rotate, reviews follow the data | one owner per result (graph, RQ1, RQ2, RQ3); disjoint files so branches never conflict; balanced load; whoever builds the retrieval path never writes test questions | decided (names proposed in ROLES.md) | everyone |
+| D20 | `P12-data` for the pipeline lives on **Google Drive** (Colab mounts it); the book photos stay in the team's OneDrive folder | Colab cannot mount OneDrive without extra tooling such as rclone | decided | 1 |
+| D22 | Owners confirmed: Jad = Member 1, Jouni = Member 2, Amen = Member 4, Moussa = Member 3 (closes O3) | decided at the end of Nov 25 | decided | everyone |
+| D23 | Workstream PRs are merged with **merge commits** (not squash); `shared/` PRs are squashed; branches are not auto-deleted | long-lived branches: with squash, re-merging `main` into a branch can conflict with its own earlier work and repeats old commits | decided | 4 |
+| D24 | New small files: `dev_questions` (20 questions about training dishes, not secret), `test_allergen_table` (the hand reading of the LU lists), `graph_stats`, `figures_dir`, `ratings_key`; `arab_extracted` and `usda_links` carry a `recipe_id` (`book:<no>` / `lu:<slug>`) | the skeleton and prompt tuning need questions that are not test questions; one hand reading for every allergen reference; test dishes have two recipes (LU list for the graph, book recipe for the calculator) | decided | 1, 2, 4 |
+| D25 | Jad (until his blind answers) and Moussa (until Sun Dec 6) hide the test-question files in every clone with `tools/hide_test_set.sh` (git sparse checkout) | AI agents read whole repositories; the files must not be on their disk | decided | 1, 3 |
+| D26 | Final M1 seed-0 outputs are due **Fri Dec 4**, the final M2 checkpoints **Sun Dec 6**, every system runs **Mon Dec 7** | stage 2 needs the final M1 embeddings two days before its own deadline | decided | 2, 3, 4 |
+| D21 | Arabic dish names come from the book's own glossary (Appendix III B, pp. 96–97) for book dishes; LU dishes keep their Lebanese names, with the book's name as an alias | an authoritative source for every Arabic name; item 16 is شوربة الأما (a meatball soup) | decided | 1, 3 |
 
 ## Decisions from the repository review (Nov 22)
 
@@ -59,11 +72,10 @@ below. Sources and licences: [DATASETS.md](DATASETS.md).
 
 | # | Question | Who answers | By |
 |---|---|---|---|
-| O1 | Exact submission date, and what is handed in (code, report, slides, live demo)? | Member 4 asks the instructor | Gate 1 |
-| O2 | Has the instructor seen the data switch (FNDDS, LU test set) and confirmed the deep learning scope? (The instructor approved the project idea; the detailed plan was never formally approved.) | Member 4 | Gate 1 |
-| O3 | Which of Jad, Amen, Jouni and Moussa is Member 1, 2, 3 and 4? (fill in docs/ROLES.md and README) | team | kickoff |
-| O6 | LLM backend frozen (hf or vllm)? | Member 3 | Thu Nov 26 |
-| O7 | Keep Qwen or switch all systems to a paid API? | Member 4, at gate 2 | Tue Dec 1 |
+| O1 | What is handed in on Mon Dec 14 (code, report, slides, live demo)? (The date is known.) | Member 1 asks the instructor | Gate 1 |
+| O2 | Has the instructor seen the data switch (FNDDS, LU test set) and confirmed the deep learning scope? (The instructor approved the project idea; the detailed plan was never formally approved.) | Member 1 | Gate 1 |
+| O6 | LLM backend frozen (hf or vllm)? | Member 4 | Thu Nov 26 |
+| O7 | Keep Qwen or switch all systems to a paid API? | Member 4, at gate 2 | Thu Dec 3 |
 
 Closed: **O4** (Recipe1M+ access) → replaced by FNDDS (D1). **O5** (which nutrients the
 tables give) → the AUB book gives fat (and water) per 100 g for 104 dishes; LU gives all four

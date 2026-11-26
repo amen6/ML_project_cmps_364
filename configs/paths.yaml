@@ -3,7 +3,8 @@
 #
 # Two roots:
 #   {repo}  the git repository (small, hand-made or result files that we commit)
-#   {data}  the shared Drive folder P12-data (large, licensed or generated files; never in git)
+#   {data}  the shared GOOGLE Drive folder P12-data (large, licensed or generated files; never in
+#           git). Google Drive because Colab mounts it; the book photos may stay on OneDrive.
 #           Default below; override with the environment variable FOODKG_DATA_ROOT.
 # Placeholders like {seed}, {fold}, {system}, {variant} are filled by path(name, seed=0, ...).
 #
@@ -28,24 +29,28 @@ paths:
   test_questions:       "{repo}/data/test/questions.jsonl"             # Member 4, test set 1
   consistency:          "{repo}/data/test/consistency.jsonl"           # Member 4
   unanswerable:         "{repo}/data/test/unanswerable.jsonl"          # Member 4
-  triples_labeled:      "{repo}/data/test/triples_labeled.csv"         # Member 1, test set 2 (week 2)
-  blind_answers:        "{repo}/data/test/blind_answers_member1.csv"   # Member 1 (week 2)
+  triples_labeled:      "{repo}/data/test/triples_labeled.csv"         # Member 1, test set 2 (phase 2)
+  blind_answers:        "{repo}/data/test/blind_answers_member1.csv"   # Member 1 (phase 2)
+  test_allergen_table:  "{repo}/data/test/allergen_table.csv"          # Member 2 reads it, Member 4 commits it
+
+  # ---------- {repo}/data/dev: development questions (training dishes only, not secret) ----------
+  dev_questions:        "{repo}/data/dev/questions.jsonl"              # Member 4: 20 questions
 
   # ---------- {data}/raw: downloads and photos, never edited ----------
   raw_dir:                 "{data}/raw"
-  usda_raw_dir:            "{data}/raw/usda_sr_legacy"                 # Member 2: FDC SR Legacy CSV (Apr 2018)
+  usda_raw_dir:            "{data}/raw/usda_sr_legacy"                 # Member 1: FDC SR Legacy CSV (Apr 2018)
   fndds_raw_dir:           "{data}/raw/fndds_2021_2023"                # Member 2: FDC FNDDS 2021-2023 CSV
   fndds_ingredient_values: "{data}/raw/fndds_ars/ingredient_nutrient_values.xlsx"  # Member 2: ARS file
   book_photos_dir:         "{data}/raw/book_photos"                    # Member 1: AUB book pages
   arab_recipes:            "{data}/raw/arab_recipes.csv"               # Member 1 owns, everyone types
 
   # ---------- {data}/processed: outputs of scripts 01-03b ----------
-  usda_foods:           "{data}/processed/usda_foods.csv"              # 01, Member 2
+  usda_foods:           "{data}/processed/usda_foods.csv"              # 01, Member 1
   fndds_dishes:         "{data}/processed/fndds_dishes.parquet"        # 02, Member 2
   fndds_excluded:       "{data}/processed/fndds_excluded.csv"          # 02, Member 2 (audit log)
   arab_extracted:       "{data}/processed/arab_extracted.jsonl"        # 03, Member 1
   usda_links:           "{data}/processed/usda_links.csv"              # 03, Member 1
-  calc_values:          "{data}/processed/calc_values.csv"             # 03b, Member 2
+  calc_values:          "{data}/processed/calc_values.csv"             # 03b, Member 1
   passages:             "{data}/processed/passages.jsonl"              # Member 1, text RAG input
 
   # ---------- {data}/graph: the knowledge graph and M1's outputs ----------
@@ -64,8 +69,8 @@ paths:
   m2_dir:               "{data}/artifacts/m2/seed{seed}"
   m2_encoder:           "{data}/artifacts/m2/seed{seed}/encoder"       # stage 1
   m2_fusion:            "{data}/artifacts/m2/seed{seed}/fusion.pt"     # stage 2
-  text_rag_index:       "{data}/artifacts/text_rag/index.pt"           # Member 3
-  llm_cache:            "{data}/llm_cache"                             # Member 3, llm.py disk cache
+  text_rag_index:       "{data}/artifacts/text_rag/index.pt"           # Member 4
+  llm_cache:            "{data}/llm_cache"                             # Member 4, llm.py disk cache
 
   # ---------- {data}/m2_data: generated training questions (training dishes only) ----------
   m2_train:             "{data}/m2_data/m2_train.jsonl"                # 08, Member 3
@@ -80,3 +85,8 @@ paths:
   tables_dir:           "{repo}/results/tables"                        # 12, Member 4
   ratings:              "{repo}/results/ratings/traceability_ratings.csv"  # Member 4
   examples:             "{repo}/results/examples.md"                   # Member 1
+  graph_stats:          "{repo}/results/graph/graph_stats.json"        # 04, Member 1
+  figures_dir:          "{repo}/results/figures"                       # report figures (PNG, small)
+
+  # ---------- {data}/ratings: kept off git so raters never see which system wrote what ----------
+  ratings_key:          "{data}/ratings/ratings_key.csv"               # Member 4

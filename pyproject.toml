@@ -18,6 +18,7 @@ dependencies = [
     "pyyaml",
     "tqdm",
     "scikit-learn",   # macro-F1, AUC, train/test splits: used by M1, M2 and eval
+    "openpyxl",       # reads the ARS FNDDS Excel file (script 01)
 ]
 
 [project.optional-dependencies]
@@ -30,7 +31,7 @@ llm = [                                                 # Members 1, 3, 4 (LLM, 
     "sentence-transformers",
     "rank_bm25",
 ]
-demo = ["gradio"]                                       # Member 1 (week 3)
+demo = ["gradio"]                                       # Member 1 (phase 3)
 eval = ["statsmodels"]                                  # Member 4 (McNemar's test)
 dev = ["pytest", "ruff"]
 

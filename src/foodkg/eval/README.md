@@ -2,7 +2,7 @@
 
 | Planned module | Does |
 |---|---|
-| `sheet_to_jsonl.py` | convert the test-question Google Sheet export to `questions.jsonl` / `consistency.jsonl` / `unanswerable.jsonl`, checking every field (pytest) |
+| `sheet_to_jsonl.py` | convert the Google Sheet exports to `questions.jsonl` / `consistency.jsonl` / `unanswerable.jsonl` (and `data/dev/questions.jsonl`), checking every field and **computing** the references (level and suitability from the sources with `foodkg.levels` / `foodkg.verdict`; allergen parts from `allergen_table.csv`) (pytest, invented questions only) |
 | `score.py` | accuracy (`verdict.verdicts_match`; both parts for two-constraint), consistency (same verdict on all 3 rewordings), unsafe-answer rate and allergen split (correct / cautious / unsafe / other wrong), splits by English, Arabic, two-constraint |
 | `traceability.py` | the automatic check on all answers: every cited fact was given to the LLM, and `foodkg.verdict` derives the stated verdict from the cited facts; export 50 shuffled, blinded answers per system to the ratings sheet; agreement on the 20 double-rated answers |
 | `bootstrap.py` | 95% CIs with 1,000 resamples of the questions |

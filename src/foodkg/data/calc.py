@@ -21,7 +21,7 @@ Missing values: USDA leaves some values empty (most often sugars). If the ingred
 a value make up more than ``MAX_MISSING_SHARE`` (5%) of the raw weight, that nutrient gets no
 value (None, so no label). Below 5%, the missing ones count as 0.
 
-Owner: Member 2 (script 03b_calc_values.py). Tests: tests/test_calc.py.
+Owner: Member 1 (script 03b_calc_values.py). Tests: tests/test_calc.py.
 """
 
 from __future__ import annotations

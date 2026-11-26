@@ -16,8 +16,9 @@ Tables give sodium, not salt: salt = sodium x 2.5 (sodium in mg: salt g = mg x 2
 Use the sodium column even when a table also prints salt: the LU salt column is rounded down
 to one decimal (docs/DECISIONS.md, D5).
 
-Owner: Member 1. Used by: graph building (Member 1), FNDDS and calculator labels (Member 2),
-text RAG passages (Member 1 writes them, Member 3 indexes them), test references (Member 4).
+Owner: Member 1. Used by: graph building and calculator labels (Member 1), FNDDS labels
+(Member 2), text RAG passages (Member 1 writes them, Member 4 indexes them), test references
+(Members 4 and 2).
 """
 
 from __future__ import annotations

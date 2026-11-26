@@ -18,7 +18,7 @@ which Colab cannot open by a fixed path. So each member does this once:
 See [CONTRIBUTING.md](../CONTRIBUTING.md#working-from-colab): a fine-grained token limited to
 this repository, saved as `GH_TOKEN` in Colab **Secrets** (the key icon). Never paste it in a cell.
 
-### c. The downloads (Member 2, once, day 0)
+### c. The downloads (Members 1 and 2, once, Thu Nov 26)
 Three public downloads go into `P12-data/raw/` ([DATASETS.md](DATASETS.md) has the links):
 
 | Download | Unzip or save to (path name) |
@@ -56,7 +56,7 @@ restart the runtime. `!python scripts/...` commands are new processes and work w
 
 **Which extras?** Everyone: `dev`. Member 2: `gnn,llm` (llm brings sentence-transformers for
 node features). Member 3: `llm`. Member 4: `llm,eval`. Member 1: `llm` (extraction), `demo`
-in week 3. All: `pip install -r requirements.txt`.
+in phase 3. All: `pip install -r requirements.txt`.
 
 **Branch before you work:** `!git checkout -b m1/short-topic` (see CONTRIBUTING.md).
 
@@ -93,7 +93,7 @@ for epoch in range(start, cfg["epochs"]):
 - Qwen2.5-7B-Instruct in 4-bit (bitsandbytes) needs about 5–6 GB; batched generation fits on
   a T4. If you run out of memory, lower `batch_size` in `configs/llm.yaml`.
 - Don't load the LLM and train M1 in the same session: one job per session.
-- vLLM installs its own torch version: only try it in a **separate** session (Member 3, day 0).
+- vLLM installs its own torch version: only try it in a **separate** session (Member 4, Thu Nov 26).
 - Colab free sessions last a few hours and can stop early; Kaggle gives ~30 GPU hours/week:
   use it for long runs (seeds 0–2), with the same Drive-free fallback: set
   `FOODKG_DATA_ROOT=/kaggle/working/p12-data` and copy inputs in as a Kaggle dataset.

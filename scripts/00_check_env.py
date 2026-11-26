@@ -26,7 +26,7 @@ OPTIONAL_LIBS = (
     ("sentence_transformers", "Members 2, 3 (embeddings, M2)"),
     ("bitsandbytes", "4-bit LLM on a T4"),
     ("rank_bm25", "Member 3 (BM25 baseline)"),
-    ("gradio", "Member 1 (demo, week 3)"),
+    ("gradio", "Member 1 (demo, phase 3)"),
 )
 FIELDS = ("{seed}", "{fold}", "{system}", "{variant}")
 

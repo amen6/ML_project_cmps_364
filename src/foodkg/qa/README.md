@@ -1,5 +1,8 @@
 # foodkg.qa: from a question to a cited answer (Member 3)
 
+The answer step (`prompt.py`, `answer.py`) is tuned only on questions about training dishes;
+Member 3 never sees the test questions before Sun Dec 6, so nobody can fit the prompt to them.
+
 The bottom row of the system diagram: question → linked entities → candidate paths → top 5
 (any ranker) → prompt → LLM → JSON verdict with citations.
 
@@ -13,9 +16,10 @@ The bottom row of the system diagram: question → linked entities → candidate
 
 The not-medical-advice notice is added by code (demo), never by the LLM.
 
-## Walking skeleton (Sat Nov 28, with Member 4)
+## Walking skeleton (Sun Nov 29, with Member 4)
 
-On the toy graph (`tests/fixtures/toy_graph/`) or 10 real dishes: `link` → `paths` →
+On the toy graph (`tests/fixtures/toy_graph/`), then on the 20 dev questions about training
+dishes (`data/dev/`; never test questions, LEAKAGE rule 20): `link` → `paths` →
 BM25 top 5 → `prompt` → `llm` → `answer` → Member 4's scorer. Stand-ins: most-frequent
 levels instead of M1, BM25 instead of M2. Everything later replaces a stand-in.
 

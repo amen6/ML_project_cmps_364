@@ -1,7 +1,7 @@
 # The project in one page (and a bit)
 
 Course: Advanced Machine Learning (deep learning), AUB, CMPS 364. Project 12, team of four:
-Jad, Amen, Jouni, Moussa. Due mid-December 2026 (exact date: open question O1).
+Jad, Amen, Jouni, Moussa. **Due Mon Dec 14, 2026.** Who does what: [ROLES.md](ROLES.md).
 
 Sources of truth, in order: the **data plan agreed on Nov 25** and the decisions in
 [DECISIONS.md](DECISIONS.md) (they replace the plan's data sources), then **Plan.pdf
@@ -144,7 +144,7 @@ way (MultipleNegativesRankingLoss). Stage 2 freezes it and adds a small MLP that
 - **Tested on (RQ2):** Recall@5 (a hit needs *all* gold paths in the top 5) against keyword
   rules (BM25), the untrained encoder, stage 1 only, stage 1 + 2.
 
-## The answer step and the four systems (Members 3 and 4)
+## The answer step (Member 3) and the four systems (Member 4)
 
 Same LLM (Qwen2.5-7B-Instruct, 4-bit, temperature 0), same prompt, same JSON output
 `{"verdict", "reason", "cited"}` for every system. They differ only in the facts given:
@@ -197,14 +197,14 @@ result (e.g. "transfer from USDA foods to Arab dishes is limited").
 6. Three worked examples (one failure, with its cause).
 7. Live demo (English or Arabic question → verdict + cited facts).
 
-## Timeline (gate 1 moved to Sat Nov 28, D13)
+## Timeline (D13)
 
-| Week | Dates | Goal | Gate |
+| Phase | Dates | Goal | Gate |
 |---|---|---|---|
-| 1 | Nov 25–28 | numbers checked; book recipes typed; FNDDS + USDA prepared; extraction; graph v0; rules; 200 test questions; skeleton | **Gate 1, Sat Nov 28:** test set frozen (tag `gate1-data`); 10-dish skeleton runs end to end |
-| 2 | Nov 29–Dec 1 | M1 on the joint graph, triples scored and repaired, 200 triples labeled; retriever v1; all four systems answer every test question | **Gate 2, Tue Dec 1:** full pipeline runs end to end; last moment to switch to a paid LLM |
-| 3 | Dec 2–8 | 3 seeds for M1 and M2; all systems, ablations, consistency; ratings; tables; demo; examples | **Gate 3, Tue Dec 8:** results frozen (tag `gate3-results`) |
-| 4 | from Dec 9 | report and slides; drafts Fri Dec 11; merge Sat Dec 12; rehearse Sun 13 and Mon 14; tag `v1.0` | submission (confirm the date, O1) |
+| 1 | Thu Nov 26 – Sun Nov 29 | numbers checked; recipes transcribed; USDA + FNDDS prepared; extraction; calculator labels; graph v0; rules; test sets; skeleton | **Gate 1, Sun Nov 29:** data and test sets frozen (tag `gate1-data`); skeleton runs end to end |
+| 2 | Mon Nov 30 – Thu Dec 3 | M1 on the joint graph, triples scored and repaired, 200 triples labeled; M2 stage 1; all four systems answer every test question | **Gate 2, Thu Dec 3:** full pipeline runs end to end; last moment to switch to a paid LLM |
+| 3 | Fri Dec 4 – Tue Dec 8 | 3 seeds for M1 and M2; all systems, ablations, consistency; ratings; tables; demo; examples | **Gate 3, Tue Dec 8:** results frozen (tag `gate3-results`) |
+| 4 | Wed Dec 9 – Mon Dec 14 | report and slides: drafts Thu Dec 10; merged Fri Dec 11; polished Sat Dec 12; rehearsal Sun Dec 13 | **submission Mon Dec 14** (tag `v1.0`) |
 
 M1 and M2 code starts now on FNDDS and the toy graph; it does not wait for gate 1.
 If time runs short, **cut in this order:** the consistency test → "may contain" completion →
@@ -222,10 +222,11 @@ baselines, level prediction on the 30 measured dishes and the four-system compar
 | Ingredients keyed by USDA NDB number (D3) | the key FNDDS, SR Legacy and Foundation Foods share |
 | Training labels for 3 of 4 nutrients come from our recipe calculator (D9) | the book prints only fat among our nutrients |
 | Level results on three sets with macro-F1 and the most-frequent baseline always shown (D8) | the 30 test dishes are 89% majority class |
-| Gate 1 moved to Sat Nov 28 (D13) | the data plan was settled after the original gate 1 |
+| Calendar re-set: gate 1 Sun Nov 29, gate 2 Thu Dec 3, gate 3 Tue Dec 8, submission Mon Dec 14 (D13) | the data plan was settled after the original gate 1; the submission date is now known |
+| Work split into four workstreams with one branch each (D19) | parallel work without conflicts; one owner per result |
 
 From the original description to the Plan (Nov 18): timeline restarted; dish levels are
-prediction targets, never message-passing edges; one verdict rule table fixed in week 1;
+prediction targets, never message-passing edges; one verdict rule table fixed in phase 1;
 all systems answer in the same JSON; extraction returns an evidence quote per ingredient;
 M2 trained in two stages; graph in CSV files (networkx, PyG), no graph database; one shared
 LLM wrapper with a disk cache; upgrades (walking skeleton, calculator baseline, 5-fold CV,

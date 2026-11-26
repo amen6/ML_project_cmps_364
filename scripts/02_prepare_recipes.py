@@ -1,6 +1,6 @@
 """02: Write fndds_dishes.parquet: USDA FNDDS 2021-2023 foods as M1's large labeled dish set.
 
-Owner: Member 2. Due: Gate 1 (Sat Nov 28).
+Owner: Member 2. Due: Fri Nov 27 (Gate 1 at the latest, Sun Nov 29).
 Status: STUB. Replace the body of main(); keep the docstring up to date.
 (The file keeps its old name; it prepared Recipe1M+ before the data plan of Nov 25.)
 

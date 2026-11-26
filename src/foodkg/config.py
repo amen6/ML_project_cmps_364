@@ -16,7 +16,7 @@ Where the big data lives:
     * Override: set the environment variable FOODKG_DATA_ROOT, for example
       ``export FOODKG_DATA_ROOT=~/p12-data`` on a laptop.
 
-Owner: Member 4 (repository). Every member uses it.
+Owner: Member 4. Every member uses it; change it through a shared/ PR.
 """
 
 from __future__ import annotations

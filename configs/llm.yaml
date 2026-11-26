@@ -1,10 +1,10 @@
-# The one LLM every step and every system uses. Owner: Member 3.
-# FROZEN on day 0: never change mid-project. The only allowed switch is at gate 2
-# (Tue Dec 1): if >5% of answers fail to parse or answers are weak, ALL four systems move
+# The one LLM every step and every system uses. Owner: Member 4.
+# FROZEN on Thu Nov 26: never change mid-project. The only allowed switch is at gate 2
+# (Thu Dec 3): if >5% of answers fail to parse or answers are weak, ALL four systems move
 # together to a paid API with a spending cap. Record that decision in docs/DECISIONS.md.
 model: Qwen/Qwen2.5-7B-Instruct
 quantization: 4bit          # bitsandbytes NF4 on a T4
-backend: hf                 # hf (batched transformers + bitsandbytes) or vllm (AWQ), whichever worked on day 0
+backend: hf                 # hf (batched transformers + bitsandbytes) or vllm (AWQ), whichever worked on Thu Nov 26
 vllm_model: Qwen/Qwen2.5-7B-Instruct-AWQ   # only used if backend is vllm
 temperature: 0              # greedy decoding
 max_new_tokens: 200

@@ -1,6 +1,6 @@
 """03b: Recipe calculator: per-100 g values of every AUB-book recipe (labels + a baseline).
 
-Owner: Member 2. Due: Gate 1 (Sat Nov 28) for labels; the baseline numbers by Gate 2.
+Owner: Member 1 (Member 2 reports the baseline in RQ1). Due: Gate 1 (Sun Nov 29).
 Status: STUB. The calculation itself is written and tested (foodkg.data.calc); wire it here.
 
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):

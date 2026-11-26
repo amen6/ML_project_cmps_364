@@ -8,10 +8,10 @@ Suggested notebooks (one per owner, create them when you need them):
 
 | Notebook | Runs | Owner |
 |---|---|---|
-| `m1_data_and_graph.ipynb` | 03, 04 | 1 |
-| `m2_gnn.ipynb` | 01, 02, 05, 06, 07 | 2 |
-| `m3_retriever.ipynb` | LLM check, 08, 09, 10 | 3 |
-| `m4_systems_eval.ipynb` | 11, 12 | 4 |
+| `jad_data_kg.ipynb` | 01, 03, 03b, 04 | Jad (1) |
+| `jouni_m1.ipynb` | 02, 05, 06, 07 | Jouni (2) |
+| `moussa_m2.ipynb` | 08, 09, 10 | Moussa (3) |
+| `amen_systems_eval.ipynb` | 00, the LLM check, 11, 12 | Amen (4) |
 
 Every notebook starts with the setup cells in [docs/COLAB.md](../docs/COLAB.md), then calls
 scripts with `!python scripts/NN_name.py --seed 0`.

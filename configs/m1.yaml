@@ -27,6 +27,7 @@ early_stopping_metric: val_macro_f1   # [plan]
 early_stopping_patience: 20           # [ours]
 checkpoint_every: 10                  # [plan] epochs; save to Drive and support --resume
 arab_loss_weight: 0.2                 # [plan] Arab training dishes are ~20% of the level loss
+link_loss_weight: 1.0                 # [ours] total loss = level loss + this x link (DistMult) loss
 seeds: [0, 1, 2]                      # [plan]
 grid:                                 # [plan] the fixed 8-setting grid, chosen on validation only
   hidden: [64, 128]
@@ -48,3 +49,5 @@ cv_folds: 5                # [plan] error detection (out-of-fold, all Arab tripl
                            #        (folds over the 71 training dishes only; D15)
 corruption_fraction: 0.1   # [plan] swap 10% of ingredients (random and similar) to make corruptions
 repair_threshold: null     # [plan] chosen to maximize F1 on the corruptions; filled in by 07
+may_contain_top_k: 1       # [ours] at most this many may_contain edges per Arab dish (allergen-bearing ingredients only)
+may_contain_min_prob: 0.9  # [ours] sigmoid(score) needed for a may_contain edge

@@ -1,4 +1,5 @@
-# Issue titles made obsolete by the data plan of Nov 25 (docs/DECISIONS.md D1-D18).
+# Issue titles made obsolete by the data plan and the team split of Nov 25
+# (docs/DECISIONS.md D1-D21); their work is in a task of tools/tasks.tsv under a new title.
 # tools/setup_github.sh closes any OPEN issue with exactly one of these titles.
 02_prepare_recipes.py: r1m_dishes.parquet (RecipeNLG stand-in until access)
 Day 0: download RecipeNLG and USDA SR Legacy into P12-data/raw
@@ -13,3 +14,14 @@ Spot-check 20 Recipe1M+ recipes: fsa_lights_per100g vs levels.py
 Transcribe AUB/FAO tables and recipes (photo + OCR), second member checks numbers
 Type a quarter of the Arab recipes (Thu Nov 19 - Fri Nov 20)
 USDA calculator baseline
+# replaced by the team split (D19)
+Day 0: download SR Legacy, FNDDS 2021-2023 (CSV) and the ARS ingredient values into P12-data/raw
+Check every number in arab_dish_nutrients.csv against the LU tables and book photos (checked_by)
+Settle book recipe 22 (D7), resolve the 2 flagged LU rows, freeze the dish list and split
+200 test questions + 30 consistency (x3) + 20 unanswerable
+Email the instructor: data switch (FNDDS, LU test set), deep learning scope, submission date
+Confirm gate dates (D13); run tools/setup_github.sh to close obsolete issues and add new ones
+Tables with CIs and McNemar; tag gate3-results
+Fill the Member 1-4 names in docs/ROLES.md and README (O3)
+Confirm the proposed owners in docs/ROLES.md (O3)
+Final M1 outputs (seed 0) to Member 4 by Sun Dec 6

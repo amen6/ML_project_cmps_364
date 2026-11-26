@@ -18,7 +18,9 @@ The names and their locations are in [`configs/paths.yaml`](../configs/paths.yam
 (`tests/test_config.py`) fails if a name there is missing from this page.
 
 - `{repo}` = this git repository (small files we commit).
-- `{data}` = the shared Drive folder `P12-data` (large, licensed or generated files; never in git).
+- `{data}` = the shared **Google** Drive folder `P12-data` (large, licensed or generated files;
+  never in git). Google Drive because Colab mounts it directly ([COLAB.md](COLAB.md)); the book
+  photos can stay in the team's OneDrive folder.
 
 Contents: [Shared conventions](#shared-conventions) ·
 [Hand-made inputs](#1-hand-made-inputs-repodatamanual) ·
@@ -47,6 +49,7 @@ Contents: [Shared conventions](#shared-conventions) ·
 | Missing value | **empty cell**, never `0`. `0` means "measured, zero" | everywhere |
 | Text encoding | UTF-8 everywhere (Arabic must survive). CSV with a header row; JSONL = one JSON object per line | everywhere |
 | Language codes | `en`, `ar`, `translit` (Arabic name in Latin letters, e.g. *mjaddara*) | everywhere |
+| People codes | `M1` Jad, `M2` Jouni, `M3` Moussa, `M4` Amen, in every `typed_by`, `checked_by`, `entered_by`, `labeler` column | everywhere |
 
 ---
 
@@ -69,7 +72,7 @@ One row per Arab dish. This list fixes the scope.
 |---|---|---|
 | dish_slug | `tabbouleh` | becomes `dish:arab:tabbouleh`; never renamed after gate 1 |
 | name_en | `Tabbouleh` | |
-| name_ar | `تبولة` | Arabic script; empty where unknown (an Arabic speaker fills it) |
+| name_ar | `تبولة` | Arabic script. Training dishes: the book's glossary name (D21); test dishes: the Lebanese name (the book's name is an alias) |
 | lu_name | `Tabboule` | the name printed in the LU tables; empty for training dishes |
 | book_no | `43` | AUB book Section IV number; empty if the dish is not in the book |
 | label_source | `lu` | `lu` = test dish (lab-measured); `aub_calc` = training dish (book fat + calculated) |
@@ -84,8 +87,9 @@ East* (AUB, 1970), Section IVa (recipes in grams) and IVb (composition per 100 g
 |---|---|---|
 | book_no, book_code | `61`, `STUR` | as printed |
 | name_en, name_translit | `Basic stuffing`, `Hashwat il mahashi` | as printed |
+| name_ar | `حشوه المحاشي` | from the book's Arabic glossary (Appendix III B, pp. 96–97), as printed |
 | section | `vegetables` | `cereals_pulses`, `vegetables`, `eggs_fish_meat_poultry`, `pastries_sweets` |
-| decision | `excluded_scope` | `train` (71), `test_recipe` (20: same dish as an LU test dish; recipe used only by the calculator baseline), `excluded_scope` (11: Western dish or a basic component), `excluded_duplicate` (2: possibly the same dish as a test dish) |
+| decision | `excluded_scope` | `train` (71), `test_recipe` (20: same dish as an LU test dish; recipe used only by the calculator baseline), `excluded_scope` (11: Western dish or a basic component), `excluded_duplicate` (2: near-duplicates of a test dish, 22 and 50) |
 | dish_slug | | the dish this row is (train / test_recipe); empty when excluded |
 | reason | | one line |
 
@@ -129,7 +133,8 @@ butter, ghee, laban, labneh, kishk are `milk`; bulgur, freekeh, semolina, moghra
 
 ### `aliases`: `data/manual/aliases.csv` (Member 3)
 At least 3 aliases per dish (English, Arabic, transliterations), plus conditions and allergens.
-A starter set (545 rows, from the source names) is in place; Member 3 adds common spellings.
+A starter set (593 rows, from the source names and the book's Arabic glossary) is in place;
+Member 3 adds common spellings, conditions and allergens.
 
 | Column | Example |
 |---|---|
@@ -190,7 +195,7 @@ Written by people from the **sources** (LU tables, rule table, LU ingredient lis
 hand), never from our graph. After the tag `gate1-data`, changes need the whole team's
 agreement and a note in the report. Details: [`data/test/README.md`](../data/test/README.md).
 
-### `test_questions`: `data/test/questions.jsonl` (Member 4) — test set 1
+### `test_questions`: `data/test/questions.jsonl` (Members 4 and 2; never Member 3) — test set 1
 ~200 lines: ~50 each of `level`, `allergen`, `suitability`, `two_constraint`; ~50 in Arabic.
 ```json
 {"qid": "q001", "question": "Is falafel high in salt?", "lang": "en", "type": "level",
@@ -198,7 +203,7 @@ agreement and a note in the report. Details: [`data/test/README.md`](../data/tes
  "reference_verdict": "high", "reference_reason": "620 mg sodium = 1.55 g salt per 100 g",
  "reference_source": "F1000Res 2020;9:1254 Table 3", "gold_edge_ids": [], "missing": false}
 ```
-- `gold_edge_ids` and `missing` are filled in week 2 (Members 1 and 4). `missing: true` = the
+- `gold_edge_ids` and `missing` are filled in phase 2 (Members 1 and 4). `missing: true` = the
   graph lacks the fact; the question still counts.
 - Two-constraint: `"type": "two_constraint"`, both `condition` and `allergen` set,
   `"reference_verdict": "limit | contains"`.
@@ -215,7 +220,25 @@ The reference is the base question's. Score: share of the 30 with the same verdi
 20 questions the graph cannot answer (a dish not in it, a nutrient no source gives). Same
 fields as `questions.jsonl`, `"reference_verdict": "I don't know"`.
 
-### `triples_labeled`: `data/test/triples_labeled.csv` (Member 1, week 2) — test set 2
+### `test_allergen_table`: `data/test/allergen_table.csv` (Member 2 writes it; Member 4 commits it)
+The hand reading of every test dish's LU ingredient list ([VERDICT_GUIDE §4](VERDICT_GUIDE.md#4-allergen-questions)):
+30 dishes × 12 groups (not sulphites, lupin) = 360 rows. Every allergen reference (and the
+allergen part of every two-constraint reference) comes from it.
+
+| Column | Example |
+|---|---|
+| dish_slug | `hummus_bi_tahini` |
+| allergen | `sesame` (one of `schema.ALLERGENS`) |
+| verdict | `contains`, `does not contain` or `I don't know` |
+| evidence | the words of the LU list, e.g. `tahini` |
+| notes | |
+
+### `dev_questions`: `data/dev/questions.jsonl` (Member 4) — not a test set
+20 questions about **training** dishes (5 per type, 5 in Arabic, `qid` `d01`–`d20`), same
+fields as `test_questions`. Not secret: the skeleton, prompt tuning, system development and
+demo examples use them. Never used for reported results ([data/dev/README.md](../data/dev/README.md)).
+
+### `triples_labeled`: `data/test/triples_labeled.csv` (Member 1, phase 2) — test set 2
 200 random LLM-extracted Arab `contains` triples (training and test dishes), labeled against
 the recipe text and the evidence quote **after extraction is frozen**. Member 1 does not
 train M1, so no one labels data for their own model.
@@ -229,8 +252,9 @@ train M1, so no one labels data for their own model.
 | error_type | `missed`, `wrong_usda_match`, `not_an_ingredient`, `other`, or empty |
 | labeler / notes | `M1` / |
 
-### `blind_answers`: `data/test/blind_answers_member1.csv` (Member 1, week 2)
-Member 1 answers 40 test questions picked by Member 4, without seeing the references.
+### `blind_answers`: `data/test/blind_answers_member1.csv` (Member 1, phase 2)
+Member 1 answers 40 test questions picked by Member 4 (the sheet "P12 blind 40": question
+text only), from the sources, without seeing the references or our graph.
 Columns: `qid, verdict, reason`. Member 4 reports the agreement and logs any reference fixed.
 
 ---
@@ -242,10 +266,10 @@ Never edited by hand. Download steps, versions and licences: [DATASETS.md](DATAS
 | Name | What | Owner |
 |---|---|---|
 | `raw_dir` | the folder itself | Member 2 |
-| `usda_raw_dir` | FoodData Central **SR Legacy** CSV (April 2018), unzipped | Member 2, day 0 |
-| `fndds_raw_dir` | FoodData Central **FNDDS 2021–2023** CSV (Oct 2024 release), unzipped | Member 2, day 0 |
-| `fndds_ingredient_values` | ARS FNDDS 2021–2023 "Ingredient Nutrient Values" spreadsheet, saved as `ingredient_nutrient_values.xlsx` | Member 2, day 0 |
-| `book_photos_dir` | photos of the AUB book's Section IV pages (recipes IVa, table IVb) | Member 1 |
+| `usda_raw_dir` | FoodData Central **SR Legacy** CSV (April 2018), unzipped | Member 1, Thu Nov 26 |
+| `fndds_raw_dir` | FoodData Central **FNDDS 2021–2023** CSV (Oct 2024 release), unzipped | Member 2, Thu Nov 26 |
+| `fndds_ingredient_values` | ARS FNDDS 2021–2023 "Ingredient Nutrient Values" spreadsheet, saved as `ingredient_nutrient_values.xlsx` | Member 2, Thu Nov 26 |
+| `book_photos_dir` | photos of the AUB book: recipes (Section IVa, pp. 45–73, 29 photos), composition (IVb, pp. 74–77), Arabic glossary (Appendix III B, pp. 96–97). Kept in the team's OneDrive folder `P12-data`; a copy here is optional (no script reads them) | Member 1 |
 | `arab_recipes` | typed recipes, one row per ingredient line (columns below) | Member 1 owns, everyone types |
 
 `arab_recipes` (`raw/arab_recipes.csv`; typed or vision-LLM-transcribed in a shared Google
@@ -265,6 +289,23 @@ Sheet, a second person checks every line against the photo, then exported):
 
 It stays on Drive rather than in git because it is the book's text (R10).
 
+**How to transcribe your quarter (Thu Nov 26 – Fri Nov 27).** Quarters by photo are in
+[ROLES.md](ROLES.md#everyone). In the `Book Pages` folder, `OCR text/`
+has a rough OCR of every recipe photo and `recipe_photo_index.csv` says which recipes each
+photo holds. Skip the 10 recipes we don't use: 2, 3, 4, 5, 15, 22, 28, 32, 50, 97.
+1. Give Claude (in the P12 project) one photo and its OCR text with this prompt:
+   *"Transcribe every recipe on this page into CSV rows with the columns
+   `book_no,line_no,grams,ingredient_text,sub_recipe_book_no`. One row per ingredient line, in
+   printed order, numbered from 1 within each recipe. Copy the ingredient text exactly as
+   printed. `grams` is the number in the 'Amt. in Grams' column. If the line is another recipe
+   of the book (e.g. 'Basic stuffing', 'White sauce', 'Ajeen'), put that recipe's number in
+   `sub_recipe_book_no`. Skip the method and the yield. Put '?' for any number you cannot
+   read. The OCR text may be wrong; the photo wins."*
+2. Paste the rows into the shared sheet; fill `dish_slug` (from `book_dishes.csv`),
+   `recipe_source = aub_book`, `recipe_ref = AUB 1970 Sec. IVa no. <n>` and `typed_by`.
+3. **Check every line and every number against the photo yourself** before you hand over.
+   Then the checker (ROLES.md) compares again and fills `checked_by`. No `?` may remain.
+
 **LU list conventions** (so the extraction prompt and the test writers read lists the same
 way): every listed item is an ingredient, including stated accompaniments ("served with a
 tahini-lemon-garlic sauce" gives tahini, lemon juice, garlic); "A and/or B" gives both;
@@ -276,7 +317,7 @@ a dish with parts (shishbarak: dough, stuffing, stew) lists all parts; an unspec
 
 ## 4. Processed files (`{data}/processed/`)
 
-### `usda_foods`: `processed/usda_foods.csv` (Member 2, script 01, Thu Nov 26)
+### `usda_foods`: `processed/usda_foods.csv` (Member 1, script 01, Thu Nov 26)
 One row per NDB number. Member 1's USDA linking, the calculator and node features read it.
 
 | Column | Notes |
@@ -300,24 +341,29 @@ compute the label (LEAKAGE rule 10).
 Members 1 and 2 once and pasted in the PR (LEAKAGE rule 15).
 
 ### `arab_extracted`: `processed/arab_extracted.jsonl` (Member 1, script 03)
-One line per recipe:
+One line per recipe: the 94 book recipes (71 training dishes, the 20 test dishes' book
+recipes for the calculator only, and the sub-recipes 1, 61, 92) and the 30 LU lists. Each
+has a `recipe_id`: `book:<book_no>` or `lu:<dish_slug>`; `dish_slug` is empty for sub-recipes.
 ```json
-{"dish_slug": "tabbouleh", "recipe_ref": "F1000Res 2020;9:1254 Table 1", "prompt_version": "v2",
+{"recipe_id": "lu:tabbouleh", "recipe_source": "lu_table1", "dish_slug": "tabbouleh",
+ "recipe_ref": "F1000Res 2020;9:1254 Table 1", "prompt_version": "v2",
  "ingredients": [{"mention": "bulgur wheat", "line_no": 1, "grams": null, "optional": false,
                   "sub_recipe_book_no": null, "evidence": "... mint, bulgur wheat, lemon juice ..."}]}
 ```
 Frozen after gate 1: no fixing triples by hand (M1 is evaluated on catching these errors).
 
 ### `usda_links`: `processed/usda_links.csv` (Member 1, script 03)
-`dish_slug, line_no, mention, candidates (JSON list of 5 NDB numbers), ndb, usda_description,
-link_score, method` (`exact`, `fuzzy+embedding+llm`). Empty `ndb` = left unlinked.
+`recipe_id, recipe_source, dish_slug, line_no, mention, candidates (JSON list of 5 NDB
+numbers), ndb, usda_description, link_score, method` (`exact`, `fuzzy+embedding+llm`). Empty
+`ndb` = left unlinked; sub-recipe lines are not linked (the calculator expands them).
+The graph uses a training dish's `book:` links and a test dish's `lu:` links only (rule 17).
 
-### `calc_values`: `processed/calc_values.csv` (Member 2, script 03b)
+### `calc_values`: `processed/calc_values.csv` (Member 1, script 03b)
 One row per book recipe used: `dish_slug, book_no, use (label / calculator_only), raw_g,
 cooked_g, fat, saturated_fat, sugars, sodium_mg, salt, fat_book, fat_check, n_lines,
 missing_note` (values per 100 g of the cooked dish; method in `foodkg/data/calc.py`, D9).
 
-### `passages`: `processed/passages.jsonl` (Member 1, week 2) — text RAG input
+### `passages`: `processed/passages.jsonl` (Member 1, phase 2) — text RAG input
 One passage per recipe, per table row (written as a sentence), per rule (its guideline
 sentence), plus the 4 level-cutoff sentences (`foodkg.levels.cutoff_sentences()`).
 ```json
@@ -363,6 +409,11 @@ Example: [`tests/fixtures/toy_graph/edges.csv`](../tests/fixtures/toy_graph/edge
 | `may_contain` | dish → ingredient | `m1` | no: shown as predicted |
 
 `foodkg.schema.in_gnn_graph(head, relation)` encodes the last column; use it, don't re-type it.
+
+### `graph_stats`: `results/graph/graph_stats.json` (Member 1, script 04) — committed
+`{"nodes": {"dish": 4611, ...}, "edges": {"contains": {"llm": {"extracted": 980}, "fndds": {...}}, ...},
+"unlinked_mentions": 37, "arab_dishes_without_contains": []}`. Script 12 turns it into the
+graph-statistics table.
 
 ### `node_features`: `graph/node_features.pt` (Member 2, script 05)
 `torch.save({"node_ids": [...], "x": FloatTensor[N, 384], "usda": FloatTensor[N, 4],
@@ -423,7 +474,7 @@ Small text files, committed, so every number in the report can be traced to a fi
 ### `run_file`: `results/runs/{system}_seed{seed}.jsonl` (Member 4, script 11)
 `system` is one of `llm_only, text_rag, graph_rag_untrained, ours, ours_before_repair,
 ours_m2_stage1_only, ours_predicted_levels, oracle_gold_paths` (suffix `_consistency` or
-`_unanswerable` for those test sets). One line per question:
+`_unanswerable` for those test sets, `_dev` for the dev questions). One line per question:
 ```json
 {"qid": "q001", "system": "ours", "seed": 0, "verdict": "high",
  "reason": "Falafel has salt: high [1].", "cited": [1],
@@ -445,11 +496,16 @@ One JSON object per (model, setting, seed, eval set), e.g.
 ### `tables_dir`: `results/tables/` (Member 4, script 12)
 One `.md` and one `.csv` per report table. Regenerated from a clean session at gate 3.
 
+### `figures_dir`: `results/figures/` (each figure's owner)
+Report figures as PNG (under 300 KB each), made by code from result files, e.g.
+`m1_macro_f1.png` (Member 2). Never a photo.
+
 ### `ratings`: `results/ratings/traceability_ratings.csv` (Member 4)
 `item_id, rater, supported (yes/no/partly), notes`. `item_id` maps back to (system, qid)
-only through a key file kept by Member 4, so raters do not see system names.
+only through `ratings_key` (`{data}/ratings/ratings_key.csv`: `item_id, system, qid`, kept
+on Drive by Member 4), so raters do not see system names.
 
-### `examples`: `results/examples.md` (Member 1, week 3)
+### `examples`: `results/examples.md` (Member 1, phase 3)
 Three worked examples with their cited paths; one is a failure with its cause.
 
 ---
@@ -480,19 +536,25 @@ The not-medical-advice notice is added by code (demo, report), never by the LLM.
 
 ## 10. Hand-off calendar
 
-Gate dates follow [DECISIONS.md](DECISIONS.md) D13 (gate 1 moved to Sat Nov 28).
+Owners and branches: [ROLES.md](ROLES.md). Gates at 8 pm. What to do when one is late:
+[COORDINATION.md §4](COORDINATION.md#4-every-hand-off-and-what-to-do-if-it-is-late).
 
 | When | What | From → to |
 |---|---|---|
-| Thu Nov 26 | `foodkg.llm` wrapper that returns valid JSON | 3 → everyone |
-| Thu Nov 26 | `usda_foods` | 2 → 1 |
-| Thu Nov 26 | LU and book numbers checked (`checked_by` filled); dish list and split confirmed | 1 → everyone |
-| Fri Nov 27 | `arab_recipes` (book lines with grams + the 30 LU lists), checked | everyone → 1, 2 |
-| Fri Nov 27 | `rules` (to check) | 4 → 1 |
-| Fri Nov 27 | `fndds_dishes` + `fndds_excluded` reviewed | 2 → 1 |
-| Sat Nov 28 | walking skeleton (10 dishes end to end) | 3 + 4 → everyone |
-| **Gate 1, Sat Nov 28** | `edges`, `nodes` (graph v0), `calc_values` labels; test sets frozen | 1, 2 → 2, 3, 4 |
-| Sun Nov 29 | first `m1_node_embeddings` | 2 → 3 |
-| Mon Nov 30 | `triples_labeled`, `passages`, 40 blind answers | 1 → 2, 3, 4 |
-| **Gate 2, Tue Dec 1** | first `edges_repaired`, `m1_level_predictions`; retriever + answer step | 2, 3 → 4 |
-| **Gate 3, Tue Dec 8** | final repaired graph, predicted levels (seed 0); final M2 checkpoints in `configs/m2.yaml` | 2, 3 → 4 |
+| Thu Nov 26 | `foodkg.llm` wrapper that returns valid JSON | 4 → everyone |
+| Thu Nov 26 | `usda_foods`; FNDDS and ARS downloads | 1, 2 → 1 |
+| Thu Nov 26 | LU and book numbers checked (`checked_by`); dish list and split frozen | 3, 1 → everyone |
+| Fri Nov 27 | `arab_recipes` (94 book recipes + the 30 LU lists), checked | everyone → 1 |
+| Fri Nov 27 | `rules` (to check); `fndds_dishes` + `fndds_excluded` reviewed | 4 → 1; 2 → 1 |
+| Sat Nov 28 | linking, path listing and the answer step on the toy graph (skeleton) | 3 → 4 |
+| Sat Nov 28, 6 pm | `dev_questions` | 4 → 3, 1 |
+| Sat Nov 28 | `calc_values` labels; `allergen_map` | 1 → 2, 4 |
+| **Gate 1, Sun Nov 29** | `nodes`, `edges` (graph v0); test sets frozen; skeleton runs | 1 → 2, 3, 4 |
+| Mon Nov 30 | `triples_labeled` | 1 → 2 |
+| Tue Dec 1 | first `m1_node_embeddings`, `m1_level_predictions`; `passages`; `graph.paths.gold_paths` | 2 → 3, 4; 1 → 4; 3 → 4 |
+| Wed Dec 2 | first `edges_repaired` (5-fold runs); stage-1 retriever; `gold_edge_ids` | 2 → 4; 3 → 4; 4 + 1 |
+| **Gate 2, Thu Dec 3** | all four systems on the full test set; first results table | 4 → everyone |
+| Fri Dec 4 | final M1 outputs (seed 0): embeddings, `edges_repaired`, `m1_level_predictions` | 2 → 3, 4 |
+| Sun Dec 6 | final M2 checkpoints (seeds 0–2) in `configs/m2.yaml`; every `m1_*.json` | 3 → 4; 2 → 4 |
+| Mon Dec 7 | final runs of every system; 50 blinded answers per system for the ratings | 4 → everyone |
+| **Gate 3, Tue Dec 8** | ratings in; every table regenerated from a clean session by the captain (tag `gate3-results`) | everyone; 2 checks 4 |

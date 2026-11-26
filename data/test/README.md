@@ -1,20 +1,28 @@
 # data/test/: the two hand-made test sets
 
-**Frozen at the tag `gate1-data` (Sat Nov 28), before any model is trained.** After that,
+**Frozen at the tag `gate1-data` (Sun Nov 29), before any model is trained.** After that,
 a change needs the whole team's agreement and a note in the report. Never use these files
 for training, tuning, prompts or templates ([docs/LEAKAGE.md](../../docs/LEAKAGE.md)).
 
 | File | What | Owner | When |
 |---|---|---|---|
-| `questions.jsonl` | **test set 1**: ~200 questions with reference verdicts | 4 | gate 1 (gold edge ids: week 2, with 1) |
+| `questions.jsonl` | **test set 1**: ~200 questions with reference verdicts (q001–q100 Amen, q101–q200 Jouni) | 4 (and 2) | gate 1 (gold edge ids: phase 2, with 1) |
+| `allergen_table.csv` | the hand reading of the 30 LU lists: 30 dishes × 12 allergen groups | 2 (committed by 4) | gate 1 |
 | `consistency.jsonl` | 30 questions × 3 rewordings | 4 | gate 1 |
 | `unanswerable.jsonl` | 20 questions the graph cannot answer | 4 | gate 1 |
-| `triples_labeled.csv` | **test set 2**: 200 extracted triples marked correct / wrong | 1 | week 2 |
-| `blind_answers_member1.csv` | Member 1's independent answers to 40 questions | 1 | week 2 |
+| `triples_labeled.csv` | **test set 2**: 200 extracted triples marked correct / wrong | 1 | phase 2 |
+| `blind_answers_member1.csv` | Member 1's independent answers to 40 questions | 1 | phase 2 |
 
 Formats with examples: [docs/DATA_CONTRACTS.md §2](../../docs/DATA_CONTRACTS.md#2-test-sets-repodatatest-frozen-at-gate1-data).
 
-## How the questions are written (Member 4)
+## How the questions are written (Members 4 and 2)
+
+Member 4 writes the level and suitability questions, the consistency rewordings and the
+unanswerable questions; Member 2 writes the allergen and two-constraint questions and the
+hand-read allergen table of the 30 test dishes. **Member 3 (M2) reads none of them before the final M2
+checkpoints are frozen (Sun Dec 6)**, and Member 1 (extraction) sees them only after the
+extraction is frozen (LEAKAGE rule 20).
+
 
 - Only about the **30 test dishes** in `data/manual/split.json` (the LU-measured dishes).
 - ~50 each of `level`, `allergen`, `suitability`, `two_constraint`; ~50 of the 200 in Arabic.
@@ -29,8 +37,11 @@ Formats with examples: [docs/DATA_CONTRACTS.md §2](../../docs/DATA_CONTRACTS.md
   - two-constraint: `"<suitability> | <allergen>"`, both parts must be right.
 - Each reference has a one-line reason and its source (table, row).
 - The one-page **verdict guide** (Member 4) explains these rules for the writers.
-- Written in a Google Sheet, converted to JSONL by `src/foodkg/eval/sheet_to_jsonl.py`
-  (with a pytest check).
+- Written in the Google Sheet "P12 test questions" (Amen's Drive, shared with Jouni only),
+  converted to JSONL by `src/foodkg/eval/sheet_to_jsonl.py`, which **computes** the level and
+  suitability references from the sources and the allergen parts from `allergen_table.csv`.
+- Any test that reads these files skips when they are absent (Jad's and Moussa's clones hide
+  them, `tools/hide_test_set.sh`).
 
 ### Balance (D14): the 30 dishes are mostly one level per nutrient
 
@@ -58,8 +69,16 @@ mihshi), keep sugars questions few, and aim for **no verdict above 60% within a 
 - `does not contain` only when the whole list is known and no item is in the group.
 - No questions about sulphites or lupin (ingredient lists cannot show them).
 
+## Reference fixes after gate 1
+
+The set is frozen; a reference that turns out wrong (e.g. found through Jad's blind answers)
+is fixed only with the team's agreement, and listed here (the report mentions every fix):
+
+| qid | old reference | new reference | why | agreed (date) |
+|---|---|---|---|---|
+
 ## Quality checks
 
-- Member 1 answers 40 questions blind (week 2); Member 4 reports the agreement and logs
+- Member 1 answers 40 questions blind (phase 2); Member 4 reports the agreement and logs
   every reference fixed before scoring.
 - Optional: an AUB nutrition faculty member reviews 20 references.

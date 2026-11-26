@@ -1,6 +1,7 @@
 """06: Train M1 (R-GCN encoder + level head + DistMult link head) and its baselines.
 
-Owner: Member 2. Due: Gate 1 (first run on FNDDS), Gate 2 (joint graph), Gate 3 (seeds 0-2).
+Owner: Member 2. Due: Gate 1 (first run on FNDDS), Gate 2 (joint graph, Thu Dec 3),
+Gate 3 (seeds 0-2). Final seed-0 outputs to Members 3 and 4 by Fri Dec 4.
 Status: STUB. Replace the body of main(); keep the docstring up to date.
 
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):

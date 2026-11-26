@@ -71,9 +71,9 @@ recipes of test dishes, 11 out of scope, 2 possible duplicates of test dishes). 
 training dishes, fat = the book's fat (source `aub`); saturated fat, sugars and salt = our
 calculator on the book's grams with USDA values and the book's water for the cooked weight
 (source `calc`, `foodkg/data/calc.py`, D9). The 20 test-dish recipes feed only the calculator
-baseline. Water and fat of all 91 used rows were read from the photos on Nov 25 and every
-row passes an energy cross-check (protein × 4 + fat × 9 + carbohydrate × 4 ≈ printed kcal);
-a member still checks each number (`checked_by`).
+baseline. Water and fat of all 104 rows were read from the photos on Nov 25; about two thirds of the
+rows were also cross-checked against the printed energy (protein × 4 + fat × 9 + carbohydrate
+× 4 ≈ printed kcal), and all of those agree. A member still checks every number (`checked_by`).
 
 **Copyright:** the book is copyrighted. We keep numbers, dish names and ingredient names with
 grams (facts), never photos or the method text, in git; the typed recipes stay on Drive (R10).

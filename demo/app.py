@@ -1,6 +1,6 @@
 """Gradio demo: ask in English or Arabic, see the verdict and the cited facts.
 
-Owner: Member 1 (week 3). Status: STUB. See demo/README.md for what the screen must show.
+Owner: Member 1 (phase 3). Status: STUB. See demo/README.md for what the screen must show.
 Run from the repository root:  python demo/app.py
 """
 
@@ -11,7 +11,7 @@ NOTICE = (
 
 
 def main() -> None:
-    raise NotImplementedError("demo/app.py is written in week 3 (Member 1); see demo/README.md")
+    raise NotImplementedError("demo/app.py is written in phase 3 (Member 1); see demo/README.md")
 
 
 if __name__ == "__main__":

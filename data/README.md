@@ -3,7 +3,8 @@
 | Folder | What | Owner | Frozen |
 |---|---|---|---|
 | [`manual/`](manual/README.md) | hand-made inputs: the 101 dishes, the AUB book's 104 dishes, published nutrient values (LU, AUB), allergen map, aliases, rules, calculator link fixes, the split (30 test / 71 train) | 1 (aliases: 3, rules: 4) | `split.json` at gate 1 |
-| [`test/`](test/README.md) | the two hand-made test sets | 4 (triple labels and blind answers: 1) | at tag `gate1-data` (labels in week 2) |
+| [`test/`](test/README.md) | the two hand-made test sets, and the allergen table behind the allergen references | 4 (questions also 2; triple labels and blind answers: 1) | at tag `gate1-data` (labels in phase 2) |
+| [`dev/`](dev/README.md) | 20 development questions about **training** dishes (not secret, never reported) | 4 | Sat Nov 28 |
 
 **Everything large, licensed or generated is NOT here.** It lives in the shared Drive folder
 `P12-data` (`raw/`, `processed/`, `graph/`, `artifacts/`, `m2_data/`, `llm_cache/`).

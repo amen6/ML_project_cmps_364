@@ -1,4 +1,4 @@
-# GitHub setup and roadmap (repository admin)
+# GitHub setup (once) and gate checklists (each gate's captain)
 
 Repo: https://github.com/amen6/ML_project_cmps_364 (private, free plan, collaborators added)
 
@@ -11,7 +11,7 @@ Repo: https://github.com/amen6/ML_project_cmps_364 (private, free plan, collabor
 > part is kept as a record and for re-creating the repo if ever needed.
 >
 > **After the Nov 25 update, re-run step 5** (`bash tools/setup_github.sh`): it moves the Gate 1
-> milestone to Sat Nov 28, closes the open issues listed in `tools/tasks_obsolete.txt` (13 tasks
+> milestone to Sun Nov 29 (and Gate 2 to Thu Dec 3, Submission to Mon Dec 14), closes the open issues listed in `tools/tasks_obsolete.txt` (13 tasks
 > about Recipe1M+, RecipeNLG, FAO and the random split) with a comment, and creates the 14 new
 > tasks of the data plan. Nothing is duplicated.
 
@@ -54,10 +54,13 @@ Then open the repo's **Actions** tab. The "CI" run should turn green within abou
 
 ### 4. Repository settings
 
-Go to **Settings → General → Pull Requests** and set:
-- ✅ Allow squash merging. Untick merge commits and rebase merging, so `main` gets one clean commit per PR.
+Go to **Settings → General → Pull Requests** and set (D23):
+- ✅ Allow merge commits (workstream PRs) and ✅ Allow squash merging (`shared/` PRs); ❌ rebase merging.
 - ✅ Always suggest updating pull request branches
-- ✅ Automatically delete head branches
+- ❌ **Automatically delete head branches**: off, because the four workstream branches live
+  for three weeks. Delete each `shared/` branch by hand after its merge.
+- Optional, with GitHub Pro (free in the GitHub Student Developer Pack): a branch rule on
+  `main` requiring a pull request, 1 approval and the CI checks.
 
 Then check **Settings → Collaborators** and make sure all 3 invites show as accepted.
 
@@ -72,7 +75,7 @@ bash tools/setup_github.sh
 
 This creates:
 - labels `member-1` … `member-4`, `everyone`, `task`, `blocked`, `report`, `bug` and `decision`
-- milestones Gate 1 (Sat Nov 28), Gate 2, Gate 3 and Submission (existing ones get these dates)
+- milestones Gate 1 (Sun Nov 29), Gate 2 (Thu Dec 3), Gate 3 (Tue Dec 8) and Submission (Mon Dec 14); existing ones get these dates
 - about 70 task issues from the team plan, each labelled with its owner; open issues listed in
   `tools/tasks_obsolete.txt` are closed
 
@@ -95,17 +98,22 @@ Close the issues for tasks that are already done.
 
 > Repo is ready: https://github.com/amen6/ML_project_cmps_364
 > 1. Accept the collaborator invite (check your email).
-> 2. Read CONTRIBUTING.md (5 min). Main rule: never push to main; open a PR and your review partner approves.
-> 3. Make a fine-grained token for Colab (steps in CONTRIBUTING.md) and save it as GH_TOKEN in Colab Secrets.
-> 4. Assign yourself to your issues (filter by your member-X label).
-> 5. When you open a PR, add your review partner under Reviewers (chain 1 → 2 → 3 → 4 → 1).
+> 2. Read your playbook in docs/members/ (all of it) and docs/GIT_WORKFLOW.md §1–§7.
+> 3. Make a fine-grained token for Colab (GIT_WORKFLOW §1b) and save it as GH_TOKEN in Colab Secrets.
+> 4. Assign yourself to your issues (filter by your member-N label).
+> 5. Jad and Moussa: run `bash tools/hide_test_set.sh member1` / `member3` in every clone.
+> 6. Your reviewer: Jouni reviews Jad, Moussa reviews Jouni, Amen reviews Moussa, Jad reviews Amen.
 
 ---
 
-## Part B: Roadmap (what you do as admin, week by week)
+## Part B: Gate checklists and daily habits
 
-### Every day (about 10 minutes)
-- Review your partner's PRs within 24 hours.
+Nobody's job is "the repository": every member keeps these habits, and each gate's captain
+(docs/ROLES.md) runs that gate's checklist.
+
+### Every day (everyone, about 5 minutes)
+- Review the PRs of the member whose output you use, within 24 hours (docs/ROLES.md).
+- `git merge origin/main` into your branch after every merge to `main`.
 - Look at **Pull requests**: anything open more than a day with green CI and no review? Ping the reviewer.
 - Check that nobody pushed to `main` directly:
   ```bash
@@ -113,10 +121,11 @@ Close the issues for tasks that are already done.
   ```
   Squash-merged PRs end in `(#N)`. A line without it means someone pushed directly, so remind them of the rule.
 
-### Gate 1: Sat Nov 28 (test set frozen, graph v0, skeleton runs end to end)
+### Gate 1: Sun Nov 29 (captain: Member 4; data and test set frozen, graph v0, skeleton runs end to end)
 1. Merge everything that's approved and green.
-2. In a fresh Colab, clone `main`, run `python scripts/00_check_env.py`, `pytest -q`, and the 10-dish skeleton.
-3. Check the freeze list: `data/manual/split.json`, `data/test/questions.jsonl`, `consistency.jsonl`, `unanswerable.jsonl` exist and are reviewed; every row of `data/manual/arab_dish_nutrients.csv` has `checked_by` filled; `rules.csv` is filled and checked.
+2. In a fresh Colab, clone `main`, run `python scripts/00_check_env.py`, `pytest -q`, and the skeleton
+   (`11_run_systems.py --system graph_rag_untrained --test-set dev --graph v0`: 20 lines, scored).
+3. Check the freeze list: `data/manual/split.json`, `data/test/questions.jsonl`, `consistency.jsonl`, `unanswerable.jsonl` exist and are reviewed; every row of `data/manual/arab_dish_nutrients.csv` has `checked_by` filled; `rules.csv` is filled and checked; `arab_recipes.csv` has no `?` left; the extraction output (`arab_extracted`) is frozen.
 4. Tag it:
    ```bash
    git checkout main && git pull
@@ -126,19 +135,22 @@ Close the issues for tasks that are already done.
 5. From now on, `data/test/` and `split.json` are frozen. Any change needs the whole team's agreement and a note in the report.
 6. Close the Gate 1 milestone, and move unfinished issues to Gate 2.
 
-### Gate 2: Tue Dec 1 (full pipeline runs end to end)
-1. Merge, run `11_run_systems.py` for all four systems from a fresh session.
+### Gate 2: Thu Dec 3 (captain: Member 1; full pipeline runs end to end)
+1. Merge, run `11_run_systems.py` for all four systems from a fresh session (with M1 v1 and the stage-1 retriever).
 2. Tag `gate2-pipeline` (same commands, new name).
 3. Record the LLM decision (keep Qwen or move to a paid API) in `docs/DECISIONS.md` (open question O7).
+4. The captain posts the gate result in the team chat with aggregate numbers only (Moussa
+   sees no test question before Sun Dec 6).
 
-### Gate 3: Tue Dec 8 (results frozen)
-1. From a fresh Colab, regenerate every table (`12_make_tables.py`) and check that they match.
+### Gate 3: Tue Dec 8 (captain: Member 2; results frozen)
+1. From a fresh Colab, regenerate every table (`12_make_tables.py`); `git status` must show no
+   change in `results/tables/` (the tables reproduce exactly). Ratings are in.
 2. Tag `gate3-results`.
 3. After this tag, only report and slides work. Any bug fix means rerunning everything it touches, so open an issue first.
 
-### Week 4: report and submission
+### Phase 4: report and submission
 - The report and slides go in `report/` (or link the shared doc in the README).
-- Sat Dec 12: merge the draft sections.
+- Thu Dec 10: drafts. Fri Dec 11: merge the draft sections. Sun Dec 13: rehearsal. Mon Dec 14: submit (captain: Member 3).
 - Before submitting:
   - pin versions in `requirements.txt` (`pip freeze` from the final Colab)
   - delete stub scripts that were never used
