@@ -86,6 +86,55 @@ Then read, in this order, before you write any code:
 
 ## 3. How to do one task
 
+### When the human says "let's start" (or names no task)
+
+Do this every session, in order, and never skip a step:
+
+1. **Check the setup** and fix what is missing, with the human for the parts only they can do:
+   on the member's branch (§1); `git fetch origin && git merge origin/main`;
+   `pip install -e ".[dev]"` worked; `pytest -q` passes; for Member 1 (before Mon Nov 30) and
+   Member 3 (before Sun Dec 6), `bash tools/hide_test_set.sh status` shows the files hidden.
+   The playbook's **Setup** section lists the rest (Colab token, Drive shortcut).
+2. **Find what is already done.** Run `gh issue list --label member-N --state all`
+   (N = the member number) if `gh` works; a closed issue is a finished task. Also look at what
+   exists: merged code on `main`, files on Drive (`python scripts/00_check_env.py`). If you
+   cannot tell, ask the human once: "Which of tasks X1–X5 are done?"
+3. **Catch up before today.** Get today's date (`date`). Every playbook task has a day. List
+   **every unfinished task dated today or earlier**, oldest first: missed days come first,
+   then today's. A missed hand-off is urgent: say who is waiting for it (the playbook's
+   "What others need from you" table) and draft a one-line message telling them when it will
+   come. Mark which tasks are code and which need the human. Then start the oldest one.
+4. **Tasks the human must do by hand** (downloads, sharing a folder or sheet, checking numbers
+   against a paper or photo, typing recipes, writing or labeling test data, approving or
+   merging a PR, running a GPU job in Colab, posting a message to the team): don't skip them
+   and don't pretend to do them. Give the steps from the playbook **one at a time**, with every
+   link, command and file name, wait until the human says it is done, check the result
+   yourself where you can (a file exists, row counts, tests pass), then go on.
+5. **A task waits on another member's output** (the playbook's "What you need from others"
+   table says who): check whether it has landed (merged on `main`, or the file on Drive). If not,
+   **do not build your own version of their part, guess their output, or edit their files.**
+   Tell the human: "this needs <name>'s <output>; ask <name> to finish <task id/issue title>",
+   and draft that message. Only if the table gives a fallback ("If late") may you use it, and
+   say that you are using it. Then go to the next task that is not blocked.
+6. **Never mark a task done for the human.** When a task is finished, remind them to close its
+   issue (or to write `Closes #N` in the PR) and to post the hand-off message the playbook gives.
+7. Before the session ends: everything committed and pushed, and the 3-line daily update
+   drafted for the team chat ([COORDINATION.md §3](docs/COORDINATION.md#3-daily-update-by-10-pm)).
+
+### Work only from the documents and the request
+
+- Do what the playbook task says and what the human asks in this session, nothing more. No
+  extra features, files, refactors, "improvements", models, datasets or dependencies.
+- Every number, threshold, file name, column, id and date comes from the docs or the configs.
+  If one is missing, ask the human (§4); never invent it, and never fill data by guessing
+  (a value nobody measured stays empty).
+- If the human asks for something that conflicts with the docs (another member's file, a
+  test question for Member 3, a change to a frozen file, skipping a check), say which rule it
+  breaks and who to ask, before doing anything.
+- If a playbook step looks wrong or impossible, stop and say so; don't work around it silently.
+
+### Doing the task
+
 1. Take the next task in the playbook (tasks are numbered, e.g. `J5`, and ordered; each says
    what it needs first). Its **Issue** line is the exact title of the GitHub issue.
 2. Start of session: `git fetch origin && git checkout <branch> && git merge origin/main`.

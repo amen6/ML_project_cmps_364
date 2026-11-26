@@ -20,8 +20,11 @@ start; the links inside point to the details.
 5. [docs/COORDINATION.md](../COORDINATION.md): the hand-offs and the calendar.
 6. The [DATA_CONTRACTS.md](../DATA_CONTRACTS.md) sections of the files you read and write.
 
-**AI agents** start at [AGENTS.md](../../AGENTS.md): Codex, Cursor and Copilot read it directly,
-Claude Code through `CLAUDE.md`. Give your agent one task id at a time:
+**AI agents** start at [AGENTS.md](../../AGENTS.md). **Claude Code** loads it by itself
+(through `CLAUDE.md`) when you open it in the repo folder on your branch: just say *"let's
+start"*. **Claude in the browser or desktop app** does not load repo files by itself: start
+every chat with *"Read AGENTS.md and docs/members/<your playbook> from the repo, then follow
+AGENTS.md §3"*. Give your agent one task id at a time:
 *"Read AGENTS.md and docs/members/2-jouni-m1-gnn.md, then do task G5."*
 
 Task ids: **J** = Jad, **G** = Jouni (GNN), **S** = Moussa (search/retrieval), **A** = Amen.
