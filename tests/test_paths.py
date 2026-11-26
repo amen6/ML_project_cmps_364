@@ -1,35 +1,15 @@
 """Tests for foodkg.graph.paths (Member 3, S6) on the toy graph.
 
-Until foodkg.graph.io.load_graph lands (Member 1), ``ToyGraph`` reads the toy CSVs with
-pandas and offers the part of the Graph interface paths.py uses (edges, name). Swap it for
-``load_graph("toy")`` when io.py is merged.
+The toy graph is read by the stand-in in m3_toy.py until load_graph (Member 1) lands.
 """
-
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from foodkg import schema
 from foodkg.graph.paths import SHAPES, candidate_paths, gold_paths, path_id, reference
-
-TOY = Path(__file__).parent / "fixtures" / "toy_graph"
-
-
-class ToyGraph:
-    """Stand-in for foodkg.graph.io.Graph (nodes, edges, name)."""
-
-    def __init__(self, nodes: pd.DataFrame, edges: pd.DataFrame) -> None:
-        self.nodes = nodes.set_index("node_id")
-        self.edges = edges
-
-    def name(self, node: str, lang: str = "en") -> str:
-        row = self.nodes.loc[node]
-        return row["name_ar"] if lang == "ar" and row["name_ar"] else row["name"]
-
-
-def _read(name: str) -> pd.DataFrame:
-    return pd.read_csv(TOY / name, dtype=str, keep_default_na=False)
+from m3_toy import ToyGraph
+from m3_toy import read as _read
 
 
 def _edge(head, relation, tail, source, status="verified", split=""):
