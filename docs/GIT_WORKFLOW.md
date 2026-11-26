@@ -50,8 +50,10 @@ through the Drive folder `P12-data`**. Never merge another person's branch into 
 ### a. On your laptop
 
 1. Install **Git** (https://git-scm.com; on Windows this gives you *Git Bash*, use it for every
-   command on this page), **Python 3.10, 3.11 or 3.12**, and optionally the **GitHub CLI**
-   (https://cli.github.com) and VS Code.
+   command on this page), **Python 3.10, 3.11 or 3.12**, the **GitHub CLI**
+   (https://cli.github.com; **required**: it is how Claude Code sees our issues and pull
+   requests), and optionally VS Code. Then log in once: `gh auth login` → GitHub.com →
+   HTTPS → *Login with a web browser*. Check: `gh issue list --label member-1` lists issues.
 2. Tell git who you are (use the email of your GitHub account, so your commits link to you):
 
 ```bash

@@ -121,6 +121,19 @@ Do this every session, in order, and never skip a step:
 7. Before the session ends: everything committed and pushed, and the 3-line daily update
    drafted for the team chat ([COORDINATION.md §3](docs/COORDINATION.md#3-daily-update-by-10-pm)).
 
+### GitHub issues and pull requests
+
+Every playbook task is a GitHub issue with the same title, labelled `member-N` and given a gate
+milestone. Use the GitHub CLI (`gh`; if `gh auth status` fails, ask the human to run
+`gh auth login` once):
+- **Read freely:** `gh issue list --label member-N --state all`, `gh issue view <n>`,
+  `gh pr list`, `gh pr view <n>`, `gh pr checks <n>`.
+- **With the human's OK only:** commenting on an issue or PR, opening a PR
+  (`gh pr create --base main --head <branch> --fill`), adding a reviewer or label.
+- **Never:** closing or reopening issues, merging, approving, or creating new issues on your
+  own. Issues close through `Closes #N` in a merged PR, or the human closes them. A bug in
+  another member's file: draft the issue text (Bug template) for the human to post.
+
 ### Work only from the documents and the request
 
 - Do what the playbook task says and what the human asks in this session, nothing more. No
