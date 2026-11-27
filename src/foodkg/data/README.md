@@ -8,7 +8,7 @@ Sources and licences: [docs/DATASETS.md](../../../docs/DATASETS.md).
 | `usda.py` | constants written; loaders to write | nutrient numbers (fat 204, saturated fat 606, sugars 269, sodium 307, water 255), FNDDS counts; read SR Legacy + the ARS FNDDS ingredient values → `usda_foods` keyed by NDB number (D3, D4) | 1 | 01, extraction (USDA linking), calculator, node features |
 | `fndds.py` | to write | read FNDDS 2021–2023 (`food`, `survey_fndds_food`, `input_food`, `food_nutrient`, `nutrient`, `wweia_food_category`); ingredients from `input_food.sr_code`, expanding FNDDS "as ingredient" codes with `calc.expand`; levels from the food's own values; drops and split (D16) | 2 | 02 |
 | `calc.py` | **written and tested** (`tests/test_calc.py`) | the recipe calculator: `Line`, `expand` (sub-recipes), `per_100g` (dry-matter water correction, 5% missing rule, salt from sodium), `fat_check` (D9) | 1 | 03b |
-| `arab.py` | to write | `dishes()`, `split()`, `published()`, `label_values(calc_values)` (each dish's labels by `label_source`: LU for test dishes; book fat + `calc_values` for training dishes; never a `calculator_only` row), `check_recipes(arab_recipes)` | 1 | almost everything |
+| `arab.py` | **written and tested** (`tests/test_arab.py`) | `dishes()`, `book()`, `split()`, `published()`, `label_values(calc_values)` (one row per dish: `fat, saturated_fat, sugars, salt` and `<nutrient>_source` by `label_source`: LU for test dishes, salt from sodium; book fat + `calc_values` label rows for training dishes; never a `calculator_only` row, and a `calc_values` label row for a test dish raises), `check_recipes(arab_recipes)` (list of problems, `[]` = ready) | 1 | almost everything |
 
 ## Watch out
 
