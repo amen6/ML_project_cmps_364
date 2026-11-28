@@ -1,34 +1,34 @@
 dish_slug,source,source_ref,use,fat_g_100g,saturated_fat_g_100g,sugars_g_100g,sodium_mg_100g,water_g_100g,entered_by,checked_by,notes
-baba_ghanouj,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,9.4,4.3,2.2,346.4,,claude,,
-batata_mihshi,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,1.2,0.5,1.3,407.2,,claude,,
-burghul_bi_banadoura,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.0,2.4,1.5,468.0,,claude,,
-falafel,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,11.7,4.4,3.2,620.0,,claude,,printed salt (1.5 g) is rounded down; sodium 620 mg gives 1.55 g salt = high
-fatayer_sabanekh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,11.1,2.5,1.9,710.4,,claude,,
-fatteh_hummus,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,7.0,3.6,2.4,257.6,,claude,,
-fattoush,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,2.4,1.7,2.3,292.0,,claude,,
-foul_mudammas,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,3.4,1.5,1.7,494.4,,claude,,SFA 1.5 g sits exactly on the low cutoff (<= 1.5 is low)
-hindbeh_bi_zeit,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,10.7,3.0,2.6,401.6,,claude,,
-hummus_bi_tahini,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.4,2.8,2.3,328.0,,claude,,
-kafta_bi_batata,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.3,3.7,1.4,428.0,,claude,,
-kibbeh_bil_saniyeh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.4,3.7,2.3,477.6,,claude,,
-kousa_mihshi,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,2.4,1.4,1.0,460.8,,claude,,
-lahm_bi_ajeen,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,8.9,2.8,3.3,313.6,,claude,,
-loubieh_bi_zeit,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.6,1.4,1.2,396.0,,claude,,
-malfouf_mihshi,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,2.1,1.1,2.0,625.6,,claude,,printed salt (1.5 g) is rounded down; sodium 625.6 mg gives 1.56 g salt = high
-moghrabieh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,3.9,2.2,1.4,248.8,,claude,,
-mujaddara,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.8,1.4,1.4,324.8,,claude,,
-musakaa_batinjan,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.5,3.4,1.5,451.2,,claude,,fat/SFA identical to riz_bi_lahmeh in our lookup; check both rows in Table 1
-riz_aa_djej,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.4,2.2,0.7,324.0,,claude,,
-riz_bi_lahmeh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.5,3.4,1.1,343.2,,claude,,fat/SFA identical to musakaa_batinjan in our lookup; check both rows in Table 1
-sayadieh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.4,2.4,0.5,460.0,,claude,,
-shawarma_djej,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.9,3.2,1.6,444.8,,claude,,
-shawarma_lahmeh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,8.2,4.9,1.0,412.0,,claude,,SFA 4.9 g is just under the high cutoff (> 5.0)
-shishbarak,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,4.6,3.1,3.2,371.2,,claude,,
-tabbouleh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,4.2,1.7,1.0,464.0,,claude,,
-warak_enab,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,3.9,2.4,1.1,416.0,,claude,,
-yakhnet_bamieh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.4,3.7,2.4,400.0,,claude,,
-yakhnet_fassoulia,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,3.9,2.6,0.9,389.6,,claude,,
-yakhnet_mloukhieh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,4.2,2.5,0.7,405.6,,claude,,
+baba_ghanouj,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,9.4,4.3,2.2,346.4,,claude,M3,
+batata_mihshi,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,1.2,0.5,1.3,407.2,,claude,M3,
+burghul_bi_banadoura,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.0,2.4,1.5,468.0,,claude,M3,
+falafel,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,11.7,4.4,3.2,620.0,,claude,M3,printed salt (1.5 g) is rounded down; sodium 620 mg gives 1.55 g salt = high
+fatayer_sabanekh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,11.1,2.5,1.9,710.4,,claude,M3,
+fatteh_hummus,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,7.0,3.6,2.4,257.6,,claude,M3,
+fattoush,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,2.4,1.7,2.3,292.0,,claude,M3,
+foul_mudammas,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,3.4,1.5,1.7,494.4,,claude,M3,SFA 1.5 g sits exactly on the low cutoff (<= 1.5 is low)
+hindbeh_bi_zeit,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,10.7,3.0,2.6,401.6,,claude,M3,
+hummus_bi_tahini,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.4,2.8,2.3,328.0,,claude,M3,
+kafta_bi_batata,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.3,3.7,1.4,428.0,,claude,M3,
+kibbeh_bil_saniyeh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.4,3.7,2.3,477.6,,claude,M3,
+kousa_mihshi,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,2.4,1.4,1.0,460.8,,claude,M3,
+lahm_bi_ajeen,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,8.9,2.8,3.3,313.6,,claude,M3,
+loubieh_bi_zeit,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.6,1.4,1.2,396.0,,claude,M3,
+malfouf_mihshi,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,2.1,1.1,2.0,625.6,,claude,M3,printed salt (1.5 g) is rounded down; sodium 625.6 mg gives 1.56 g salt = high
+moghrabieh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,3.9,2.2,1.4,248.8,,claude,M3,
+mujaddara,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.8,1.4,1.4,324.8,,claude,M3,
+musakaa_batinjan,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.5,3.4,1.5,451.2,,claude,M3,fat and SFA printed identical to riz_bi_lahmeh in Nutrients Table 1 (MUFA and PUFA differ): not a copy error
+riz_aa_djej,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.4,2.2,0.7,324.0,,claude,M3,
+riz_bi_lahmeh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.5,3.4,1.1,343.2,,claude,M3,fat and SFA printed identical to musakaa_batinjan in Nutrients Table 1 (MUFA and PUFA differ): not a copy error
+sayadieh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.4,2.4,0.5,460.0,,claude,M3,
+shawarma_djej,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,6.9,3.2,1.6,444.8,,claude,M3,
+shawarma_lahmeh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,8.2,4.9,1.0,412.0,,claude,M3,SFA 4.9 g is just under the high cutoff (> 5.0)
+shishbarak,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,4.6,3.1,3.2,371.2,,claude,M3,
+tabbouleh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,4.2,1.7,1.0,464.0,,claude,M3,
+warak_enab,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,3.9,2.4,1.1,416.0,,claude,M3,
+yakhnet_bamieh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,5.4,3.7,2.4,400.0,,claude,M3,
+yakhnet_fassoulia,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,3.9,2.6,0.9,389.6,,claude,M3,
+yakhnet_mloukhieh,lu,"F1000Res 2020;9:1254 Tab.3 (sugar, sodium); Nutrients 2021;13:2462 Tab.1 (fat, SFA)",label,4.2,2.5,0.7,405.6,,claude,M3,
 hreeseh,aub,AUB 1970 Sec. IVb no. 6,label,4.4,,,,86.8,claude,,
 barasia_bi_ruz,aub,AUB 1970 Sec. IVb no. 7,label,3.8,,,,81.8,claude,,
 safarjal_bi_ruz,aub,AUB 1970 Sec. IVb no. 8,label,2.8,,,,82.2,claude,,
