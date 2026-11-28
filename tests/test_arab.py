@@ -81,6 +81,7 @@ def test_check_recipes_clean():
         line(dish_slug="x", book_no="5", line_no="2", grams="200", sub_recipe_book_no="1",
              ingredient_text="White sauce"),
         line(dish_slug="y", book_no="6", ingredient_text="Chickpeas"),
+        line(dish_slug="y", book_no="6", line_no="2", grams="", ingredient_text="Pepper"),
         line(dish_slug="y", recipe_source="lu_table1", grams="", ingredient_text="a, b"),
     ])
     assert arab.check_recipes(df, BOOK, SPLIT) == []

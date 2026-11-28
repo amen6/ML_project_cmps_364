@@ -147,8 +147,9 @@ def check_recipes(
     """Problems in the typed recipes (raw/arab_recipes.csv, read with dtype=str); [] = ready.
 
     Reports: a train / test_recipe book dish (and the sub-recipes 1, 61, 92) without lines; a
-    test dish without its LU list; '?' in any cell; grams that are not a positive number on a
-    book line; sub_recipe_book_no that is not a book number; an empty checked_by; an unknown
+    test dish without its LU list; '?' in any cell; grams typed on a book line that are not a
+    positive number (empty grams are allowed: the book prints no amount); sub_recipe_book_no
+    that is not a book number; an empty checked_by; an unknown
     recipe_source.
     """
     book_rows = book() if book_rows is None else book_rows
@@ -179,7 +180,9 @@ def check_recipes(
         cells = [c for c, v in r.items() if "?" in v]
         if cells:
             problems.append(f"{where(i)}: '?' in {', '.join(cells)}")
-        if r["recipe_source"] == "aub_book":
+        # Empty grams = the book prints no amount ("Pepper", "Bay leaf (one-half)"): the line is
+        # kept for extraction and skipped by the calculator. A typed amount must be a number.
+        if r["recipe_source"] == "aub_book" and r["grams"].strip():
             try:
                 ok = float(r["grams"]) > 0
             except ValueError:
