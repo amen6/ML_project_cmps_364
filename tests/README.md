@@ -11,6 +11,7 @@ CI runs these on Python 3.10 and 3.12 on every pull request. A red X means don't
 |---|---|
 | `test_shared.py` | `schema` (ids, edge ids frozen, GNN-graph rule, `validate_edge` on the toy graph), `levels` (cutoffs, missing values), `verdict` (worst rule wins, missing levels, allergen, two-constraint, normalisation) |
 | `test_config.py` | `config.path` fills placeholders and honours `FOODKG_DATA_ROOT`; every config loads; every path name is documented in `docs/DATA_CONTRACTS.md` |
+| `test_llm.py` | `llm` cache key is stable, a cache file holds no prompt, a cache hit never loads the model, batching and order, `generate_json` finds JSON in text and retries once (fake LLM) |
 | `fixtures/toy_graph/` | a tiny graph with **invented** ids and values ([README](fixtures/README.md)) |
 
 ## Adding tests
