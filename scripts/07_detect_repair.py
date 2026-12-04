@@ -7,6 +7,7 @@ Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name"))
     edges (load_graph("v0")), node_features, split, fndds_dishes, usda_links
     m1_cv_dir (the 5 rgcn folds of --seed, from 06 --mode cv: triple_scores, corruptions, models)
     m1_model (main R-GCN, --seed)
+    triples_labeled (when Member 1's file exists; for reporting only, never tuning: rule 11)
     configs/m1.yaml (repair_threshold is written here; may_contain_top_k, may_contain_min_prob)
 Outputs:
     m1_triple_scores       one score per extracted triple, from the model that did NOT train on it
@@ -18,6 +19,10 @@ Outputs:
                            CV folds: the 71 training dishes, each from the fold that hid it):
                            written by 06; checked here
     configs/m1.yaml        repair_threshold = the tau chosen on the corruptions (commit it)
+    m1_errors_json         (when triples_labeled exists) eval "repair_triples_labeled": caught
+                           (wrong triples removed), false_alarms (correct ones removed), and the
+                           removed wrong triples with M1's replacements, printed for Member 1 to
+                           mark right / wrong (fixed = the right ones; rule 12)
 Notes:
   * Scores cover every LLM-extracted contains triple (training AND test dishes), each from the
     fold that did not train on it (docs/LEAKAGE.md rule 7). FNDDS triples are not scored.
@@ -123,6 +128,22 @@ def main() -> None:
     print(f"wrote {file}: {len(out)} rows ({len(graph.edges)} from edges, {len(replaced)} "
           f"replacements, {len(mc)} may_contain; {int((out['status'] == 'removed').sum())} "
           "removed)")
+
+    labeled = path("triples_labeled")
+    if labeled.exists():
+        tl = pd.read_csv(labeled, dtype=str, keep_default_na=False)
+        counts = repair.real_error_counts(tl, removed, replaced)
+        entry = {"model": "rgcn", "seed": args.seed, "eval": "repair_triples_labeled",
+                 "threshold": tau, **counts}
+        train.upsert_json(path("m1_errors_json"), entry, ("model", "seed", "eval"))
+        print(f"triples_labeled: caught {counts['caught']} of {counts['n_wrong']} wrong; "
+              f"false alarms {counts['false_alarms']} of {counts['n_correct']} correct")
+        print("removed wrong triples and M1's replacements (send to Member 1 to mark):")
+        for r in counts["removed_wrong"]:
+            print(f"  {r['edge_id']}  {r['dish']}  {r['tail']} -> {r['replacement']}  "
+                  f"| {r['evidence']}")
+    else:
+        print(f"{labeled} not there yet: caught / false alarms come when Member 1's labels land")
 
     preds = path("m1_level_predictions")
     if preds.exists():

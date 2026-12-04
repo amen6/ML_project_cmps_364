@@ -167,3 +167,30 @@ def set_yaml_value(file: Path, key: str, value) -> None:
         raise KeyError(f"{key} not found in {file}")
     text = pattern.sub(lambda m: f"{m.group(1)}{value}{m.group(3) or ''}", text, count=1)
     file.write_text(text, encoding="utf-8")
+
+
+def real_error_counts(triples_labeled: pd.DataFrame, removed: pd.DataFrame,
+                      replaced: pd.DataFrame) -> dict:
+    """G16 on Member 1's labeled triples: caught = ``wrong`` triples M1 removed; false alarms =
+    ``correct`` triples it removed; ``removed_wrong`` lists the caught ones with M1's
+    replacement (if any) for Member 1 to mark right or wrong (LEAKAGE rule 12). ``fixed`` stays
+    None until those marks are in."""
+    lab = triples_labeled.set_index("edge_id")["label"]
+    gone = set(removed["edge_id"])
+    repl = {}
+    for ref, tail, conf in zip(replaced["source_ref"], replaced["tail"], replaced["confidence"],
+                               strict=True):
+        repl[str(ref).rsplit(" replaces ", 1)[-1]] = (tail, float(conf))
+    rows = removed.set_index("edge_id")
+    wrong = [e for e in lab.index if lab[e] == "wrong"]
+    caught = [e for e in wrong if e in gone]
+    return {
+        "n_wrong": len(wrong), "n_correct": int((lab == "correct").sum()),
+        "caught": len(caught),
+        "false_alarms": int(sum(1 for e in lab.index if lab[e] == "correct" and e in gone)),
+        "fixed": None,
+        "removed_wrong": [{"edge_id": e, "dish": rows.loc[e, "head"], "tail": rows.loc[e, "tail"],
+                           "evidence": rows.loc[e, "evidence"],
+                           "replacement": repl.get(e, (None, None))[0],
+                           "replacement_score": repl.get(e, (None, None))[1]} for e in caught],
+    }

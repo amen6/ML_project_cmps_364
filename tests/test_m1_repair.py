@@ -94,3 +94,17 @@ def test_may_contain_never_re_adds_a_removed_triple():
     mc = repair.may_contain(e, ["dish:arab:tabbouleh"], SPLIT,
                             lambda d, ings: np.ones(len(ings)), top_k=5, min_prob=0.0)
     assert set(mc["tail"]) == {"ing:900005"}  # sesame only, never bulgur again
+
+
+def test_real_error_counts():
+    g = toy_graph()
+    removed = g.edges[g.edges["edge_id"].isin(["e_0992c9e25c62", "e_a1145380b82a"])]
+    replaced = pd.DataFrame([repair.new_edge("dish:arab:tabbouleh", "contains", "ing:900004",
+                                             0.9, "1/2 cup fine bulgur", "train",
+                                             "m1 seed0 fold0 replaces e_0992c9e25c62")])
+    labeled = pd.DataFrame({"edge_id": ["e_0992c9e25c62", "e_a1145380b82a", "e_48006d6d8792"],
+                            "label": ["wrong", "correct", "wrong"]})
+    c = repair.real_error_counts(labeled, removed, replaced)
+    assert (c["n_wrong"], c["n_correct"], c["caught"], c["false_alarms"]) == (2, 1, 1, 1)
+    assert c["fixed"] is None
+    assert c["removed_wrong"][0]["replacement"] == "ing:900004"
