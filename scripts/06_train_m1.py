@@ -29,7 +29,12 @@ Notes:
     fndds_test (the 10% FNDDS hold-out). Always reported with accuracy and
     macro-F1 next to most-frequent; sugars on arab_test is single-class: accuracy only.
   * --mode arab_only trains on the 71 Arab training dishes alone ("what FNDDS adds").
-  * --model distmult trains the link head alone; its MRR / Hits@10 come with G10 (m1_links_json).
+  * --mode links (rgcn or distmult; G10): hides link_holdout_fraction (20%) of the Arab contains
+    edges with their reverses (split_seed), trains, and ranks each hidden ingredient among all
+    ingredient nodes with the dish's other true ingredients filtered out: filtered MRR and
+    Hits@10 in m1_links_json ({"model", "with_fndds", "seed", "eval": "arab_links", "mrr",
+    "hits@10", "n_held_out", "n_candidates"}). Checkpoints in m1_dir/<model>_links/.
+    --model distmult in the other modes trains the link head alone (no level results).
   * LEAKAGE: dish levels are labels, never edges (schema.in_gnn_graph). The 30 test dishes'
     levels are hidden in EVERY run, CV included (rule 6); only metrics read them, through
     to_pyg.arab_test_labels. FNDDS weights and values are never inputs (rule 10).
@@ -39,6 +44,7 @@ Notes:
 Run from the repository root:
     python scripts/06_train_m1.py --model rgcn --mode main --seed 0
     for k in 0 1 2 3 4; do python scripts/06_train_m1.py --mode cv --fold $k --seed 0; done
+    python scripts/06_train_m1.py --model rgcn --mode links --seed 0     # and --model distmult
 Details: scripts/README.md, src/foodkg/m1/README.md and docs/DATA_CONTRACTS.md.
 """
 
@@ -160,13 +166,32 @@ def _run_cv(args, cfg, single, graph, feats, split, fndds) -> None:
                   f"correct {e['n_correct']})")
 
 
+def _run_links(args, cfg, graph, feats, split, fndds) -> None:
+    """G10: hide link_holdout_fraction of the Arab contains edges (with reverses), train, rank."""
+    if args.model not in ("rgcn", "distmult"):
+        raise SystemExit("--mode links runs rgcn or distmult")
+    held = folds.link_holdout(graph.edges, float(cfg["link_holdout_fraction"]),
+                              int(cfg["split_seed"]))
+    m1 = to_pyg.build(graph, feats, split, fndds, cfg, hide_edges=held)
+    out_dir = path("m1_dir", seed=args.seed) / f"{args.model}_links"
+    res = train.run(cfg, m1, model=args.model, seed=args.seed, out_dir=out_dir,
+                    resume=args.resume, hide_edges=held)
+    r = folds.held_out_ranks(res["net"], m1, graph.edges, held)
+    entry = {"model": args.model, "with_fndds": fndds is not None, "seed": args.seed,
+             "eval": "arab_links", "mrr": r["mrr"], "hits@10": r["hits@10"], "n_held_out": r["n"],
+             "n_candidates": sum(n.startswith("ing:") for n in m1.node_ids)}
+    train.upsert_json(path("m1_links_json"), entry, LEVEL_KEY)
+    print(f"links ({len(held)} held out): filtered MRR {r['mrr']:.4f}, Hits@10 "
+          f"{r['hits@10']:.4f}; wrote {path('m1_links_json')}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
         "--model", choices=["rgcn", "mlp", "distmult", "most_frequent"], default="rgcn"
     )
-    parser.add_argument("--mode", choices=["main", "cv", "arab_only"], default="main")
+    parser.add_argument("--mode", choices=["main", "cv", "arab_only", "links"], default="main")
     parser.add_argument("--fold", type=int, default=None, help="CV fold 0-4 (with --mode cv)")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--graph", default="v0", help="graph version for load_graph")
@@ -185,6 +210,9 @@ def main() -> None:
         fndds = pd.read_parquet(path("fndds_dishes"), columns=["food_code", "split"])
     if args.mode == "cv":
         _run_cv(args, cfg, single, graph, feats, split, fndds)
+        return
+    if args.mode == "links":
+        _run_links(args, cfg, graph, feats, split, fndds)
         return
     m1 = to_pyg.build(graph, feats, split, fndds, cfg, drop_fndds=args.mode == "arab_only")
     types = torch.bincount(m1.data.edge_type, minlength=len(to_pyg.REL)).tolist()

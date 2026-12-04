@@ -109,3 +109,37 @@ def test_link_scores_on_toy_graph():
     s = folds.link_scores(res["net"], m1.data, m1.index, list(trip["head"]), list(trip["tail"]))
     assert s.shape == (len(trip),) and ((s >= 0) & (s <= 1)).all()
     assert isinstance(s, np.ndarray) and not torch.is_tensor(s)
+
+
+def test_link_holdout_takes_a_fraction_of_arab_contains():
+    g = toy_graph()
+    held = folds.link_holdout(g.edges, 0.5, seed=42)
+    arab = g.edges[(g.edges["relation"] == "contains")]
+    assert len(held) == 3 and held <= set(arab["edge_id"])
+    assert held == folds.link_holdout(g.edges, 0.5, seed=42)
+
+
+def test_held_out_ranks_on_toy_graph():
+    pytest.importorskip("torch")
+    pytest.importorskip("torch_geometric")
+    from foodkg.graph import to_pyg
+    from foodkg.m1 import features, train
+
+    g = toy_graph()
+    cfg = {"split_seed": 42, "val_arab_dishes": 0, "feature_encoder": "fake",
+           "feature_prefix": "passage: ", "usda_features": ["fat", "saturated_fat", "sugars",
+                                                            "salt"],
+           "hidden": 8, "layers": 1, "dropout": 0.0, "lr": 0.01, "epochs": 3,
+           "checkpoint_every": 10, "early_stopping_patience": 20, "arab_loss_weight": 0.2,
+           "link_loss_weight": 1.0, "negatives_per_edge": 2, "class_weights": True}
+    feats = features.build_features(
+        g.nodes, pd.DataFrame(columns=["ndb", "fat", "saturated_fat", "sugars", "salt"]), cfg,
+        encode=lambda t: np.random.default_rng(0).normal(size=(len(t), 384)).astype("float32"))
+    held = folds.link_holdout(g.edges, 0.5, seed=42)
+    m1 = to_pyg.build(g, feats, SPLIT, None, cfg, hide_edges=held)
+    for model in ("rgcn", "distmult"):
+        res = train.run(cfg, m1, model=model, seed=0, out_dir=None, hide_edges=held)
+        r = folds.held_out_ranks(res["net"], m1, g.edges, held)
+        assert r["n"] == 3 and 0 < r["mrr"] <= 1 and 0 <= r["hits@10"] <= 1
+        # 6 ingredients, each dish's other true ingredients filtered: every rank is <= 6
+        assert r["hits@10"] == 1.0

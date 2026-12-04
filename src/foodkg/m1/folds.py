@@ -181,3 +181,38 @@ def error_entries(collected: dict, seed: int, triples_labeled: pd.DataFrame | No
                     "n_correct": int(len(y) - y.sum()),
                     "n_unscored": int(len(triples_labeled) - len(lab))})
     return out
+
+
+def link_holdout(edges: pd.DataFrame, fraction: float, seed: int) -> set[str]:
+    """Edge ids of ``fraction`` of the Arab ``contains`` edges (sorted, drawn with ``seed``):
+    hidden with their reverses for link prediction (G10)."""
+    e = edges[(edges["relation"] == "contains") & edges["head"].str.startswith("dish:arab:")
+              & (edges["status"] != "removed")]
+    ids = sorted(e["edge_id"])
+    return set(random.Random(seed).sample(ids, round(fraction * len(ids))))
+
+
+def held_out_ranks(net, m1, edges: pd.DataFrame, held: set[str]) -> dict[str, float]:
+    """Filtered MRR and Hits@10 of the held-out (dish, ingredient) pairs: each true ingredient
+    is ranked among all ingredient nodes, with the dish's other true ingredients removed."""
+    import torch
+
+    from foodkg.m1.metrics import filtered_ranks
+
+    ings = [i for i, n in enumerate(m1.node_ids) if n.startswith("ing:")]
+    contains = edges[(edges["relation"] == "contains") & (edges["status"] != "removed")
+                     & edges["head"].isin(m1.index) & edges["tail"].isin(m1.index)]
+    known: dict[int, set[int]] = {}
+    for h, t in zip(contains["head"], contains["tail"], strict=True):
+        known.setdefault(m1.index[h], set()).add(m1.index[t])
+    pairs = [(m1.index[h], m1.index[t]) for e, h, t in zip(
+        contains["edge_id"], contains["head"], contains["tail"], strict=True) if e in held]
+    net.eval()
+    with torch.no_grad():
+        h = net(m1.data.to(next(net.parameters()).device))
+        cand = h[torch.tensor(ings, dtype=torch.long, device=h.device)]
+
+        def scores(dish: int):
+            return net.link(h[dish].expand_as(cand), cand).cpu().numpy()
+
+        return filtered_ranks(scores, pairs, known, ings)
