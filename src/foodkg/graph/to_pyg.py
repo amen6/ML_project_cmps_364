@@ -159,18 +159,24 @@ def build(
     )
 
 
-def arab_training_labels(graph, split: Mapping[str, list[str]]) -> dict[str, list[int]]:
-    """dish node id -> [4] labels (-1 = none) of the 71 training dishes from their ``aub`` /
-    ``calc`` has_level edges: the truth for the CV level results (arab_cv)."""
-    train = {schema.dish_id(s) for s in split["train"]}
-    out = {d: [-1] * len(NUTRIENTS) for d in sorted(train)}
+def dish_labels(graph, dishes, sources) -> dict[str, list[int]]:
+    """dish node id -> [4] labels (-1 = none) from the dishes' has_level edges of ``sources``."""
+    dishes = set(dishes)
+    out = {d: [-1] * len(NUTRIENTS) for d in sorted(dishes)}
     e = graph.edges
-    e = e[(e["relation"] == "has_level") & e["head"].isin(train)
-          & e["source"].isin(LABEL_SOURCES["arab"]) & (e["status"] != "removed")]
+    e = e[(e["relation"] == "has_level") & e["head"].isin(dishes)
+          & e["source"].isin(list(sources)) & (e["status"] != "removed")]
     for head, tail in zip(e["head"], e["tail"], strict=True):
         _, nutrient, level = tail.split(":")
         out[head][NUTRIENTS.index(nutrient)] = LEVELS.index(level)
     return out
+
+
+def arab_training_labels(graph, split: Mapping[str, list[str]]) -> dict[str, list[int]]:
+    """dish node id -> [4] labels of the 71 training dishes from their ``aub`` / ``calc``
+    has_level edges: the truth for the CV level results (arab_cv)."""
+    return dish_labels(graph, [schema.dish_id(s) for s in split["train"]],
+                       LABEL_SOURCES["arab"])
 
 
 def arab_test_labels(graph, split: Mapping[str, list[str]], m1: M1Data):

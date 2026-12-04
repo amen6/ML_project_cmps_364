@@ -5,7 +5,8 @@ baselines.py, metrics.py, folds.py).
 
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):
     nodes, edges (load_graph("v0")), node_features, split, fndds_dishes (its split column)
-    configs/m1.yaml, configs/eval.yaml (single_class_on_arab_test)
+    configs/m1.yaml, configs/eval.yaml (single_class_on_arab_test); calc_values (--model
+    calculator)
     triples_labeled (only for the AUC in m1_errors_json, when Member 1's file exists)
 Outputs:
     m1_model (= m1_dir/model.pt) for --model rgcn --mode main; the baselines and the Arab-only
@@ -35,6 +36,10 @@ Notes:
     Hits@10 in m1_links_json ({"model", "with_fndds", "seed", "eval": "arab_links", "mrr",
     "hits@10", "n_held_out", "n_candidates"}). Checkpoints in m1_dir/<model>_links/.
     --model distmult in the other modes trains the link head alone (no level results).
+  * --model calculator (G13; needs calc_values, and the main seed-0 run for M1's numbers): the
+    calculator_only rows of calc_values -> levels (salt from sodium) vs the LU levels of the
+    same 20 test dishes; entries with eval "calculator" for calculator, rgcn (main_seed0) and
+    most-frequent on exactly the same cells (cells the calculator cannot fill are left out).
   * LEAKAGE: dish levels are labels, never edges (schema.in_gnn_graph). The 30 test dishes'
     levels are hidden in EVERY run, CV included (rule 6); only metrics read them, through
     to_pyg.arab_test_labels. FNDDS weights and values are never inputs (rule 10).
@@ -51,13 +56,16 @@ Details: scripts/README.md, src/foodkg/m1/README.md and docs/DATA_CONTRACTS.md.
 import argparse
 import json
 
+import numpy as np
 import pandas as pd
 import torch
 
+from foodkg import schema
 from foodkg.config import load_config, path
 from foodkg.graph import to_pyg
-from foodkg.m1 import folds, train
-from foodkg.m1.metrics import level_metrics
+from foodkg.levels import LEVELS, NUTRIENTS
+from foodkg.m1 import baselines, folds, train
+from foodkg.m1.metrics import level_metrics, majority_classes
 
 LEVEL_KEY = ("model", "with_fndds", "seed", "eval")
 
@@ -75,7 +83,7 @@ def _eval_sets(graph, split, m1, mode):
 
 
 def _level_entry(model, with_fndds, seed, name, y_true, y_pred, y_mf, single):
-    sc = single if name == "arab_test" else []
+    sc = single if name in ("arab_test", "calculator") else []
     m = level_metrics(y_true, y_pred, single_class=sc)
     mf = level_metrics(y_true, y_mf, single_class=sc)
     print(f"{name}: accuracy {m['accuracy']} | macro-F1 {m['macro_f1']}")
@@ -185,11 +193,44 @@ def _run_links(args, cfg, graph, feats, split, fndds) -> None:
           f"{r['hits@10']:.4f}; wrote {path('m1_links_json')}")
 
 
+def _run_calculator(args, single, graph, split, m1) -> None:
+    """G13: calculator levels of the 20 test dishes with a book recipe vs their LU levels, next
+    to M1 (main_seed0 predictions) and most-frequent on exactly the same cells."""
+    calc = baselines.calculator_levels(
+        pd.read_csv(path("calc_values"), dtype=str, keep_default_na=False))
+    tests = {schema.dish_id(s) for s in split["test"]}
+    dishes = sorted(d for d in calc if d in tests)
+    truth = to_pyg.dish_labels(graph, dishes, [to_pyg.TEST_LABEL_SOURCE])
+    y_true = np.array([truth[d] for d in dishes], dtype=int).reshape(-1, len(NUTRIENTS))
+    y_calc = np.array([calc[d] for d in dishes], dtype=int).reshape(-1, len(NUTRIENTS))
+    no_value = int(((y_calc == -1) & (y_true >= 0)).sum())
+    y_true[y_calc == -1] = -1  # a cell the calculator cannot fill is left out for every model
+    y_mf = np.tile(majority_classes(m1.y[train.train_mask(m1)].numpy()), (len(dishes), 1))
+    print(f"calculator: {len(dishes)} test dishes with a book recipe; {no_value} labeled cells "
+          "without a calculator value (left out)")
+    models = {"calculator": y_calc}
+    pred_file = path("m1_level_predictions")
+    if pred_file.exists():
+        p = pd.read_csv(pred_file)
+        p = p[p["model"] == "main_seed0"].set_index(["dish", "nutrient"])["predicted_level"]
+        if all((d, n) in p.index for d in dishes for n in NUTRIENTS):
+            models["rgcn"] = np.array([[LEVELS.index(p[(d, n)]) for n in NUTRIENTS]
+                                       for d in dishes], dtype=int).reshape(-1, len(NUTRIENTS))
+    if "rgcn" not in models:
+        print("WARNING: no main_seed0 predictions for these dishes: run --mode main --seed 0")
+    for model, y_pred in models.items():
+        entry = _level_entry(model, True, args.seed, "calculator", y_true, y_pred, y_mf, single)
+        entry.update(n_dishes=len(dishes), cells_without_calculator_value=no_value)
+        train.upsert_json(path("m1_levels_json"), entry, LEVEL_KEY)
+    print(f"wrote {path('m1_levels_json')} (eval calculator: {', '.join(models)})")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
-        "--model", choices=["rgcn", "mlp", "distmult", "most_frequent"], default="rgcn"
+        "--model", choices=["rgcn", "mlp", "distmult", "most_frequent", "calculator"],
+        default="rgcn",
     )
     parser.add_argument("--mode", choices=["main", "cv", "arab_only", "links"], default="main")
     parser.add_argument("--fold", type=int, default=None, help="CV fold 0-4 (with --mode cv)")
@@ -215,6 +256,9 @@ def main() -> None:
         _run_links(args, cfg, graph, feats, split, fndds)
         return
     m1 = to_pyg.build(graph, feats, split, fndds, cfg, drop_fndds=args.mode == "arab_only")
+    if args.model == "calculator":
+        _run_calculator(args, single, graph, split, m1)
+        return
     types = torch.bincount(m1.data.edge_type, minlength=len(to_pyg.REL)).tolist()
     per_type = dict(zip(to_pyg.REL, types, strict=True))
     print(f"graph: {len(m1.node_ids)} nodes; edges per type {per_type}")

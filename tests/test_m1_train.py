@@ -79,3 +79,18 @@ def test_prediction_rows_and_upsert(m1, tmp_path):
     import json
     items = json.loads(f.read_text(encoding="utf-8"))
     assert [i["x"] for i in items] == [2, 3]
+
+
+def test_calculator_levels_only_calculator_only_rows():
+    from foodkg.m1 import baselines
+
+    calc = pd.DataFrame({
+        "dish_slug": ["hummus", "tabbouleh", "falafel"],
+        "use": ["calculator_only", "label", "calculator_only"],
+        "fat": ["10.0", "5.0", ""], "saturated_fat": ["1.0", "1.0", "6.0"],
+        "sugars": ["0.5", "2.0", "30"], "sodium_mg": ["700", "100", ""],
+    })
+    out = baselines.calculator_levels(calc)
+    assert set(out) == {"dish:arab:hummus", "dish:arab:falafel"}  # label rows never used
+    assert out["dish:arab:hummus"] == [1, 0, 0, 2]  # 700 mg sodium -> 1.75 g salt: high
+    assert out["dish:arab:falafel"] == [-1, 2, 2, -1]  # empty value -> no level, never a guess

@@ -11,7 +11,7 @@ Settings: [`configs/m1.yaml`](../../../configs/m1.yaml).
 |---|---|
 | `features.py` (done) | node features for script 05: `"passage: " + name` through multilingual-e5-small (384) and log1p USDA fat, saturated fat, sugars, salt for ingredient nodes (4); tests in `tests/test_to_pyg.py` |
 | `model.py` (done) | `RGCNEncoder` (2 × `RGCNConv`, hidden 128, ReLU, dropout 0.2), `LevelHead` (MLP → 4 × 3 logits), `DistMultHead` (score = sum(head × relation × tail)) |
-| `baselines.py` (done; calculator: G13) | most-frequent level; **MLP** on the mean of the ingredients' features (same inputs, no graph); **DistMult alone** (no GNN layers). The **USDA calculator** baseline comes from `calc_values` (script 03b, `foodkg/data/calc.py`) |
+| `baselines.py` (done) | most-frequent level; **MLP** on the mean of the ingredients' features (same inputs, no graph); **DistMult alone** (no GNN layers). The **USDA calculator** baseline comes from `calc_values` (script 03b, `foodkg/data/calc.py`) |
 | `folds.py` (done) | the 5 folds: error-detection folds over each Arab dish's extracted triples (all 101 dishes), level folds over the 71 training dishes only (DECISIONS R8, D15); corruption injection (10% swapped for random and for similar ingredients) |
 | `train.py` (done) | training loop: Adam, class-weighted cross-entropy per nutrient with missing labels masked, Arab dishes ~20% of the level loss, 5 random-ingredient negatives per edge, early stopping on validation macro-F1, checkpoint every 10 epochs, `--resume` |
 | `metrics.py` (done) | accuracy and macro-F1 per nutrient (over the classes present), class counts, filtered MRR and Hits@10, AUC |
