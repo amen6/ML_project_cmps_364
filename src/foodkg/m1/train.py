@@ -269,3 +269,31 @@ def upsert_json(file: Path, entry: dict, key: tuple[str, ...]) -> None:
     items.append(entry)
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(items, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def load_best(ckpt: Path, in_dim: int, device: str | None = None):
+    """An R-GCN M1 rebuilt from a checkpoint's config with its best weights, in eval mode."""
+    dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    saved = torch.load(ckpt, map_location=dev, weights_only=False)
+    if saved.get("model", "rgcn") != "rgcn":
+        raise ValueError(f"{ckpt} holds a {saved['model']} model, not rgcn")
+    cfg = saved["config"]
+    net = M1(in_dim, int(cfg["hidden"]), int(cfg["layers"]), float(cfg["dropout"])).to(dev)
+    net.load_state_dict(saved["best_state_dict"] or saved["state_dict"])
+    net.eval()
+    return net
+
+
+def pair_scorer(net, m1) -> Callable[[str, list[str]], np.ndarray]:
+    """(dish, ingredient ids) -> sigmoid(DistMult) with one forward pass of ``net`` on ``m1``."""
+    with torch.no_grad():
+        h = net(m1.data.to(next(net.parameters()).device))
+
+    def score(dish: str, ingredients: list[str]) -> np.ndarray:
+        with torch.no_grad():
+            i = torch.tensor([m1.index[x] for x in ingredients], dtype=torch.long,
+                             device=h.device)
+            d = h[m1.index[dish]].expand(len(ingredients), -1)
+            return torch.sigmoid(net.link(d, h[i])).cpu().numpy()
+
+    return score

@@ -15,10 +15,10 @@ Settings: [`configs/m1.yaml`](../../../configs/m1.yaml).
 | `folds.py` (done) | the 5 folds: error-detection folds over each Arab dish's extracted triples (all 101 dishes), level folds over the 71 training dishes only (DECISIONS R8, D15); corruption injection (10% swapped for random and for similar ingredients) |
 | `train.py` (done) | training loop: Adam, class-weighted cross-entropy per nutrient with missing labels masked, Arab dishes ~20% of the level loss, 5 random-ingredient negatives per edge, early stopping on validation macro-F1, checkpoint every 10 epochs, `--resume` |
 | `metrics.py` (done) | accuracy and macro-F1 per nutrient (over the classes present), class counts, filtered MRR and Hits@10, AUC |
-| `repair.py` | threshold = best F1 on corruptions; mark low triples `removed`; add strong replacements (`predicted`) and top missing ingredients (`may_contain`); write predicted levels |
+| `repair.py` (done) | threshold = best F1 on corruptions; mark low triples `removed`; add strong replacements (`predicted`) and top missing ingredients (`may_contain`); write predicted levels |
 
 Scripts: `05_node_features.py`, `06_train_m1.py`, `07_detect_repair.py`.
-Tests: `tests/test_to_pyg.py`, `tests/test_m1_train.py`, `tests/test_m1_metrics.py`, `tests/test_m1_folds.py` (toy graph via `tests/m1_toy.py`).
+Tests: `tests/test_to_pyg.py`, `tests/test_m1_train.py`, `tests/test_m1_metrics.py`, `tests/test_m1_folds.py`, `tests/test_m1_repair.py` (toy graph via `tests/m1_toy.py`).
 
 ## Runs you will make
 
