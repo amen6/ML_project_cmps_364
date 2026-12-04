@@ -1,25 +1,32 @@
 """06: Train M1 (R-GCN encoder + level head + DistMult link head) and its baselines.
 
 Owner: Member 2. Logic: src/foodkg/graph/to_pyg.py, src/foodkg/m1/ (train.py, model.py,
-baselines.py, metrics.py).
+baselines.py, metrics.py, folds.py).
 
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):
     nodes, edges (load_graph("v0")), node_features, split, fndds_dishes (its split column)
     configs/m1.yaml, configs/eval.yaml (single_class_on_arab_test)
+    triples_labeled (only for the AUC in m1_errors_json, when Member 1's file exists)
 Outputs:
     m1_model (= m1_dir/model.pt) for --model rgcn --mode main; the baselines and the Arab-only
         run checkpoint to m1_dir/<model>_<mode>/model.pt
     m1_node_embeddings  {"node_ids", "emb"} of the main R-GCN run (per seed; M2 uses seed 0 only)
     m1_level_predictions  rows with model = main_seed0 for the 101 Arab dishes (main R-GCN run,
-        seed 0); other rows of the file (cv_fold<k>, from script 07) are kept
+        seed 0); --mode cv (rgcn, seed 0) adds the cv_fold<k> rows; each keeps the other's rows
     m1_levels_json  one object per eval set: {"model", "with_fndds", "seed", "eval", "accuracy",
         "macro_f1", "n_labels", "class_counts", "most_frequent": {"accuracy", "macro_f1"}};
         a re-run replaces the object with the same model, with_fndds, seed and eval
+    --mode cv --fold k (rgcn, mlp or most_frequent): m1_cv_dir/<model>_seed<seed>/ holds
+        model.pt, levels.csv (cv_fold<k> rows of the fold's hidden training dishes),
+        majority.json and, for rgcn, triple_scores.csv and corruptions.csv (folds.py). When all
+        5 folds exist: the arab_cv entry in m1_levels_json; for rgcn seed 0 also
+        m1_triple_scores (edge_id, fold, score: out of fold, rule 7) and m1_errors_json (AUC on
+        corruptions, and on triples_labeled when it exists)
 Notes:
   * Run the baselines FIRST (most-frequent, MLP, DistMult alone), then the R-GCN.
   * Level results on three sets (m1.yaml level_evals; docs/DECISIONS.md D8): arab_test (the 30
-    LU dishes, the main result), arab_cv (5 folds over the 71 training dishes; --mode cv,
-    written with G11), fndds_test (the 10% FNDDS hold-out). Always reported with accuracy and
+    LU dishes, the main result), arab_cv (5 folds over the 71 training dishes; --mode cv),
+    fndds_test (the 10% FNDDS hold-out). Always reported with accuracy and
     macro-F1 next to most-frequent; sugars on arab_test is single-class: accuracy only.
   * --mode arab_only trains on the 71 Arab training dishes alone ("what FNDDS adds").
   * --model distmult trains the link head alone; its MRR / Hits@10 come with G10 (m1_links_json).
@@ -31,6 +38,7 @@ Notes:
 
 Run from the repository root:
     python scripts/06_train_m1.py --model rgcn --mode main --seed 0
+    for k in 0 1 2 3 4; do python scripts/06_train_m1.py --mode cv --fold $k --seed 0; done
 Details: scripts/README.md, src/foodkg/m1/README.md and docs/DATA_CONTRACTS.md.
 """
 
@@ -42,8 +50,10 @@ import torch
 
 from foodkg.config import load_config, path
 from foodkg.graph import to_pyg
-from foodkg.m1 import train
+from foodkg.m1 import folds, train
 from foodkg.m1.metrics import level_metrics
+
+LEVEL_KEY = ("model", "with_fndds", "seed", "eval")
 
 
 def _eval_sets(graph, split, m1, mode):
@@ -58,6 +68,98 @@ def _eval_sets(graph, split, m1, mode):
     return sets
 
 
+def _level_entry(model, with_fndds, seed, name, y_true, y_pred, y_mf, single):
+    sc = single if name == "arab_test" else []
+    m = level_metrics(y_true, y_pred, single_class=sc)
+    mf = level_metrics(y_true, y_mf, single_class=sc)
+    print(f"{name}: accuracy {m['accuracy']} | macro-F1 {m['macro_f1']}")
+    print(f"  most-frequent: accuracy {mf['accuracy']} | macro-F1 {mf['macro_f1']}")
+    return {"model": model, "with_fndds": with_fndds, "seed": seed, "eval": name, **m,
+            "most_frequent": {"accuracy": mf["accuracy"], "macro_f1": mf["macro_f1"]}}
+
+
+def _replace_rows(file, rows, drop) -> pd.DataFrame:
+    """Write ``rows`` into the CSV ``file``, dropping its old rows where ``drop(df)`` is true."""
+    if file.exists():
+        old = pd.read_csv(file)
+        rows = pd.concat([old[~drop(old)], rows], ignore_index=True)
+    rows.to_csv(file, index=False)
+    return rows
+
+
+def _run_cv(args, cfg, single, graph, feats, split, fndds) -> None:
+    """One fold: hide triple fold k and level fold k, train, score; join when all 5 exist."""
+    k, fold, seed_split = int(cfg["cv_folds"]), args.fold, int(cfg["split_seed"])
+    if fold is None or not 0 <= fold < k:
+        raise SystemExit(f"--mode cv needs --fold 0..{k - 1}")
+    if args.model == "distmult":
+        raise SystemExit("--mode cv runs rgcn, mlp or most_frequent (distmult: links only)")
+    tf = folds.triple_folds(graph.edges, k, seed_split)
+    lf = folds.level_folds(split["train"], k, seed_split)
+    hide = {e for e, f in tf.items() if f == fold}
+    hide_labels = {d for d, f in lf.items() if f == fold}
+    m1 = to_pyg.build(graph, feats, split, fndds, cfg, hide_edges=hide,
+                      hide_label_dishes=hide_labels)
+    print(f"fold {fold}: {len(hide)} of {len(tf)} extracted triples and {len(hide_labels)} of "
+          f"{len(lf)} training dishes hidden")
+    cv_dir = lambda f: path("m1_cv_dir", fold=f)  # noqa: E731
+    out_dir = folds.run_dir(cv_dir, fold, args.model, args.seed)
+    res = train.run(cfg, m1, model=args.model, seed=args.seed, out_dir=out_dir,
+                    resume=args.resume, hide_edges=hide)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = train.prediction_rows(m1, res["probs"], f"cv_fold{fold}")
+    rows = rows[rows["dish"].isin(hide_labels)]
+    rows.to_csv(out_dir / "levels.csv", index=False)
+    (out_dir / "majority.json").write_text(json.dumps(res["majority"]), encoding="utf-8")
+    print(f"wrote {out_dir / 'levels.csv'}: {len(rows)} rows")
+
+    if args.model == "rgcn":
+        triples = folds.extracted_triples(graph.edges)
+        triples = triples[triples["edge_id"].isin(hide)]
+        scores = folds.link_scores(res["net"], m1.data, m1.index, list(triples["head"]),
+                                   list(triples["tail"]))
+        ts = pd.DataFrame({"edge_id": triples["edge_id"].to_numpy(), "fold": fold,
+                           "score": scores})
+        contains = graph.edges[graph.edges["relation"] == "contains"]
+        dish_ings = contains.groupby("head")["tail"].agg(set).to_dict()
+        ings = [n for n in m1.node_ids if n.startswith("ing:")]
+        feat_pos = {n: i for i, n in enumerate(feats["node_ids"])}
+        name_emb = feats["x"][[feat_pos[n] for n in ings]].numpy()
+        cor = folds.corruptions(triples, dish_ings, ings, name_emb,
+                                float(cfg["corruption_fraction"]), seed_split + fold)
+        cor["fold"] = fold
+        cor["score"] = folds.link_scores(res["net"], m1.data, m1.index, list(cor["dish"]),
+                                         list(cor["tail"])) if len(cor) else []
+        ts.to_csv(out_dir / "triple_scores.csv", index=False)
+        cor.to_csv(out_dir / "corruptions.csv", index=False)
+        print(f"wrote {out_dir / 'triple_scores.csv'}: {len(ts)} rows; "
+              f"corruptions.csv: {len(cor)} rows {cor['kind'].value_counts().to_dict()}")
+
+    col = folds.collect(cv_dir, args.model, args.seed, k)
+    if col is None:
+        print(f"fold {fold} done; the CV results are written once all {k} folds exist")
+        return
+    y_true, y_pred, y_mf = folds.cv_level_arrays(col, to_pyg.arab_training_labels(graph, split))
+    entry = _level_entry(args.model, fndds is not None, args.seed, "arab_cv", y_true, y_pred,
+                         y_mf, single)
+    train.upsert_json(path("m1_levels_json"), entry, LEVEL_KEY)
+    print(f"wrote {path('m1_levels_json')} (arab_cv, {len(y_true)} dishes)")
+    if args.model == "rgcn" and args.seed == 0:
+        ts_file = path("m1_triple_scores", mkdir=True)
+        col["triple_scores"].to_csv(ts_file, index=False)
+        print(f"wrote {ts_file}: {len(col['triple_scores'])} rows")
+        pred_file = path("m1_level_predictions", mkdir=True)
+        out = _replace_rows(pred_file, col["levels"],
+                            lambda df: df["model"].astype(str).str.startswith("cv_fold"))
+        print(f"wrote {pred_file}: {len(out)} rows ({len(col['levels'])} cv_fold rows)")
+        labeled = path("triples_labeled")
+        labeled = pd.read_csv(labeled, dtype=str) if labeled.exists() else None
+        for e in folds.error_entries(col, args.seed, labeled):
+            train.upsert_json(path("m1_errors_json"), e, ("model", "seed", "eval"))
+            print(f"errors {e['eval']}: AUC {e['auc']} (wrong {e['n_wrong']}, "
+                  f"correct {e['n_correct']})")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=0)
@@ -69,8 +171,6 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--graph", default="v0", help="graph version for load_graph")
     args = parser.parse_args()
-    if args.mode == "cv":
-        raise NotImplementedError("--mode cv comes with G11 (src/foodkg/m1/folds.py)")
     train.set_seeds(args.seed)
 
     from foodkg.graph.io import load_graph  # Member 1's loader (PR #89)
@@ -83,6 +183,9 @@ def main() -> None:
     fndds = None
     if args.mode != "arab_only" and path("fndds_dishes").exists():
         fndds = pd.read_parquet(path("fndds_dishes"), columns=["food_code", "split"])
+    if args.mode == "cv":
+        _run_cv(args, cfg, single, graph, feats, split, fndds)
+        return
     m1 = to_pyg.build(graph, feats, split, fndds, cfg, drop_fndds=args.mode == "arab_only")
     types = torch.bincount(m1.data.edge_type, minlength=len(to_pyg.REL)).tolist()
     per_type = dict(zip(to_pyg.REL, types, strict=True))
@@ -104,16 +207,10 @@ def main() -> None:
         pred = res["probs"].argmax(-1)
         out_file = path("m1_levels_json")
         for name, (rows, labels) in _eval_sets(graph, split, m1, args.mode).items():
-            sc = single if name == "arab_test" else []
-            m = level_metrics(labels.numpy(), pred[rows].numpy(), single_class=sc)
-            mf = level_metrics(labels.numpy(), majority.expand(len(rows), -1).numpy(),
-                               single_class=sc)
-            entry = {"model": args.model, "with_fndds": args.mode != "arab_only",
-                     "seed": args.seed, "eval": name, **m,
-                     "most_frequent": {"accuracy": mf["accuracy"], "macro_f1": mf["macro_f1"]}}
-            train.upsert_json(out_file, entry, ("model", "with_fndds", "seed", "eval"))
-            print(f"{name}: accuracy {m['accuracy']} | macro-F1 {m['macro_f1']}")
-            print(f"  most-frequent: accuracy {mf['accuracy']} | macro-F1 {mf['macro_f1']}")
+            entry = _level_entry(args.model, args.mode != "arab_only", args.seed, name,
+                                 labels.numpy(), pred[rows].numpy(),
+                                 majority.expand(len(rows), -1).numpy(), single)
+            train.upsert_json(out_file, entry, LEVEL_KEY)
         print(f"wrote {out_file}")
 
     if main_run:
@@ -121,12 +218,9 @@ def main() -> None:
         torch.save({"node_ids": m1.node_ids, "emb": res["emb"]}, emb_file)
         print(f"wrote {emb_file}: {len(m1.node_ids)} rows, dim {res['emb'].shape[1]}")
         if args.seed == 0:
-            rows = train.prediction_rows(m1, res["probs"], "main_seed0")
             pred_file = path("m1_level_predictions", mkdir=True)
-            if pred_file.exists():
-                old = pd.read_csv(pred_file)
-                rows = pd.concat([old[old["model"] != "main_seed0"], rows], ignore_index=True)
-            rows.to_csv(pred_file, index=False)
+            rows = _replace_rows(pred_file, train.prediction_rows(m1, res["probs"], "main_seed0"),
+                                 lambda df: df["model"] == "main_seed0")
             print(f"wrote {pred_file}: {len(rows)} rows "
                   f"({int((rows['model'] == 'main_seed0').sum())} main_seed0)")
 

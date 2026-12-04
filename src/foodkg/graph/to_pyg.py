@@ -159,6 +159,20 @@ def build(
     )
 
 
+def arab_training_labels(graph, split: Mapping[str, list[str]]) -> dict[str, list[int]]:
+    """dish node id -> [4] labels (-1 = none) of the 71 training dishes from their ``aub`` /
+    ``calc`` has_level edges: the truth for the CV level results (arab_cv)."""
+    train = {schema.dish_id(s) for s in split["train"]}
+    out = {d: [-1] * len(NUTRIENTS) for d in sorted(train)}
+    e = graph.edges
+    e = e[(e["relation"] == "has_level") & e["head"].isin(train)
+          & e["source"].isin(LABEL_SOURCES["arab"]) & (e["status"] != "removed")]
+    for head, tail in zip(e["head"], e["tail"], strict=True):
+        _, nutrient, level = tail.split(":")
+        out[head][NUTRIENTS.index(nutrient)] = LEVELS.index(level)
+    return out
+
+
 def arab_test_labels(graph, split: Mapping[str, list[str]], m1: M1Data):
     """(rows, labels) of the 30 Arab test dishes: rows index ``m1.dish`` / ``m1.y``; labels
     [n, 4] from their ``lu`` has_level edges (-1 = not measured). ONLY metrics code calls this.
