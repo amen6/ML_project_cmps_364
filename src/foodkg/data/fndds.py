@@ -149,7 +149,9 @@ def food_levels(t: Mapping[str, pd.DataFrame], log: Log = print) -> pd.DataFrame
     values per 100 g. A value FNDDS does not report gives None (no level), never a guess."""
     nutrient = t["nutrient"].copy()
     nutrient["nbr"] = nutrient["nutrient_nbr"].map(_nbr)
-    id_to_col = {}
+    fn = t["food_nutrient"]
+    used = set(pd.to_numeric(fn["nutrient_id"], errors="coerce").dropna().astype(int))
+    by_id, by_nbr = {}, {}
     for col, key in LEVEL_SOURCES.items():
         nbr = usda.NUTRIENTS[key][0]
         match = nutrient[nutrient["nbr"] == nbr]
@@ -157,9 +159,19 @@ def food_levels(t: Mapping[str, pd.DataFrame], log: Log = print) -> pd.DataFrame
             raise ValueError(f"nutrient_nbr {nbr} ({key}): {len(match)} rows in nutrient.csv")
         m = match.iloc[0]
         log(f"{nbr} {m['name']} {str(m['unit_name']).upper()} -> {col}")
-        id_to_col[int(m["id"])] = col
+        by_id[int(m["id"])] = col
+        by_nbr[int(nbr)] = col
+    # The FNDDS survey CSV keys food_nutrient.nutrient_id by the nutrient NUMBER (204), other FDC
+    # downloads by nutrient.id (1004): use whichever the file has.
+    if set(by_nbr) <= used:
+        id_to_col, keyed = by_nbr, "nutrient_nbr"
+    elif set(by_id) <= used:
+        id_to_col, keyed = by_id, "nutrient.id"
+    else:
+        raise ValueError("food_nutrient.nutrient_id has neither the nutrient numbers "
+                         f"{sorted(by_nbr)} nor the ids {sorted(by_id)}")
+    log(f"food_nutrient.nutrient_id holds the {keyed}")
 
-    fn = t["food_nutrient"]
     fn = fn[fn["nutrient_id"].isin(id_to_col)]
     wide = fn.pivot_table(index="fdc_id", columns="nutrient_id", values="amount", aggfunc="first")
     wide = wide.rename(columns=id_to_col)
@@ -173,6 +185,8 @@ def food_levels(t: Mapping[str, pd.DataFrame], log: Log = print) -> pd.DataFrame
             out[col] = [levels.level_of("salt", levels.sodium_mg_to_salt_g(_f(v))) for v in values]
         else:
             out[col] = [levels.level_of(key, _f(v)) for v in values]
+    if len(out) and out[list(LEVEL_SOURCES)].isna().all().all():
+        raise ValueError("no FNDDS food has any level: the nutrient values were not matched")
     return out.reset_index(drop=True)
 
 
