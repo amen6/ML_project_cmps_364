@@ -1,7 +1,7 @@
 # Verdict guide: how every reference answer is decided
 
-**Owner: Amen (Member 4).** Draft written on Nov 25 from the decisions already taken
-(D5, D8, D11, D12, D14); Amen checks it with `rules.csv` and finalises it by **Fri Nov 27**.
+**Owner: Amen (Member 4).** Written on Nov 25 from the decisions already taken
+(D5, D8, D11, D12, D14); checked against `rules.csv` (r01–r13) and final on **Dec 5**.
 Who uses it: the test writers (Amen, Jouni), Jad for his 40 blind answers, Moussa for the
 gold paths of his training questions, and the scorer. The code that implements these rules
 is `foodkg.levels` and `foodkg.verdict`: when this page and the code disagree, the code is
@@ -62,7 +62,11 @@ Example (a training dish, from the book): kafta has 22.1 g fat per 100 g → `hi
 4. A rule on a nutrient the dish has no value for, which could make the answer worse than the
    known levels give → `I don't know` (a dish with unknown sugars is never `fine` for diabetes).
 5. Never decide suitability by your own judgment or by another guideline: only the rule table.
-6. **Reason**: `salt: high → limit for high blood pressure (rule r05)`.
+6. **Reason**: `salt: high → avoid for high blood pressure (rule r04)`.
+7. **Medium levels count** (D14): `rules.csv` has `medium → limit_for` rules where a guideline
+   sets a tight daily cap: sugars for diabetes (r02), salt for high blood pressure (r05),
+   saturated fat for heart disease (r07), salt for kidney disease (r13). Every other rule is
+   about `high` levels.
 
 Example (structure only): a dish with saturated fat `high`, and the rule
 `saturated_fat high avoid_for heart_disease` → `avoid` for heart disease.
