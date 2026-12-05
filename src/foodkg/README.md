@@ -13,7 +13,7 @@ repository root, then `import foodkg` works everywhere (on Colab see
 | [`schema.py`](schema.py) | id helpers (`dish_id`, `ing_id`, `level_id`, `allergen_id`, `cond_id`), `RELATIONS`, `CONDITIONS`, `ALLERGENS`, `edge_id()`, `in_gnn_graph()`, `validate_edge()`, column lists | 1 |
 | [`levels.py`](levels.py) | `NUTRIENTS`, `LEVELS`, `CUTOFFS`, `level_of()`, `sodium_to_salt()`, `sodium_mg_to_salt_g()`, `cutoff_sentences()` | 1 |
 | [`verdict.py`](verdict.py) | the verdict vocabulary, `condition_verdict()`, `allergen_verdict()`, `two_constraint_verdict()`, `normalize()`, `verdicts_match()` | 4 |
-| `llm.py` | *to write (Member 4, Thu Nov 26)*: the one LLM wrapper (Qwen2.5-7B 4-bit, temperature 0, batched, disk cache, JSON parsing with one retry) | 4 |
+| [`llm.py`](llm.py) | the one LLM wrapper: `generate()`, `generate_json(required_keys=...)` (one retry), `set_fake()` for tests, `unload()`; Qwen2.5-7B 4-bit, temperature 0, batched, disk cache without prompts | 4 |
 
 ```python
 from foodkg import schema, levels, verdict
