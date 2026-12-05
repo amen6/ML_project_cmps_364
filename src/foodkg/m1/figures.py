@@ -65,7 +65,10 @@ def macro_f1_table(entries: Iterable[Mapping]) -> pd.DataFrame:
                                  "std": float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0,
                                  "n_seeds": len(vals)})
     for ev in SETS:
-        withmf = [e for e in entries if e.get("eval") == ev and "most_frequent" in e]
+        # the majority class comes from each run's training labels: with FNDDS (the main
+        # setting) it differs from the Arab-only runs, so the line uses with-FNDDS runs only
+        withmf = [e for e in entries if e.get("eval") == ev and "most_frequent" in e
+                  and bool(e.get("with_fndds"))]
         for n in NUTRIENTS:
             vals = [_num(e["most_frequent"]["macro_f1"].get(n)) for e in withmf]
             vals = [v for v in vals if not math.isnan(v)]
@@ -80,6 +83,8 @@ def truth_levels(edges: pd.DataFrame, split: Mapping[str, Sequence[str]]) -> pd.
     tests = {schema.dish_id(s) for s in split["test"]}
     e = edges[(edges["relation"] == "has_level") & (edges["source"] == TEST_LABEL_SOURCE)
               & edges["head"].isin(tests) & (edges["status"] != "removed")]
+    if e.empty:
+        return pd.DataFrame(columns=["dish", "nutrient", "level"])
     parts = e["tail"].str.split(":", expand=True)
     return pd.DataFrame({"dish": e["head"].to_numpy(), "nutrient": parts[1].to_numpy(),
                          "level": parts[2].to_numpy()})

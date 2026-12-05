@@ -36,6 +36,20 @@ def test_single_class_and_unknown_evals_are_left_out():
     assert set(t["eval"]) == {"fndds_test", "arab_test"}  # no arab_cv yet, no calculator
 
 
+def test_most_frequent_line_ignores_arab_only_runs():
+    # an Arab-only run has its own majority class; listed first, it must not set the line
+    first = [entry("rgcn", False, 0, "arab_test", 0.3, mf=0.9)] + ENTRIES
+    t = figures.macro_f1_table(first).set_index(["eval", "nutrient", "label"])
+    assert t.loc[("arab_test", "fat", figures.MOST_FREQUENT), "mean"] == pytest.approx(0.2)
+
+
+def test_truth_levels_without_lu_edges_is_empty():
+    edges = pd.DataFrame({"head": ["dish:arab:hummus"], "relation": ["has_level"],
+                          "tail": ["level:fat:low"], "source": ["aub"], "status": ["verified"]})
+    t = figures.truth_levels(edges, {"train": [], "test": ["hummus"]})
+    assert t.empty and list(t.columns) == ["dish", "nutrient", "level"]
+
+
 def test_truth_levels_uses_lu_test_edges_only():
     edges = pd.DataFrame({
         "head": ["dish:arab:hummus", "dish:arab:hummus", "dish:arab:tabbouleh",
