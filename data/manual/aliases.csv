@@ -10,7 +10,6 @@ dish:arab:batata_mihshi,بطاطا محشية,ar
 dish:arab:batata_mihshi,Batata mihchi,translit
 dish:arab:batata_mihshi,Batata mahchi,translit
 dish:arab:batata_mihshi,بطاطا محشي,ar
-dish:arab:batata_mihshi,stuffed potatoes,en
 dish:arab:batata_mihshi,بطاطا محشيه,ar
 dish:arab:burghul_bi_banadoura,Burghul bi banadoura,translit
 dish:arab:burghul_bi_banadoura,برغل بالبندورة,ar
@@ -160,7 +159,6 @@ dish:arab:riz_aa_djej,Riz a dajaj,translit
 dish:arab:riz_aa_djej,Dajaj ma'ruz,translit
 dish:arab:riz_aa_djej,دجاج مع رز,ar
 dish:arab:riz_aa_djej,chicken and rice,en
-dish:arab:riz_aa_djej,chicken with rice,en
 dish:arab:riz_bi_lahmeh,Riz bi lahmeh,translit
 dish:arab:riz_bi_lahmeh,رز باللحمة,ar
 dish:arab:riz_bi_lahmeh,Riz b lahme,translit
@@ -171,7 +169,6 @@ dish:arab:sayadieh,Sayadieh,translit
 dish:arab:sayadieh,صيادية,ar
 dish:arab:sayadieh,Sayadia,translit
 dish:arab:sayadieh,sayadiyeh,en
-dish:arab:sayadieh,fish and rice,en
 dish:arab:sayadieh,صياديه,ar
 dish:arab:sayadieh,الصيادية,ar
 dish:arab:sayadieh,الصياديه,ar
@@ -261,7 +258,6 @@ dish:arab:safarjal_bi_ruz,Quince and rice,en
 dish:arab:ruz_mfalfal,Ruz mfalfal,translit
 dish:arab:ruz_mfalfal,رز مفلفل,ar
 dish:arab:ruz_mfalfal,Ruz mufalfal,translit
-dish:arab:ruz_mfalfal,Rice,en
 dish:arab:ruz_mfalfal,plain rice,en
 dish:arab:ruz_bi_halib,Ruz bi halib,translit
 dish:arab:ruz_bi_halib,رز بحليب,ar
@@ -335,7 +331,6 @@ dish:arab:salatet_malfouf,Salatet malfouf,translit
 dish:arab:salatet_malfouf,سلطة ملفوف,ar
 dish:arab:salatet_malfouf,سلطة الملفوف,ar
 dish:arab:salatet_malfouf,Salatat il malfouf,translit
-dish:arab:salatet_malfouf,Cabbage salad,en
 dish:arab:salatet_malfouf,سلطه ملفوف,ar
 dish:arab:salatet_malfouf,سلطه الملفوف,ar
 dish:arab:khiyar_bi_laban,Khiyar bi laban,translit
@@ -396,7 +391,6 @@ dish:arab:salatet_sabanekh,Salatet sabanekh,translit
 dish:arab:salatet_sabanekh,سلطة سبانخ,ar
 dish:arab:salatet_sabanekh,سلطة السبانخ,ar
 dish:arab:salatet_sabanekh,Salatat il sabanekh,translit
-dish:arab:salatet_sabanekh,Spinach salad,en
 dish:arab:salatet_sabanekh,سلطه سبانخ,ar
 dish:arab:salatet_sabanekh,سلطه السبانخ,ar
 dish:arab:salatet_banadoura_bi_basal,Salatet banadoura bi basal,translit
@@ -519,7 +513,6 @@ dish:arab:kibbet_batata,كبه البطاطا,ar
 dish:arab:ijeh,Ijeh,translit
 dish:arab:ijeh,عجة,ar
 dish:arab:ijeh,Ijee,translit
-dish:arab:ijeh,Omelet,en
 dish:arab:ijeh,eggah,en
 dish:arab:ijeh,عجه,ar
 dish:arab:ijeh,العجة,ar
@@ -591,7 +584,6 @@ dish:arab:znoud_el_banat_bi_bayd,Meat egg roll,en
 dish:arab:znoud_el_banat,Znoud el banat,translit
 dish:arab:znoud_el_banat,زنود البنات,ar
 dish:arab:znoud_el_banat,Znood il banat,translit
-dish:arab:znoud_el_banat,Meat loaf,en
 dish:arab:djej_mishwi,Djej mishwi,translit
 dish:arab:djej_mishwi,دجاج مشوي,ar
 dish:arab:djej_mishwi,Dajaj mishwi,translit
@@ -600,7 +592,6 @@ dish:arab:djej_mishwi,grilled chicken,en
 dish:arab:djej_mihshi,Djej mihshi,translit
 dish:arab:djej_mihshi,دجاج محشي,ar
 dish:arab:djej_mihshi,Dajaj mihshi,translit
-dish:arab:djej_mihshi,Stuffed chicken,en
 dish:arab:sambousek_bi_jibneh,Sambousek bi jibneh,translit
 dish:arab:sambousek_bi_jibneh,سمبوسك بالجبنة,ar
 dish:arab:sambousek_bi_jibneh,سمبوسك بجبن,ar
@@ -612,7 +603,6 @@ dish:arab:sambousek_bi_lahmeh,Sambousek bi lahmeh,translit
 dish:arab:sambousek_bi_lahmeh,سمبوسك باللحمة,ar
 dish:arab:sambousek_bi_lahmeh,سمبوسك بلحم,ar
 dish:arab:sambousek_bi_lahmeh,Sambousek b'lahm,translit
-dish:arab:sambousek_bi_lahmeh,Meat pie,en
 dish:arab:sambousek_bi_lahmeh,meat sambousek,en
 dish:arab:sambousek_bi_lahmeh,سمبوسك باللحمه,ar
 dish:arab:ghraybeh,Ghraybeh,translit

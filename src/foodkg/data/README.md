@@ -5,10 +5,10 @@ Sources and licences: [docs/DATASETS.md](../../../docs/DATASETS.md).
 
 | Module | State | Does | Owner | Used by |
 |---|---|---|---|---|
-| `usda.py` | constants written; loaders to write | nutrient numbers (fat 204, saturated fat 606, sugars 269, sodium 307, water 255), FNDDS counts; read SR Legacy + the ARS FNDDS ingredient values → `usda_foods` keyed by NDB number (D3, D4) | 1 | 01, extraction (USDA linking), calculator, node features |
+| `usda.py` | **written and tested** (`tests/test_usda.py`): `nutrient_nbr`, `read_sr_legacy`, `read_ars_ingredient_values`, `fndds_ingredient_codes`, `build_usda_foods` | nutrient numbers (fat 204, saturated fat 606, sugars 269, sodium 307, water 255), FNDDS counts; read SR Legacy + the ARS FNDDS ingredient values → `usda_foods` keyed by NDB number (D3, D4) | 1 | 01, extraction (USDA linking), calculator, node features |
 | `fndds.py` | **written and tested** (`tests/test_fndds.py`): `read_tables`, `ingredient_lists`, `food_levels`, `exclusions`, `split`, `sample_train`, `build` | read FNDDS 2021–2023 (`food`, `survey_fndds_food`, `input_food`, `food_nutrient`, `nutrient`, `wweia_food_category`); ingredients from `input_food.sr_code`, expanding FNDDS "as ingredient" codes with `calc.expand`; levels from the food's own values; drops and split (D16) | 2 | 02 |
 | `calc.py` | **written and tested** (`tests/test_calc.py`) | the recipe calculator: `Line`, `expand` (sub-recipes), `per_100g` (dry-matter water correction, 5% missing rule, salt from sodium), `fat_check` (D9) | 1 | 03b |
-| `arab.py` | to write | `dishes()`, `split()`, `published()`, `label_values(calc_values)` (each dish's labels by `label_source`: LU for test dishes; book fat + `calc_values` for training dishes; never a `calculator_only` row), `check_recipes(arab_recipes)` | 1 | almost everything |
+| `arab.py` | **written and tested** (`tests/test_arab.py`) | `dishes()`, `book()`, `split()`, `published()`, `label_values(calc_values)` (one row per dish: `fat, saturated_fat, sugars, salt` and `<nutrient>_source` by `label_source`: LU for test dishes, salt from sodium; book fat + `calc_values` label rows for training dishes; never a `calculator_only` row, and a `calc_values` label row for a test dish raises), `check_recipes(arab_recipes)` (list of problems, `[]` = ready) | 1 | almost everything |
 
 ## Watch out
 
@@ -26,4 +26,4 @@ Sources and licences: [docs/DATASETS.md](../../../docs/DATASETS.md).
   `schema.allergen_id`, which raise). The cross-file checks are already in
   `tests/test_manual_data.py`.
 
-Tests to add: `tests/test_usda.py` on a 5-row fixture.
+Tests: `tests/test_usda.py` and `tests/test_fndds.py` (small fixtures, no real data).
