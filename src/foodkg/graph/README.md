@@ -5,7 +5,7 @@ One graph, stored as two CSV files (`nodes`, `edges`), read three ways by three 
 | Planned module | Does | Owner |
 |---|---|---|
 | `build.py` | combine the manual CSVs, extraction, USDA, calculator values and FNDDS into `nodes.csv` and `edges.csv` (script 04); dish levels by `label_source`, never from a `calculator_only` row. Every row passes `schema.validate_edge` | 1 |
-| `io.py` | `load_graph(version="v0" / "repaired" / "toy", drop_removed=True)` → a `Graph` (nodes and edges frames, `out()`, `into()`, `name()`, `to_networkx()`); the one loader everyone uses | 1 |
+| `io.py` | **written and tested** (`tests/test_io.py`): `load_graph(version="v0" / "repaired" / "toy", drop_removed=True)` → a `Graph` (nodes frame indexed by `node_id`, edges frame with float `confidence`; `out()`, `into()`, `name()`, `to_networkx()`); the one loader everyone uses | 1 |
 | `passages.py` | the text RAG passages from the same inputs as the graph (script 04, phase 2) | 1 |
 | `to_pyg.py` | build the PyTorch Geometric graph for M1: only edges where `schema.in_gnn_graph()` is true, plus reverse edges (6 relation types); dish levels become **labels with masks**, never edges | 2 |
 | `paths.py` (done) | `candidate_paths(graph, entities, max_hops=3, cap=300)`: every schema path of up to 3 hops from the linked dish (7 shapes, removed edges skipped, predicted ones marked), each as a sentence that keeps its edge ids (the *path* object in DATA_CONTRACTS §9); `gold_paths(graph, q)`: the paths that decide a question's reference (used for M2 training questions and the test questions' `gold_edge_ids`); `reference(graph, q)` gives the verdict with them. Tests: `tests/test_paths.py` | 3 |
