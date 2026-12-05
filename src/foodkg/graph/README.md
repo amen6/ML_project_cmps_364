@@ -4,7 +4,7 @@ One graph, stored as two CSV files (`nodes`, `edges`), read three ways by three 
 
 | Planned module | Does | Owner |
 |---|---|---|
-| `build.py` | combine the manual CSVs, extraction, USDA, calculator values and FNDDS into `nodes.csv` and `edges.csv` (script 04); dish levels by `label_source`, never from a `calculator_only` row. Every row passes `schema.validate_edge` | 1 |
+| `build.py` (written by Jouni for Jad, help PR; tests `tests/test_build.py`) | `build(Inputs)` → nodes, edges, graph_stats, skipped: builds what its inputs allow (partial graph, J15) and says what it skipped; combine the manual CSVs, extraction, USDA, calculator values and FNDDS into `nodes.csv` and `edges.csv` (script 04); dish levels by `label_source`, never from a `calculator_only` row. Every row passes `schema.validate_edge` | 1 |
 | `io.py` | **written and tested** (`tests/test_io.py`): `load_graph(version="v0" / "repaired" / "toy", drop_removed=True)` → a `Graph` (nodes frame indexed by `node_id`, edges frame with float `confidence`; `out()`, `into()`, `name()`, `to_networkx()`); the one loader everyone uses | 1 |
 | `passages.py` | the text RAG passages from the same inputs as the graph (script 04, phase 2) | 1 |
 | `to_pyg.py` (done) | `build(graph, features, split, fndds_dishes, cfg, hide_edges=, hide_label_dishes=, drop_fndds=)` → `M1Data`; `arab_test_labels(graph, split, m1)` for metrics only. Tests: `tests/test_to_pyg.py`. Builds the PyTorch Geometric graph for M1: only edges where `schema.in_gnn_graph()` is true, plus reverse edges (6 relation types); dish levels become **labels with masks**, never edges | 2 |
