@@ -9,7 +9,7 @@ python scripts/06_train_m1.py --model rgcn --mode main --seed 0
 python scripts/11_run_systems.py --system ours --seed 0
 ```
 
-Every script except 00 is a **stub** right now: its docstring says exactly what it reads,
+Scripts 00 and 01 are written; every other script is a **stub** right now: its docstring says exactly what it reads,
 writes and must watch out for; its owner replaces the body of `main()` following their
 playbook ([docs/members/](../docs/members/README.md)). Script 03b's
 calculation is already written and tested in `src/foodkg/data/calc.py`; only the wiring is left. Run any script with

@@ -1,16 +1,16 @@
 """04: Build the knowledge graph: write nodes.csv and edges.csv (graph v0).
 
-Owner: Member 1. Due: Gate 1 (Sun Nov 29: graph v0).
-Status: STUB. Replace the body of main(); keep the docstring up to date.
+Owner: Member 1. Due: Gate 1 (Sun Nov 29: graph v0). Logic: src/foodkg/graph/build.py.
 
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):
-    arab_dishes, arab_dish_nutrients, allergen_map, rules, split  (data/manual)
+    arab_dishes, arab_dish_nutrients, allergen_map, rules, split, aliases (Arabic names of
+    allergen and condition nodes)  (data/manual)
     arab_extracted, usda_links, usda_foods, calc_values, fndds_dishes
 Outputs:
     nodes        node_id, type, name, name_ar
     edges        the 10 columns in foodkg.schema.EDGE_COLUMNS
     graph_stats  counts by node type and by relation x source x status (committed)
-    passages     text RAG passages (phase 2; docs/DATA_CONTRACTS.md section 4)
+    passages     text RAG passages (phase 2; docs/DATA_CONTRACTS.md section 4): not written yet
 Notes:
   * Ids from foodkg.schema only; edge_id = schema.edge_id(head, relation, tail, source).
   * Dish levels (docs/DATA_CONTRACTS.md §5):
@@ -26,7 +26,9 @@ Notes:
   * Run schema.validate_edge on every row before writing; stop on any problem.
   * Builds what its inputs allow and says what it skipped: with only fndds_dishes and
     usda_foods it writes the FNDDS part (the partial graph of Sat Nov 28).
-  * Also writes graph_stats (results/graph/graph_stats.json) and, from phase 2, passages.
+  * Also writes graph_stats (results/graph/graph_stats.json); unlinked_mentions is null until
+    usda_links exists. Every missing input is listed at the end (PARTIAL GRAPH: ...).
+  * Stops if an ingredient of an Arab dish has no allergen_map row (J18).
   * The walking skeleton uses tests/fixtures/toy_graph/ (foodkg.graph.io.load_graph('toy')).
 
 Run from the repository root:
@@ -35,13 +37,69 @@ Details: scripts/README.md and docs/DATA_CONTRACTS.md.
 """
 
 import argparse
+import json
+import random
+
+import numpy as np
+import pandas as pd
+
+from foodkg.config import path
+from foodkg.data import arab
+from foodkg.graph import build
+
+
+def _csv(name: str, **kw) -> pd.DataFrame | None:
+    file = path(name)
+    if not file.exists():
+        print(f"{name}: not there ({file})")
+        return None
+    df = pd.read_csv(file, encoding="utf-8", **kw)
+    print(f"{name}: {len(df)} rows")
+    return df
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    raise NotImplementedError(f"04_build_graph is not written yet: {args}")
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+
+    text = {"dtype": str, "keep_default_na": False}
+    fndds = None
+    if path("fndds_dishes").exists():
+        fndds = pd.read_parquet(path("fndds_dishes"))
+        print(f"fndds_dishes: {len(fndds)} rows")
+    else:
+        print(f"fndds_dishes: not there ({path('fndds_dishes')})")
+    extracted = None
+    if path("arab_extracted").exists():
+        extracted = build.read_extracted(path("arab_extracted"))
+        print(f"arab_extracted: {len(extracted)} recipes")
+    else:
+        print(f"arab_extracted: not there ({path('arab_extracted')})")
+    inp = build.Inputs(
+        dishes=arab.dishes(), nutrients=arab.published(), splits=arab.split(),
+        usda_foods=_csv("usda_foods"), fndds_dishes=fndds, extracted=extracted,
+        usda_links=_csv("usda_links", **text), calc_values=_csv("calc_values", **text),
+        allergen_map=_csv("allergen_map", **text), rules=_csv("rules", **text),
+        aliases=_csv("aliases", **text),
+    )
+    nodes, edges, stats, skipped = build.build(inp)
+
+    nodes.to_csv(path("nodes", mkdir=True), index=False, encoding="utf-8")
+    edges.to_csv(path("edges", mkdir=True), index=False, encoding="utf-8")
+    stats_file = path("graph_stats", mkdir=True)
+    stats_file.write_text(json.dumps(stats, indent=1, ensure_ascii=False) + "\n",
+                          encoding="utf-8")
+    print(f"wrote {path('nodes')}: {len(nodes)} rows {stats['nodes']}")
+    print(f"wrote {path('edges')}: {len(edges)} rows")
+    for rel, by_source in stats["edges"].items():
+        print(f"  {rel}: {by_source}")
+    print(f"wrote {stats_file}; unlinked mentions {stats['unlinked_mentions']}; "
+          f"Arab dishes without contains: {len(stats['arab_dishes_without_contains'])}")
+    if skipped:
+        print("PARTIAL GRAPH (playbook J15): " + "; ".join(skipped))
 
 
 if __name__ == "__main__":
