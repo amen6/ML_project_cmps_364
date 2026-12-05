@@ -25,6 +25,7 @@ calculation is already written and tested in `src/foodkg/data/calc.py`; only the
 | 04 | `04_build_graph.py` | 1 | manual CSVs, `split`, 01–03b outputs | `nodes`, `edges`, `graph_stats`, `passages` (phase 2) | gate 1 |
 | 05 | `05_node_features.py` | 2 | `nodes`, `usda_foods` | `node_features` | gate 1 |
 | 06 | `06_train_m1.py` | 2 | `nodes`, `edges`, `node_features`, `split` | `m1_model`, `m1_node_embeddings`, `m1_cv_dir`, `m1_*_json` | gates 1–3 |
+| 06b | `06b_m1_figures.py` | 2 | `m1_levels_json`, `m1_level_predictions`, `edges`, `split` | `figures_dir`: `m1_macro_f1.png`, `m1_confusion.png` | gate 3 |
 | 07 | `07_detect_repair.py` | 2 | `edges`, CV runs, main seed 0 | `m1_triple_scores`, `edges_repaired`, `m1_level_predictions` | gates 2–3 |
 | 08 | `08_gen_m2_data.py` | 3 | graph, `split`, `aliases`, `rules` | `m2_train`, `m2_val` | gate 2 |
 | 09 | `09_train_m2.py` | 3 | `m2_train`, `m2_val`, `m1_node_embeddings` (seed 0) | `m2_encoder`, `m2_fusion` | gates 2–3 |

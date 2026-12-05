@@ -16,10 +16,11 @@ Settings: [`configs/m1.yaml`](../../../configs/m1.yaml).
 | `train.py` (done) | training loop: Adam, class-weighted cross-entropy per nutrient with missing labels masked, Arab dishes ~20% of the level loss, 5 random-ingredient negatives per edge, early stopping on validation macro-F1, checkpoint every 10 epochs, `--resume` |
 | `metrics.py` (done) | accuracy and macro-F1 per nutrient (over the classes present), class counts, filtered MRR and Hits@10, AUC |
 | `grid.py` (done) | G8: the 8 settings of `grid` in `m1.yaml` (hidden × layers × lr), seed 0, picked by **validation** macro-F1 (ties: first in grid order); writes `hidden`, `layers`, `lr` into `m1.yaml` and prints the `docs/DECISIONS.md` row; tests in `tests/test_m1_grid.py` |
+| `figures.py` (done) | G17: the two RQ1 figures (`m1_macro_f1.png`: per-nutrient macro-F1 of each model on the three level sets, mean ± SD over seeds, most-frequent as a dashed line; `m1_confusion.png`: M1 `main_seed0` on the 30 test dishes, fat and salt) into `figures_dir`, PNG under 300 KB; matplotlib is imported only inside the plot functions; tests in `tests/test_m1_figures.py` |
 | `repair.py` (done) | threshold = best F1 on corruptions; mark low triples `removed`; add strong replacements (`predicted`) and top missing ingredients (`may_contain`); write predicted levels |
 
 Scripts: `05_node_features.py`, `06_train_m1.py`, `07_detect_repair.py`.
-Tests: `tests/test_to_pyg.py`, `tests/test_m1_train.py`, `tests/test_m1_metrics.py`, `tests/test_m1_folds.py`, `tests/test_m1_repair.py`, `tests/test_m1_grid.py` (toy graph via `tests/m1_toy.py`).
+Tests: `tests/test_to_pyg.py`, `tests/test_m1_train.py`, `tests/test_m1_metrics.py`, `tests/test_m1_folds.py`, `tests/test_m1_repair.py`, `tests/test_m1_grid.py`, `tests/test_m1_figures.py` (toy graph via `tests/m1_toy.py`).
 
 ## Runs you will make
 
@@ -30,6 +31,7 @@ Tests: `tests/test_to_pyg.py`, `tests/test_m1_train.py`, `tests/test_m1_metrics.
 | main | `06_train_m1.py --mode main --seed k` (k = 0, 1, 2) | levels on the 30 test dishes and the FNDDS hold-out, link prediction, **the embeddings M2 uses (seed 0)**, the system's predicted levels |
 | CV | `06_train_m1.py --mode cv --fold f` (f = 0..4) | out-of-fold triple scores (error detection) and cross-validated levels over the 71 training dishes |
 | Arab only | `06_train_m1.py --mode arab_only` | "how much does FNDDS help?" |
+| figures | `06b_m1_figures.py` | G17: the two RQ1 figures (after the final 06 runs; commit `results/figures/`) |
 
 ## Watch out (leakage, docs/LEAKAGE.md)
 
