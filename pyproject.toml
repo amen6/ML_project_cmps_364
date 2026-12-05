@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-gnn = ["torch", "torch_geometric"]                     # Member 2 (M1)
+gnn = ["torch", "torch_geometric", "matplotlib"]       # Member 2 (M1; matplotlib: RQ1 figures, G17)
 llm = [                                                 # Members 1, 3, 4 (LLM, M2, systems)
     "torch",
     "transformers",
