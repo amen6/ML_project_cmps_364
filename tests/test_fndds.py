@@ -97,6 +97,28 @@ def test_food_levels(raw):
     assert lv.loc[RICE].tolist() == ["low", "low", "low", "low"]  # 100 mg sodium -> 0.25 g salt
 
 
+def test_food_levels_when_nutrient_id_holds_the_number(raw):
+    """The real FNDDS 2021-2023 CSV keys food_nutrient.nutrient_id by nutrient_nbr (204)."""
+    file = next(raw.rglob("food_nutrient.csv"))
+    fn = pd.read_csv(file)
+    fn["nutrient_id"] = fn["nutrient_id"].map({1004: 204, 1258: 606, 2000: 269, 1093: 307})
+    fn.to_csv(file, index=False)
+    t = fndds.read_tables(raw, log=lambda s: None)
+    lv = fndds.food_levels(t, log=lambda s: None).set_index("food_code")
+    assert lv.loc[RICE].tolist() == ["low", "low", "low", "low"]
+    assert lv.loc[CASSEROLE, "salt_level"] == "high"
+
+
+def test_food_levels_unmatched_values_raise(raw):
+    file = next(raw.rglob("food_nutrient.csv"))
+    fn = pd.read_csv(file)
+    fn.loc[fn["nutrient_id"] == 1004, "nutrient_id"] = 1008  # fat missing: neither key complete
+    fn.to_csv(file, index=False)
+    t = fndds.read_tables(raw, log=lambda s: None)
+    with pytest.raises(ValueError):
+        fndds.food_levels(t, log=lambda s: None)
+
+
 def test_build_drops_and_columns(raw):
     dishes, excluded = fndds.build(raw, USDA, ALIASES, DISHES, CFG, log=lambda s: None)
     assert list(dishes.columns) == list(fndds.DISH_COLUMNS)
