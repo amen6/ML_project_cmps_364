@@ -108,3 +108,16 @@ def test_real_error_counts():
     assert (c["n_wrong"], c["n_correct"], c["caught"], c["false_alarms"]) == (2, 1, 1, 1)
     assert c["fixed"] is None
     assert c["removed_wrong"][0]["replacement"] == "ing:900004"
+
+
+def test_replacement_never_re_adds_a_removed_ingredient():
+    g = toy_graph()
+    # both tabbouleh triples low: bulgur (900001) and parsley (900002) are removed
+    ts = pd.DataFrame({"edge_id": ["e_0992c9e25c62", "e_a1145380b82a"], "fold": [0, 1],
+                       "score": [0.1, 0.1]})
+    cands = {("dish:arab:tabbouleh", "ing:900001"): ["ing:900002", "ing:900004"]}
+    _, removed, repl = repair.repair(g.edges, ts, 0.5, cands,
+                                     lambda f, d, i: np.array([0.99] * len(i)),
+                                     set(g.nodes.index))
+    assert len(removed) == 2
+    assert list(repl["tail"]) == ["ing:900004"]  # never parsley, which M1 just removed

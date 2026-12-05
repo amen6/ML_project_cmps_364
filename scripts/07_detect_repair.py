@@ -59,7 +59,8 @@ def main() -> None:
 
     cfg = load_config("m1")
     k, split_seed = int(cfg["cv_folds"]), int(cfg["split_seed"])
-    graph = load_graph(args.graph)
+    graph = load_graph(args.graph)  # live rows: what 06 trained and scored on
+    all_edges = load_graph(args.graph, drop_removed=False).edges  # every row, for the output
     feats = torch.load(path("node_features"), weights_only=False)
     split = json.loads(path("split").read_text(encoding="utf-8"))
     fndds = None
@@ -103,7 +104,7 @@ def main() -> None:
     main_m1 = to_pyg.build(graph, feats, split, fndds, cfg)
     usda_links = pd.read_csv(path("usda_links"), dtype=str, keep_default_na=False)
     cands = repair.link_candidates(usda_links, split)
-    edges, removed, replaced = repair.repair(graph.edges, ts, tau, cands, fold_score,
+    edges, removed, replaced = repair.repair(all_edges, ts, tau, cands, fold_score,
                                              set(main_m1.index))
     print(f"removed: {len(removed)} triples; replaced: {len(replaced)}")
 
@@ -125,7 +126,7 @@ def main() -> None:
         raise SystemExit(f"duplicated edge ids: {dup}")
     file = path("edges_repaired", mkdir=True)
     out.to_csv(file, index=False, encoding="utf-8")
-    print(f"wrote {file}: {len(out)} rows ({len(graph.edges)} from edges, {len(replaced)} "
+    print(f"wrote {file}: {len(out)} rows ({len(all_edges)} from edges, {len(replaced)} "
           f"replacements, {len(mc)} may_contain; {int((out['status'] == 'removed').sum())} "
           "removed)")
 

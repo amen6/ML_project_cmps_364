@@ -175,12 +175,15 @@ def run(
              "best_state": None, "losses": []}
     ckpt = Path(out_dir) / "model.pt" if out_dir is not None else None
     if resume and ckpt is not None and ckpt.exists():
-        saved = torch.load(ckpt, map_location=dev, weights_only=False)
+        # load on the CPU: RNG states must stay CPU ByteTensors (weights are copied to dev)
+        saved = torch.load(ckpt, map_location="cpu", weights_only=False)
         net.load_state_dict(saved["state_dict"])
         opt.load_state_dict(saved["optimizer"])
         state.update(saved["early_stopping"])
-        torch.set_rng_state(saved["rng"]["torch"])
-        gen.set_state(saved["rng"]["gen"])
+        torch.set_rng_state(saved["rng"]["torch"].cpu())
+        gen.set_state(saved["rng"]["gen"].cpu())
+        if saved["rng"].get("cuda") is not None and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all([s.cpu() for s in saved["rng"]["cuda"]])
         log(f"resumed from {ckpt} after epoch {state['epoch']}")
 
     def save() -> None:
@@ -191,7 +194,9 @@ def run(
         torch.save({"state_dict": net.state_dict(), "optimizer": opt.state_dict(),
                     "best_state_dict": state["best_state"], "epoch": state["epoch"],
                     "config": dict(cfg), "model": model, "early_stopping": state,
-                    "rng": {"torch": torch.get_rng_state(), "gen": gen.get_state()}}, ckpt)
+                    "rng": {"torch": torch.get_rng_state(), "gen": gen.get_state(),
+                            "cuda": torch.cuda.get_rng_state_all()
+                            if torch.cuda.is_available() else None}}, ckpt)
 
     for epoch in range(state["epoch"] + 1, epochs):
         if state.get("stopped"):

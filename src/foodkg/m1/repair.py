@@ -8,7 +8,8 @@
 3. **Replacement**: for a removed triple, the mention's other USDA candidates
    (``usda_links.candidates`` of the same dish and ingredient; a training dish's ``book:`` links
    and a test dish's ``lu:`` links only, rule 17) are scored by the same fold model; the best
-   one >= tau, not already in the dish, is added as ``contains``, ``source = m1``,
+   one >= tau, not in any of the dish's contains rows (removed ones included), is added as
+   ``contains``, ``source = m1``,
    ``status = predicted``, evidence = the original evidence.
 4. **may_contain**: with the main seed-0 model, for each Arab dish, the allergen-bearing
    ingredients (those with an ``in_group`` edge) it does not list (removed rows included) are
@@ -109,8 +110,9 @@ def repair(
     removed_mask = out["edge_id"].isin(low.index)
     out.loc[removed_mask, "status"] = "removed"
     removed = out[removed_mask]
-    kept = out[(out["relation"] == "contains") & (out["status"] != "removed")]
-    has = kept.groupby("head")["tail"].agg(set).to_dict()
+    # every contains row, removed ones included: a replacement never re-adds a removed triple
+    rows_c = out[out["relation"] == "contains"]
+    has = rows_c.groupby("head")["tail"].agg(set).to_dict()
     new_rows = []
     for edge, dish, tail, evidence, split in zip(removed["edge_id"], removed["head"],
                                                  removed["tail"], removed["evidence"],

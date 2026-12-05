@@ -73,8 +73,10 @@ def calculator_levels(calc_values: pd.DataFrame) -> dict[str, list[int]]:
         values = {"fat": r["fat"], "saturated_fat": r["saturated_fat"], "sugars": r["sugars"],
                   "salt": levels.sodium_mg_to_salt_g(_num(r["sodium_mg"]))}
         lv = [levels.level_of(n, _num(values[n])) for n in levels.NUTRIENTS]
-        out[schema.dish_id(r["dish_slug"])] = [-1 if x is None else levels.LEVELS.index(x)
-                                              for x in lv]
+        dish = schema.dish_id(r["dish_slug"])
+        if dish in out:
+            raise ValueError(f"calc_values has two calculator_only rows for {dish}")
+        out[dish] = [-1 if x is None else levels.LEVELS.index(x) for x in lv]
     return out
 
 

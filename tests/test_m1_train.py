@@ -94,3 +94,13 @@ def test_calculator_levels_only_calculator_only_rows():
     assert set(out) == {"dish:arab:hummus", "dish:arab:falafel"}  # label rows never used
     assert out["dish:arab:hummus"] == [1, 0, 0, 2]  # 700 mg sodium -> 1.75 g salt: high
     assert out["dish:arab:falafel"] == [-1, 2, 2, -1]  # empty value -> no level, never a guess
+
+
+def test_calculator_levels_two_rows_for_one_dish_is_an_error():
+    from foodkg.m1 import baselines
+
+    calc = pd.DataFrame({"dish_slug": ["hummus", "hummus"], "use": ["calculator_only"] * 2,
+                         "fat": ["1", "2"], "saturated_fat": ["1", "1"], "sugars": ["1", "1"],
+                         "sodium_mg": ["1", "1"]})
+    with pytest.raises(ValueError):
+        baselines.calculator_levels(calc)

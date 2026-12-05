@@ -200,7 +200,7 @@ def _run_links(args, cfg, graph, feats, split, fndds) -> None:
           f"{r['hits@10']:.4f}; wrote {path('m1_links_json')}")
 
 
-def _run_calculator(args, single, graph, split, m1) -> None:
+def _run_calculator(args, single, graph, split, m1, with_fndds) -> None:
     """G13: calculator levels of the 20 test dishes with a book recipe vs their LU levels, next
     to M1 (main_seed0 predictions) and most-frequent on exactly the same cells."""
     calc = baselines.calculator_levels(
@@ -226,7 +226,8 @@ def _run_calculator(args, single, graph, split, m1) -> None:
     if "rgcn" not in models:
         print("WARNING: no main_seed0 predictions for these dishes: run --mode main --seed 0")
     for model, y_pred in models.items():
-        entry = _level_entry(model, True, args.seed, "calculator", y_true, y_pred, y_mf, single)
+        entry = _level_entry(model, with_fndds, args.seed, "calculator", y_true, y_pred, y_mf,
+                             single)
         entry.update(n_dishes=len(dishes), cells_without_calculator_value=no_value)
         train.upsert_json(path("m1_levels_json"), entry, LEVEL_KEY)
     print(f"wrote {path('m1_levels_json')} (eval calculator: {', '.join(models)})")
@@ -272,6 +273,8 @@ def main() -> None:
     graph = load_graph(args.graph)
     feats = torch.load(path("node_features"), weights_only=False)
     split = json.loads(path("split").read_text(encoding="utf-8"))
+    if args.model == "calculator" and args.mode != "main":
+        raise SystemExit("--model calculator runs with --mode main only")
     fndds = None
     if args.mode != "arab_only" and path("fndds_dishes").exists():
         fndds = pd.read_parquet(path("fndds_dishes"), columns=["food_code", "split"])
@@ -283,7 +286,7 @@ def main() -> None:
         return
     m1 = to_pyg.build(graph, feats, split, fndds, cfg, drop_fndds=args.mode == "arab_only")
     if args.model == "calculator":
-        _run_calculator(args, single, graph, split, m1)
+        _run_calculator(args, single, graph, split, m1, fndds is not None)
         return
     if args.mode == "grid":
         _run_grid(args, cfg, m1)
@@ -308,7 +311,7 @@ def main() -> None:
         pred = res["probs"].argmax(-1)
         out_file = path("m1_levels_json")
         for name, (rows, labels) in _eval_sets(graph, split, m1, args.mode).items():
-            entry = _level_entry(args.model, args.mode != "arab_only", args.seed, name,
+            entry = _level_entry(args.model, fndds is not None, args.seed, name,
                                  labels.numpy(), pred[rows].numpy(),
                                  majority.expand(len(rows), -1).numpy(), single)
             train.upsert_json(out_file, entry, LEVEL_KEY)

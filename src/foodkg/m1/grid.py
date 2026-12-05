@@ -44,10 +44,10 @@ def run_grid(
     """Train every setting with ``train_fn(cfg_with_setting, out_dir)`` (out_dir =
     ``root/<setting_name>``, or None) and return one row per setting: the setting plus
     ``best_val_macro_f1``, ``best_epoch`` and ``epochs_run`` from train.run's result."""
-    rows = []
-    for s in settings(cfg["grid"]):
+    rows, todo = [], settings(cfg["grid"])
+    for s in todo:
         name = setting_name(s)
-        log(f"grid {len(rows) + 1}/{2 ** len(KEYS)}: {name}")
+        log(f"grid {len(rows) + 1}/{len(todo)}: {name}")
         res = train_fn({**cfg, **s}, None if root is None else Path(root) / name)
         if res.get("best_val_macro_f1") is None:
             raise ValueError(f"{name}: no validation macro-F1 (no validation labels?)")
