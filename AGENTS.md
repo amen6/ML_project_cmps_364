@@ -99,6 +99,9 @@ Do this every session, in order, and never skip a step:
    (N = the member number) if `gh` works; a closed issue is a finished task. Also look at what
    exists: merged code on `main`, files on Drive (`python scripts/00_check_env.py`). If you
    cannot tell, ask the human once: "Which of tasks X1–X5 are done?"
+   Then read the **Later decisions** table in [docs/DECISIONS.md](docs/DECISIONS.md): every row
+   that says **on behalf of <your member>** is work someone else did in their place. Tell the
+   human about each new one first and do the follow-up the row names (often a `git pull`).
 3. **Catch up before today.** Get today's date (`date`). Every playbook task has a day. List
    **every unfinished task dated today or earlier**, oldest first: missed days come first,
    then today's. A missed hand-off is urgent: say who is waiting for it (the playbook's
