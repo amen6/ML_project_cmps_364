@@ -10,7 +10,7 @@ usda_features: [fat, saturated_fat, sugars, salt] # [plan] per 100 g, log1p-scal
 
 # ---- encoder ----
 hidden: 128          # [plan]
-layers: 2            # [plan] RGCNConv layers
+layers: 1            # [plan] RGCNConv layers
 dropout: 0.2         # [plan]
 num_relations: 6     # [plan] contains, has_level (ingredient), in_group + their reverses
 
