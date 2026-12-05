@@ -35,6 +35,11 @@ Notes:
     ingredient nodes with the dish's other true ingredients filtered out: filtered MRR and
     Hits@10 in m1_links_json ({"model", "with_fndds", "seed", "eval": "arab_links", "mrr",
     "hits@10", "n_held_out", "n_candidates"}). Checkpoints in m1_dir/<model>_links/.
+  * --mode grid (rgcn, seed 0; G8, src/foodkg/m1/grid.py): trains the 8 settings of m1.yaml
+    grid (hidden x layers x lr) on the main graph, picks the best VALIDATION macro-F1 (rule 11;
+    ties: first in grid order), writes hidden, layers and lr into configs/m1.yaml (commit it)
+    and prints the row for docs/DECISIONS.md. Runs in m1_dir/rgcn_grid/<setting>/, the table in
+    m1_dir/rgcn_grid/grid.json; --resume skips the epochs already done. Run it BEFORE main.
     --model distmult in the other modes trains the link head alone (no level results).
   * --model calculator (G13; needs calc_values, and the main seed-0 run for M1's numbers): the
     calculator_only rows of calc_values -> levels (salt from sodium) vs the LU levels of the
@@ -47,6 +52,7 @@ Notes:
   * Checkpoint to Drive every 10 epochs; --resume continues from the last one.
 
 Run from the repository root:
+    python scripts/06_train_m1.py --mode grid --seed 0                   # G8, before main
     python scripts/06_train_m1.py --model rgcn --mode main --seed 0
     for k in 0 1 2 3 4; do python scripts/06_train_m1.py --mode cv --fold $k --seed 0; done
     python scripts/06_train_m1.py --model rgcn --mode links --seed 0     # and --model distmult
@@ -54,6 +60,7 @@ Details: scripts/README.md, src/foodkg/m1/README.md and docs/DATA_CONTRACTS.md.
 """
 
 import argparse
+import datetime
 import json
 
 import numpy as np
@@ -61,10 +68,10 @@ import pandas as pd
 import torch
 
 from foodkg import schema
-from foodkg.config import load_config, path
+from foodkg.config import CONFIG_DIR, load_config, path
 from foodkg.graph import to_pyg
 from foodkg.levels import LEVELS, NUTRIENTS
-from foodkg.m1 import baselines, folds, train
+from foodkg.m1 import baselines, folds, grid, train
 from foodkg.m1.metrics import level_metrics, majority_classes
 
 LEVEL_KEY = ("model", "with_fndds", "seed", "eval")
@@ -225,6 +232,24 @@ def _run_calculator(args, single, graph, split, m1) -> None:
     print(f"wrote {path('m1_levels_json')} (eval calculator: {', '.join(models)})")
 
 
+def _run_grid(args, cfg, m1) -> None:
+    """G8: the 8 settings on validation macro-F1; the best goes into m1.yaml."""
+    if args.model != "rgcn" or args.seed != 0:
+        raise SystemExit("--mode grid runs --model rgcn --seed 0 (playbook G8)")
+    root = path("m1_dir", seed=args.seed) / "rgcn_grid"
+    rows = grid.run_grid(
+        cfg, lambda c, out: train.run(c, m1, model="rgcn", seed=args.seed, out_dir=out,
+                                      resume=args.resume), root)
+    best = grid.pick(rows)
+    grid.write_log(root / "grid.json", rows, best, args.seed)
+    grid.write_choice(CONFIG_DIR / "m1.yaml", best)
+    print(f"wrote {root / 'grid.json'}: {len(rows)} settings")
+    print(f"chosen {grid.setting_name(best)} (val macro-F1 {best['best_val_macro_f1']:.4f}); "
+          "written to configs/m1.yaml (hidden, layers, lr): commit it")
+    print("row for docs/DECISIONS.md (Later decisions):")
+    print(grid.decisions_row(rows, best, datetime.date.today().isoformat()))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=0)
@@ -232,7 +257,8 @@ def main() -> None:
         "--model", choices=["rgcn", "mlp", "distmult", "most_frequent", "calculator"],
         default="rgcn",
     )
-    parser.add_argument("--mode", choices=["main", "cv", "arab_only", "links"], default="main")
+    parser.add_argument("--mode", choices=["main", "cv", "arab_only", "links", "grid"],
+                        default="main")
     parser.add_argument("--fold", type=int, default=None, help="CV fold 0-4 (with --mode cv)")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--graph", default="v0", help="graph version for load_graph")
@@ -258,6 +284,9 @@ def main() -> None:
     m1 = to_pyg.build(graph, feats, split, fndds, cfg, drop_fndds=args.mode == "arab_only")
     if args.model == "calculator":
         _run_calculator(args, single, graph, split, m1)
+        return
+    if args.mode == "grid":
+        _run_grid(args, cfg, m1)
         return
     types = torch.bincount(m1.data.edge_type, minlength=len(to_pyg.REL)).tolist()
     per_type = dict(zip(to_pyg.REL, types, strict=True))
