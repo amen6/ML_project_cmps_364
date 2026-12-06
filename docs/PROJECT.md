@@ -98,7 +98,8 @@ Six edge types (exact formats in [DATA_CONTRACTS.md](DATA_CONTRACTS.md)):
 *Plain-language version.* Think of each ingredient as a person in a small town. Each person
 starts with a name tag (a text embedding of its name, plus its USDA nutrients). In each round
 of "message passing", every dish listens to its ingredients, and every ingredient listens to
-the dishes it appears in and to its nutrient levels. After two rounds, a dish's vector
+the dishes it appears in and to its nutrient levels. After one round (the grid chose one
+layer, [D31](DECISIONS.md)), a dish's vector
 summarises "what kind of food this is" from its ingredients. A small classifier then reads
 that vector and says low / medium / high for each nutrient.
 
