@@ -48,6 +48,6 @@ link_holdout_fraction: 0.2 # [plan] of Arab "contains" edges, removed with their
 cv_folds: 5                # [plan] error detection (out-of-fold, all Arab triples) + CV levels
                            #        (folds over the 71 training dishes only; D15)
 corruption_fraction: 0.1   # [plan] swap 10% of ingredients (random and similar) to make corruptions
-repair_threshold: null     # [plan] chosen to maximize F1 on the corruptions; filled in by 07
+repair_threshold: 0.074089     # [plan] chosen to maximize F1 on the corruptions; filled in by 07
 may_contain_top_k: 1       # [ours] at most this many may_contain edges per Arab dish (allergen-bearing ingredients only)
 may_contain_min_prob: 0.9  # [ours] sigmoid(score) needed for a may_contain edge

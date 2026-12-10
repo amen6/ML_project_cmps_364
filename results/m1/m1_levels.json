@@ -1,125 +1,5 @@
 [
  {
-  "model": "rgcn",
-  "with_fndds": true,
-  "seed": 0,
-  "eval": "arab_test",
-  "accuracy": {
-   "fat": 0.4,
-   "saturated_fat": 0.8,
-   "sugars": 1.0,
-   "salt": 0.0
-  },
-  "macro_f1": {
-   "fat": 0.3,
-   "saturated_fat": 0.5673076923076923,
-   "sugars": null,
-   "salt": 0.0
-  },
-  "n_labels": {
-   "fat": 30,
-   "saturated_fat": 30,
-   "sugars": 30,
-   "salt": 30
-  },
-  "class_counts": {
-   "fat": {
-    "low": 4,
-    "medium": 26,
-    "high": 0
-   },
-   "saturated_fat": {
-    "low": 6,
-    "medium": 24,
-    "high": 0
-   },
-   "sugars": {
-    "low": 30,
-    "medium": 0,
-    "high": 0
-   },
-   "salt": {
-    "low": 0,
-    "medium": 27,
-    "high": 3
-   }
-  },
-  "most_frequent": {
-   "accuracy": {
-    "fat": 0.8666666666666667,
-    "saturated_fat": 0.2,
-    "sugars": 1.0,
-    "salt": 0.9
-   },
-   "macro_f1": {
-    "fat": 0.4642857142857143,
-    "saturated_fat": 0.16666666666666666,
-    "sugars": null,
-    "salt": 0.47368421052631576
-   }
-  }
- },
- {
-  "model": "rgcn",
-  "with_fndds": true,
-  "seed": 0,
-  "eval": "fndds_test",
-  "accuracy": {
-   "fat": 0.7222222222222222,
-   "saturated_fat": 0.7277777777777777,
-   "sugars": 0.8666666666666667,
-   "salt": 0.675
-  },
-  "macro_f1": {
-   "fat": 0.6688576524642098,
-   "saturated_fat": 0.7151867153663454,
-   "sugars": 0.7256198137616489,
-   "salt": 0.5748835369044428
-  },
-  "n_labels": {
-   "fat": 360,
-   "saturated_fat": 360,
-   "sugars": 360,
-   "salt": 360
-  },
-  "class_counts": {
-   "fat": {
-    "low": 83,
-    "medium": 236,
-    "high": 41
-   },
-   "saturated_fat": {
-    "low": 154,
-    "medium": 150,
-    "high": 56
-   },
-   "sugars": {
-    "low": 291,
-    "medium": 47,
-    "high": 22
-   },
-   "salt": {
-    "low": 36,
-    "medium": 279,
-    "high": 45
-   }
-  },
-  "most_frequent": {
-   "accuracy": {
-    "fat": 0.6555555555555556,
-    "saturated_fat": 0.42777777777777776,
-    "sugars": 0.8083333333333333,
-    "salt": 0.775
-   },
-   "macro_f1": {
-    "fat": 0.2639821029082774,
-    "saturated_fat": 0.19974059662775615,
-    "sugars": 0.2980030721966206,
-    "salt": 0.29107981220657275
-   }
-  }
- },
- {
   "model": "most_frequent",
   "with_fndds": true,
   "seed": 0,
@@ -1078,5 +958,309 @@
     "salt": 0.29107981220657275
    }
   }
+ },
+ {
+  "model": "rgcn",
+  "with_fndds": true,
+  "seed": 0,
+  "eval": "arab_test",
+  "accuracy": {
+   "fat": 0.6,
+   "saturated_fat": 0.3333333333333333,
+   "sugars": 0.9666666666666667,
+   "salt": 0.4
+  },
+  "macro_f1": {
+   "fat": 0.5174825174825175,
+   "saturated_fat": 0.33088235294117646,
+   "sugars": null,
+   "salt": 0.358974358974359
+  },
+  "n_labels": {
+   "fat": 30,
+   "saturated_fat": 30,
+   "sugars": 30,
+   "salt": 30
+  },
+  "class_counts": {
+   "fat": {
+    "low": 4,
+    "medium": 26,
+    "high": 0
+   },
+   "saturated_fat": {
+    "low": 6,
+    "medium": 24,
+    "high": 0
+   },
+   "sugars": {
+    "low": 30,
+    "medium": 0,
+    "high": 0
+   },
+   "salt": {
+    "low": 0,
+    "medium": 27,
+    "high": 3
+   }
+  },
+  "most_frequent": {
+   "accuracy": {
+    "fat": 0.8666666666666667,
+    "saturated_fat": 0.2,
+    "sugars": 1.0,
+    "salt": 0.9
+   },
+   "macro_f1": {
+    "fat": 0.4642857142857143,
+    "saturated_fat": 0.16666666666666666,
+    "sugars": null,
+    "salt": 0.47368421052631576
+   }
+  }
+ },
+ {
+  "model": "rgcn",
+  "with_fndds": true,
+  "seed": 0,
+  "eval": "fndds_test",
+  "accuracy": {
+   "fat": 0.7138888888888889,
+   "saturated_fat": 0.7305555555555555,
+   "sugars": 0.8944444444444445,
+   "salt": 0.6583333333333333
+  },
+  "macro_f1": {
+   "fat": 0.66618449141969,
+   "saturated_fat": 0.7097475669649582,
+   "sugars": 0.7737613918806959,
+   "salt": 0.5571083968296512
+  },
+  "n_labels": {
+   "fat": 360,
+   "saturated_fat": 360,
+   "sugars": 360,
+   "salt": 360
+  },
+  "class_counts": {
+   "fat": {
+    "low": 83,
+    "medium": 236,
+    "high": 41
+   },
+   "saturated_fat": {
+    "low": 154,
+    "medium": 150,
+    "high": 56
+   },
+   "sugars": {
+    "low": 291,
+    "medium": 47,
+    "high": 22
+   },
+   "salt": {
+    "low": 36,
+    "medium": 279,
+    "high": 45
+   }
+  },
+  "most_frequent": {
+   "accuracy": {
+    "fat": 0.6555555555555556,
+    "saturated_fat": 0.42777777777777776,
+    "sugars": 0.8083333333333333,
+    "salt": 0.775
+   },
+   "macro_f1": {
+    "fat": 0.2639821029082774,
+    "saturated_fat": 0.19974059662775615,
+    "sugars": 0.2980030721966206,
+    "salt": 0.29107981220657275
+   }
+  }
+ },
+ {
+  "model": "rgcn",
+  "with_fndds": true,
+  "seed": 0,
+  "eval": "arab_cv",
+  "accuracy": {
+   "fat": 0.6056338028169014,
+   "saturated_fat": 0.5,
+   "sugars": 1.0,
+   "salt": 0.4461538461538462
+  },
+  "macro_f1": {
+   "fat": 0.48957688338493294,
+   "saturated_fat": 0.46720272904483434,
+   "sugars": 1.0,
+   "salt": 0.42597680097680096
+  },
+  "n_labels": {
+   "fat": 71,
+   "saturated_fat": 64,
+   "sugars": 31,
+   "salt": 65
+  },
+  "class_counts": {
+   "fat": {
+    "low": 10,
+    "medium": 51,
+    "high": 10
+   },
+   "saturated_fat": {
+    "low": 31,
+    "medium": 22,
+    "high": 11
+   },
+   "sugars": {
+    "low": 29,
+    "medium": 2,
+    "high": 0
+   },
+   "salt": {
+    "low": 19,
+    "medium": 40,
+    "high": 6
+   }
+  },
+  "most_frequent": {
+   "accuracy": {
+    "fat": 0.7183098591549296,
+    "saturated_fat": 0.484375,
+    "sugars": 0.9354838709677419,
+    "salt": 0.6153846153846154
+   },
+   "macro_f1": {
+    "fat": 0.27868852459016397,
+    "saturated_fat": 0.21754385964912282,
+    "sugars": 0.48333333333333334,
+    "salt": 0.25396825396825395
+   }
+  }
+ },
+ {
+  "model": "calculator",
+  "with_fndds": true,
+  "seed": 0,
+  "eval": "calculator",
+  "accuracy": {
+   "fat": 0.7,
+   "saturated_fat": 0.55,
+   "sugars": 1.0,
+   "salt": 0.45
+  },
+  "macro_f1": {
+   "fat": 0.6857142857142857,
+   "saturated_fat": 0.5634920634920635,
+   "sugars": null,
+   "salt": 0.32142857142857145
+  },
+  "n_labels": {
+   "fat": 20,
+   "saturated_fat": 20,
+   "sugars": 9,
+   "salt": 20
+  },
+  "class_counts": {
+   "fat": {
+    "low": 4,
+    "medium": 16,
+    "high": 0
+   },
+   "saturated_fat": {
+    "low": 6,
+    "medium": 14,
+    "high": 0
+   },
+   "sugars": {
+    "low": 9,
+    "medium": 0,
+    "high": 0
+   },
+   "salt": {
+    "low": 0,
+    "medium": 18,
+    "high": 2
+   }
+  },
+  "most_frequent": {
+   "accuracy": {
+    "fat": 0.8,
+    "saturated_fat": 0.3,
+    "sugars": 1.0,
+    "salt": 0.9
+   },
+   "macro_f1": {
+    "fat": 0.4444444444444444,
+    "saturated_fat": 0.23076923076923078,
+    "sugars": null,
+    "salt": 0.47368421052631576
+   }
+  },
+  "n_dishes": 20,
+  "cells_without_calculator_value": 11
+ },
+ {
+  "model": "rgcn",
+  "with_fndds": true,
+  "seed": 0,
+  "eval": "calculator",
+  "accuracy": {
+   "fat": 0.5,
+   "saturated_fat": 0.3,
+   "sugars": 1.0,
+   "salt": 0.4
+  },
+  "macro_f1": {
+   "fat": 0.47435897435897434,
+   "saturated_fat": 0.3078947368421052,
+   "sugars": null,
+   "salt": 0.38
+  },
+  "n_labels": {
+   "fat": 20,
+   "saturated_fat": 20,
+   "sugars": 9,
+   "salt": 20
+  },
+  "class_counts": {
+   "fat": {
+    "low": 4,
+    "medium": 16,
+    "high": 0
+   },
+   "saturated_fat": {
+    "low": 6,
+    "medium": 14,
+    "high": 0
+   },
+   "sugars": {
+    "low": 9,
+    "medium": 0,
+    "high": 0
+   },
+   "salt": {
+    "low": 0,
+    "medium": 18,
+    "high": 2
+   }
+  },
+  "most_frequent": {
+   "accuracy": {
+    "fat": 0.8,
+    "saturated_fat": 0.3,
+    "sugars": 1.0,
+    "salt": 0.9
+   },
+   "macro_f1": {
+    "fat": 0.4444444444444444,
+    "saturated_fat": 0.23076923076923078,
+    "sugars": null,
+    "salt": 0.47368421052631576
+   }
+  },
+  "n_dishes": 20,
+  "cells_without_calculator_value": 11
  }
 ]
