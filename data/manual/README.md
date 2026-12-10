@@ -12,7 +12,7 @@ Where the numbers come from: [docs/DATASETS.md](../../docs/DATASETS.md).
 | `arab_dish_nutrients.csv` | **filled, needs checking**: 30 LU rows (Member 3 checks) + 91 book rows (Member 1 checks) | 1 | graph build, labels, calculator, test writers |
 | `split.json` | **filled**: test = the 30 LU dishes; **frozen at gate 1** | 1 | M1, M2 data generation, test writers |
 | `aliases.csv` | **starter set** (593 rows from the source names and the book's Arabic glossary) | 3 | entity linking, M2 question generation, FNDDS de-duplication |
-| `allergen_map.csv` | header only | 1 | graph build, M2 templates, demo |
+| `allergen_map.csv` | **filled, checked by Jad**: 185 rows for the 179 USDA foods linked in `usda_links` (Dec 10); a packaged food gets a group only if its ingredient list or standard recipe always has it | 1 | graph build, M2 templates, demo |
 | `rules.csv` | header only; fixed at gate 1 | 4 (1 checks it) | graph build, `foodkg.verdict`, test writers |
 | `calc_link_overrides.csv` | header only | 1 | the calculator only (never the graph) |
 
