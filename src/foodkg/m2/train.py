@@ -270,9 +270,11 @@ def stage2_data(questions: Sequence[dict], graph, encode, m1: M1Embeddings, ends
     }
 
 
-def train_stage2(data: dict, seed: int, out_file: Path | None = None) -> list[tuple]:
+def train_stage2(data: dict, seed: int, out_file: Path | None = None,
+                 epochs: int | None = None) -> list[tuple]:
     """Train the fusion MLP on ``stage2_data`` (settings: m2.yaml ``stage2``); save
-    ``{"state_dict", "config"}`` to ``out_file``; return the layers as numpy."""
+    ``{"state_dict", "config"}`` to ``out_file``; return the layers as numpy. ``epochs``
+    overrides ``stage2.epochs`` (tests only: a 2-question test needs more steps)."""
     import numpy as np
     import torch
 
@@ -294,7 +296,8 @@ def train_stage2(data: dict, seed: int, out_file: Path | None = None) -> list[tu
     items = [(torch.tensor(r, dtype=torch.long), torch.tensor(g, dtype=torch.bool))
              for r, g in data["items"]]
     batch = 32
-    for epoch in range(cfg["epochs"]):
+    n_epochs = cfg["epochs"] if epochs is None else epochs
+    for epoch in range(n_epochs):
         order = rng.permutation(len(items))
         total = 0.0
         for start in range(0, len(order), batch):
@@ -308,8 +311,9 @@ def train_stage2(data: dict, seed: int, out_file: Path | None = None) -> list[tu
             opt.zero_grad()
             loss.backward()
             opt.step()
-            total += float(loss) * len(losses)
-        print(f"stage 2 epoch {epoch + 1}: loss {total / max(len(items), 1):.4f}")
+            total += float(loss.detach()) * len(losses)
+        if epochs is None:
+            print(f"stage 2 epoch {epoch + 1}: loss {total / max(len(items), 1):.4f}")
     config = {"q_dim": q_dim, "m_dim": m_dim, "hidden": cfg["hidden"],
               "mlp_layers": cfg["mlp_layers"], "m1_embeddings_seed": cfg["m1_embeddings_seed"],
               "encoder_seed": seed}

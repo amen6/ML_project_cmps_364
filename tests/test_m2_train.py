@@ -279,9 +279,11 @@ def test_stage2_ranker_without_a_model_says_what_to_run(monkeypatch, tmp_path):
 
 def test_train_stage2_learns_to_put_the_gold_path_first(graph, questions, tmp_path):
     pytest.importorskip("torch")
-    m1 = _m1({DISH: [1.0, 0.0], "ing:1": [0.0, 1.0], "level:fat:high": [1.0, 1.0]})
+    # distinct M1 vectors for the gold paths' nodes, so the MLP can tell them apart
+    m1 = _m1({DISH: [1.0, 0.0, 0.0], "ing:1": [0.0, 1.0, 0.0],
+              "allergen:sesame": [0.0, 0.0, 1.0], "level:fat:high": [1.0, 1.0, 0.0]})
     data = train.stage2_data(questions, graph, FakeEncoder().encode, m1, train.edge_ends(graph))
-    layers = train.train_stage2(data, seed=0, out_file=tmp_path / "fusion.pt")
+    layers = train.train_stage2(data, seed=0, out_file=tmp_path / "fusion.pt", epochs=300)
     assert (tmp_path / "fusion.pt").exists()
     for i, (rows, gold) in enumerate(data["items"]):
         x = np.concatenate([np.repeat(data["q"][i][None], len(rows), 0), data["m"][rows]], 1)
