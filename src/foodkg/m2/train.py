@@ -150,8 +150,12 @@ def run_stage1(graph_version: str, seed: int) -> dict:
 # ======================================================================= stage 2 (S13)
 #
 # The stage-1 encoder is frozen. For each candidate path:
-#     score = cosine(q, p) + MLP([q ; mean of M1's embeddings of the path's nodes])
+#     score = cos_scale * cosine(q, p) + MLP([q ; mean of M1's embeddings of the path's nodes])
 # MLP = Linear -> ReLU -> ... -> Linear(1), stage2.mlp_layers layers, stage2.hidden units.
+# cos_scale (20) is the scale stage 1 was trained with (MNRL); the last layer starts at zero,
+# so training starts from stage 1's ranking and the MLP learns only what M1 adds.
+# (First run, Dec 11, with cos_scale 1 and a random last layer: the MLP drowned the cosine
+# gaps and Recall@5 on m2_val fell from 0.998 to 0.913-0.926.)
 # Loss: softmax cross-entropy over each question's candidates, the gold paths as targets
 # (-log of the softmax mass on the gold paths). Question and path vectors are computed once
 # (the encoder does not change). M1 embeddings: path("m1_node_embeddings", seed=0) only.
@@ -288,7 +292,10 @@ def train_stage2(data: dict, seed: int, out_file: Path | None = None,
         mods += [torch.nn.Linear(width, cfg["hidden"]), torch.nn.ReLU()]
         width = cfg["hidden"]
     mods.append(torch.nn.Linear(width, 1))
+    torch.nn.init.zeros_(mods[-1].weight)  # start from stage 1's ranking
+    torch.nn.init.zeros_(mods[-1].bias)
     mlp = torch.nn.Sequential(*mods)
+    scale = float(cfg["cos_scale"])
     opt = torch.optim.Adam(mlp.parameters(), lr=float(cfg["lr"]))
     Q = torch.tensor(data["q"], dtype=torch.float32)
     P = torch.tensor(data["p"], dtype=torch.float32)
@@ -305,7 +312,8 @@ def train_stage2(data: dict, seed: int, out_file: Path | None = None,
             for i in order[start:start + batch]:
                 rows, gold = items[i]
                 q = Q[i]
-                s = P[rows] @ q + mlp(torch.cat([q.expand(len(rows), -1), M[rows]], 1))[:, 0]
+                x = torch.cat([q.expand(len(rows), -1), M[rows]], 1)
+                s = scale * (P[rows] @ q) + mlp(x)[:, 0]
                 losses.append(torch.logsumexp(s, 0) - torch.logsumexp(s[gold], 0))
             loss = torch.stack(losses).mean()
             opt.zero_grad()
@@ -315,7 +323,8 @@ def train_stage2(data: dict, seed: int, out_file: Path | None = None,
         if epochs is None:
             print(f"stage 2 epoch {epoch + 1}: loss {total / max(len(items), 1):.4f}")
     config = {"q_dim": q_dim, "m_dim": m_dim, "hidden": cfg["hidden"],
-              "mlp_layers": cfg["mlp_layers"], "m1_embeddings_seed": cfg["m1_embeddings_seed"],
+              "mlp_layers": cfg["mlp_layers"], "cos_scale": scale,
+              "m1_embeddings_seed": cfg["m1_embeddings_seed"],
               "encoder_seed": seed}
     if out_file is not None:
         Path(out_file).parent.mkdir(parents=True, exist_ok=True)

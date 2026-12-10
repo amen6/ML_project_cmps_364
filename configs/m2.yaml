@@ -39,6 +39,10 @@ stage2:
   hidden: 256             # [ours]
   lr: 0.001               # [ours]
   epochs: 5               # [ours]
+  cos_scale: 20           # [ours] score = cos_scale * cosine + MLP: 20 is the scale stage 1's
+                          #        MultipleNegativesRankingLoss trained with. With 1, the
+                          #        cosine gaps (~0.03) were drowned by the MLP: Recall@5 on
+                          #        m2_val fell from 0.998 (stage 1) to 0.913-0.926 (Dec 11)
   loss: softmax_cross_entropy_over_candidates   # [plan]
   m1_embeddings_seed: 0   # [ours] ALWAYS the main M1 model (seed 0), never a 5-fold CV run
 

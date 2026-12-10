@@ -243,10 +243,10 @@ def test_stage2_data_stores_each_path_once_with_gold_masks(graph, questions):
 
 
 def _favor_ing1(q_dim: int) -> list[tuple]:
-    """An MLP that adds 10 x the first M1 coordinate (1 for paths through ing:1)."""
+    """An MLP that adds 100 x the first M1 coordinate (1 for paths through ing:1)."""
     w1 = np.zeros((1, q_dim + 2))
     w1[0, q_dim] = 1.0
-    return [(w1, np.zeros(1)), (np.array([[10.0]]), np.zeros(1))]
+    return [(w1, np.zeros(1)), (np.array([[100.0]]), np.zeros(1))]
 
 
 def test_stage2_ranker_adds_the_mlp_to_the_cosine(monkeypatch, tmp_path, graph):
@@ -287,5 +287,15 @@ def test_train_stage2_learns_to_put_the_gold_path_first(graph, questions, tmp_pa
     assert (tmp_path / "fusion.pt").exists()
     for i, (rows, gold) in enumerate(data["items"]):
         x = np.concatenate([np.repeat(data["q"][i][None], len(rows), 0), data["m"][rows]], 1)
-        s = data["p"][rows] @ data["q"][i] + train.mlp_forward(layers, x)
+        scale = train.load_config("m2")["stage2"]["cos_scale"]
+        s = scale * (data["p"][rows] @ data["q"][i]) + train.mlp_forward(layers, x)
         assert gold[int(np.argmax(s))]
+
+
+def test_train_stage2_starts_from_stage1(graph, questions):
+    pytest.importorskip("torch")
+    m1 = _m1({DISH: [1.0, 0.0, 0.0]})
+    data = train.stage2_data(questions, graph, FakeEncoder().encode, m1, train.edge_ends(graph))
+    layers = train.train_stage2(data, seed=0, epochs=0)  # no training: the MLP adds nothing
+    x = np.zeros((3, data["q"].shape[1] + 3))
+    assert train.mlp_forward(layers, x).tolist() == [0.0, 0.0, 0.0]

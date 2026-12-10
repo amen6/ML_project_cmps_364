@@ -15,7 +15,7 @@ top k = 5, LEAKAGE rule 14).
     M2Stage1Ranker  the same, with M2's stage-1 encoder (``path("m2_encoder", seed=s)``,
                     fine-tuned by train.train_stage1, script 09 --stage 1)
 
-    M2Stage2Ranker  stage 1 frozen + fusion: cosine + MLP([question vector; mean M1
+    M2Stage2Ranker  stage 1 frozen + fusion: 20 x cosine + MLP([question vector; mean M1
                     embedding of the path's nodes]) (``path("m2_fusion", seed=s)``, M1's
                     seed-0 embeddings; train.train_stage2, script 09 --stage 2)
 
@@ -141,7 +141,8 @@ class M2Stage1Ranker(EncoderRanker):
 
 
 class M2Stage2Ranker(M2Stage1Ranker):
-    """Stage 2: ``cosine(q, p) + MLP([q ; mean M1 embedding of p's nodes])``.
+    """Stage 2: ``cos_scale * cosine(q, p) + MLP([q ; mean M1 embedding of p's nodes])``
+    (``cos_scale`` from configs/m2.yaml ``stage2``).
 
     Loads, unless given: the stage-1 encoder of ``seed``, ``path("m2_fusion", seed=seed)``
     (the MLP), M1's embeddings of the main run seed 0 (LEAKAGE rule 9) and the edge -> node
@@ -157,6 +158,7 @@ class M2Stage2Ranker(M2Stage1Ranker):
         if fusion is None:
             fusion = _load_fusion(seed)
         self.layers = fusion
+        self.cos_scale = float(load_config("m2")["stage2"]["cos_scale"])
         self._m1 = m1
         self._ends = ends
         self._m_cache: dict[str, object] = {}
@@ -192,7 +194,7 @@ class M2Stage2Ranker(M2Stage1Ranker):
         cos = np.array([float(q @ self._cache[p["text"]]) for p in paths])
         m = np.stack([self._m1_vector(p) for p in paths])
         x = np.concatenate([np.repeat(q[None, :], len(paths), axis=0), m], axis=1)
-        return _ordered(paths, cos + mlp_forward(self.layers, x))
+        return _ordered(paths, self.cos_scale * cos + mlp_forward(self.layers, x))
 
 
 def _load_fusion(seed: int) -> list[tuple]:
