@@ -175,8 +175,9 @@ def plot_confusion(mats: Mapping[str, np.ndarray], out: Path) -> Path:
 
     if not mats:
         raise ValueError("no confusion matrices to plot")
-    fig, axes = plt.subplots(1, len(mats), figsize=(3.2 * len(mats), 3.2), squeeze=False)
-    for ax, (n, m) in zip(axes[0], mats.items(), strict=True):
+    fig, axes = plt.subplots(1, len(mats), figsize=(3.2 * len(mats), 3.2), squeeze=False,
+                             layout="constrained")
+    for k, (ax, (n, m)) in enumerate(zip(axes[0], mats.items(), strict=True)):
         ax.imshow(m, cmap="Blues", vmin=0, vmax=max(int(m.max()), 1))
         for i in range(m.shape[0]):
             for j in range(m.shape[1]):
@@ -185,7 +186,8 @@ def plot_confusion(mats: Mapping[str, np.ndarray], out: Path) -> Path:
         ax.set_xticks(range(len(LEVELS)), LEVELS)
         ax.set_yticks(range(len(LEVELS)), LEVELS)
         ax.set_xlabel("predicted")
-        ax.set_ylabel("true (LU)")
+        if k == 0:  # one y label: the second panel's would overlap the first
+            ax.set_ylabel("true (LU)")
         ax.set_title(f"{NUTRIENT_LABELS[n]} (n = {int(m.sum())})", fontsize=10)
     try:
         return _save(fig, out)
