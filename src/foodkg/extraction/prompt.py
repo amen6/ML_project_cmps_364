@@ -89,13 +89,16 @@ def retry_suffix(problems: list[str]) -> str:
 
 
 def link_prompt(mention: str, context: str, candidates: list[tuple[int, str, float]]) -> str:
-    """Prompt for USDA linking (J14): pick one of up to 5 USDA foods, or 0 for none."""
+    """Prompt for USDA linking (J14): pick one of up to 10 USDA foods, or 0 for none."""
     shown = "\n".join(f"{i}. {desc}" for i, (_, desc, _) in enumerate(candidates, start=1))
     return (
         f"Ingredient: {mention}\n"
-        f"From the recipe: {context}\n\n"
+        f"From the recipe (Lebanese home cooking): {context}\n\n"
         f"Which USDA food is this ingredient?\n{shown}\n\n"
-        "Prefer the raw or plain form unless the recipe says the food is cooked, canned, dried "
-        "or otherwise processed. Answer 0 if none of them is this food.\n"
+        "Choose the food itself, in the form a home cook buys it: raw, plain and unsalted, "
+        "unless the recipe says it is cooked, canned, dried or salted. Never choose a dish, a "
+        "product made from the food, or a different food that only shares a word with it. "
+        "A spice named alone (pepper, cinnamon, cumin) is the ground dried spice. "
+        "Answer 0 if none of them is this food.\n"
         'Answer: {"choice": <number from 0 to ' + str(len(candidates)) + ">}"
     )

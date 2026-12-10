@@ -52,7 +52,7 @@ def no_real_llm():
 def test_candidates_pool_fuzzy_and_embedding():
     linker = usda_link.Linker(foods(), embed=fake_embed)
     cands = linker.candidates("olive oil")
-    assert cands[0][0] == 4053 and len(cands) == 5
+    assert cands[0][0] == 4053 and len(cands) == 6          # all 6 foods (up to 10 shown)
     assert all(0 <= s <= 1 for _, _, s in cands)
     assert [s for _, _, s in cands] == sorted((s for _, _, s in cands), reverse=True)
 
@@ -81,7 +81,7 @@ def test_run_links_with_the_llm_choice_and_skips_sub_recipes():
     assert (salt["ndb"], salt["method"], salt["link_score"]) == (2047, "exact", 1.0)
     assert lamb["ndb"] == 17224 and lamb["method"] == "fuzzy+embedding+llm"
     assert lamb["usda_description"] == "Lamb, raw" and 0 < lamb["link_score"] <= 1
-    assert len(json.loads(lamb["candidates"])) == 5
+    assert len(json.loads(lamb["candidates"])) == 6
     assert none["ndb"] == "" and none["usda_description"] == ""   # 0 = left unlinked
 
 
@@ -95,3 +95,21 @@ def test_spot_check_and_linked_foods():
     lf = usda_link.linked_foods(links)
     assert list(lf.columns) == ["ndb", "usda_description", "n_links"]
     assert lf["ndb"].is_unique and 2047 in set(lf["ndb"])
+
+
+def test_excluded_groups_synonyms_and_spices():
+    foods = pd.DataFrame({
+        "ndb": [1, 2, 3, 4, 5, 6],
+        "description": ["Babyfood, meat, lamb, strained", "Lamb, ground, raw", "Bulgur, dry",
+                        "Peppers, sweet, red, raw", "Peppers, hot pickled, canned",
+                        "Spices, pepper, black"],
+        "food_category": ["Baby Foods", "Lamb, Veal, and Game Products",
+                          "Cereal Grains and Pasta", "Vegetables and Vegetable Products",
+                          "Vegetables and Vegetable Products", "Spices and Herbs"],
+    })
+    linker = usda_link.Linker(foods, embed=fake_embed)
+    assert 1 not in linker.ndbs                            # baby food is never an ingredient
+    assert linker.candidates("burghol")[0][1] == "Bulgur, dry"   # Arabic name searched too
+    assert 6 in [n for n, _, _ in linker.candidates("pepper", k=2)]   # the spice keeps a place
+    assert usda_link.norm("Potatoes, Raw") == "potato raw"
+    assert usda_link.search_terms("flour")[-1].startswith("wheat flour")
