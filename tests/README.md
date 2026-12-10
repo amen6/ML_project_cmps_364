@@ -15,6 +15,7 @@ CI runs these on Python 3.10 and 3.12 on every pull request. A red X means don't
 | `test_sheet_to_jsonl.py` | the question sheet → JSONL converter: computed references, every problem listed at once (invented questions) |
 | `test_systems.py` | the systems on the toy graph with a fake LLM: facts given, no annotation leaks into a prompt, predicted levels replace every measured one, gold paths → oracle |
 | `test_eval.py`, `test_tables.py` | scores, CIs, McNemar, traceability (citing the gold paths gives the graph's verdict), error causes, every table (invented answers) |
+| `test_gen_questions.py` | M2 training questions: 50 templates (12/12/13/13), paraphrase parsing, slots filled in the question's language, verdicts and gold paths from the graph, split by dish, **no test dish** (fixture: 1 test and 2 training dishes, fake LLM) |
 | `fixtures/toy_graph/` | a tiny graph with **invented** ids and values ([README](fixtures/README.md)) |
 
 ## Adding tests

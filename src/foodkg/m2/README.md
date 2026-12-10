@@ -6,8 +6,8 @@ Settings: [`configs/m2.yaml`](../../../configs/m2.yaml).
 
 | Planned module | Does |
 |---|---|
-| `templates.py` | ~50 question templates per type (level, allergen, suitability, two-constraint) with slots `{dish}`, `{condition}`, `{allergen}`, `{nutrient}` |
-| `gen_questions.py` | paraphrase each template 20× EN + 20× AR with `foodkg.llm`, **then** fill names in code (Arabic names from `aliases.csv`); gold paths from `foodkg.verdict`; **training dishes only**; 10% of them for validation |
+| `templates.py` (done) | `TEMPLATES`: 50 question templates, 12 level (`lvl_01`…), 12 allergen (`alg_`), 13 suitability (`suit_`), 13 two-constraint (`two_`), with slots `{dish}`, `{condition}`, `{allergen}`, `{nutrient}`; `NUTRIENT_NAMES` (EN/AR words for `{nutrient}`) |
+| `gen_questions.py` (done) | `paraphrase(templates, n_en, n_ar)`: each template 20× EN + 20× AR with `foodkg.llm` (the playbook prompts; lines that lost a slot and duplicates dropped), **then** `generate(...)` fills names in code: training dishes only (`split["train"]`), their names in the question's language (`aliases` + `arab_dishes`), `fills_per_paraphrase` = 4 questions per paraphrase; verdict and gold paths from `graph.paths.reference` (`foodkg.verdict` rules); `val_dish_fraction` of the dishes (`split_seed`) → `m2_val`. **Fails (`LeakageError`)** if a test dish id or name is in a question (exact alias match with `qa.link`, Arabic prefixes included; the filled training name itself is not searched, since "Potato kibbeh" contains "kibbeh"). `candidate_paths` is stored as `null` and recomputed at training time with `graph.paths.candidate_paths`. Tests: `tests/test_gen_questions.py` |
 | `rankers.py` | one interface, four rankers: `BM25Ranker` (keyword rules over path sentences, with alias expansion) and `EncoderRanker` (untrained e5-small) are done; `M2Stage1Ranker`, `M2Stage2Ranker` come with stage 1 and 2. Each: `rank(question, paths) -> list of (path, score)`, highest first, every path returned (ties keep input order). Tests: `tests/test_rankers.py` (fake encoder; BM25 tests skip without `rank_bm25`) |
 | `train.py` | stage 1: MultipleNegativesRankingLoss, "query: "/"passage: " prefixes, 1–3 hard negatives from the same question's candidates, batch 32, lr 2e-5, 1–2 epochs. Stage 2: freeze encoder; score = cosine + 2-layer MLP([question vector; mean M1 embedding of the path's entities]); softmax cross-entropy over the question's candidates |
 | `metrics.py` | Recall@5 (a hit only when **all** gold paths are in the top 5) |
@@ -22,5 +22,5 @@ Scripts: `08_gen_m2_data.py`, `09_train_m2.py`, `10_eval_retrieval.py`.
 - Stage 1 alone is the "M2 without M1 embeddings" ablation; the untrained encoder is the
   "without fine-tuning" ablation. No extra runs needed.
 
-Tests to add: no test dish in generated questions; Recall@5 on a hand-made 3-question case;
+Tests to add: Recall@5 on a hand-made 3-question case;
 all rankers return the same paths, only reordered.
