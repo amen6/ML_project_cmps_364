@@ -15,6 +15,11 @@ templates: 50                  # [plan] about 50
 paraphrases_en: 20             # [plan] per template
 paraphrases_ar: 20             # [plan] per template
 val_dish_fraction: 0.1         # [plan] of the training dishes, for M2 validation
+split_seed: 42                 # [ours] picks the validation dishes (same value as m1.yaml)
+fills_per_paraphrase: 4        # [ours] 50 templates x 40 paraphrases x 4 = at most 8,000
+                               #        questions (the plan aims for 5,000-10,000)
+allergen_hit_fraction: 0.5     # [ours] share of {allergen} fills that the dish has in the graph;
+                               #        with any allergen, 92% were "does not contain" (no gold)
 
 # ---- stage 1: fine-tune the encoder ----
 encoder: intfloat/multilingual-e5-small   # [plan]
