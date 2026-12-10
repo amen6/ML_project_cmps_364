@@ -7,7 +7,9 @@ verdict and gold paths from the graph, split by dish.
 
 Steps (playbook S9):
 1. **Paraphrase** each template ``n_en`` times in English and ``n_ar`` times in Arabic with
-   ``foodkg.llm`` (PROMPTS). Lines that lost or changed a slot, duplicates, Arabic lines with
+   ``foodkg.llm`` (PROMPTS: the playbook's sentence, then rules naming the placeholders and
+   one example, because the sentence alone did not work with Qwen). Lines that lost or
+   changed a slot, duplicates, Arabic lines with
    no Arabic letter and English lines with an Arabic letter are dropped.
 2. **Fill** the slots in code, ``per_paraphrase`` questions per paraphrase. ``{dish}``: a
    training dish (``split["train"]`` only) and one of its names in the question's language
@@ -44,15 +46,37 @@ from foodkg.m2.templates import NUTRIENT_NAMES, TYPE_SLOTS, Template, slots
 from foodkg.qa.link import link
 from foodkg.qa.normalize import normalize
 
+# The playbook's sentence first, then rules and one example: with the sentence alone, Qwen
+# 2.5-7B put braces around other words, translated the placeholders into Arabic ({dish} ->
+# {الطبق}) and repeated lines (first run, Dec 10: 282 of ~2,000 lines usable, no Arabic).
 PROMPTS = {
     "en": (
         "Rewrite this question in {n} different natural ways that a person might type. "
-        "Keep every word in curly braces exactly as it is. One per line.\n\n{question}"
+        "Keep every word in curly braces exactly as it is. One per line.\n\n"
+        "Rules:\n"
+        "- The placeholders are {slots}. Copy each one exactly, in English letters, with its "
+        "curly braces.\n"
+        "- Do not put curly braces around any other word.\n"
+        "- Number the lines 1 to {n}. Write only the questions.\n\n"
+        "Example for the question \"Is {{dish}} spicy?\":\n"
+        "1. Does {{dish}} taste spicy?\n"
+        "2. How hot is {{dish}}?\n\n"
+        "Question: {question}"
     ),
     "ar": (
         "Rewrite this question in {n} different natural ways that a person might type in "
         "Arabic (everyday Lebanese or Modern Standard Arabic). Keep every word in curly "
-        "braces exactly as it is. One per line.\n\n{question}"
+        "braces exactly as it is. One per line.\n\n"
+        "Rules:\n"
+        "- The placeholders are {slots}. Copy each one exactly, in English letters, with its "
+        "curly braces, inside the Arabic sentence. Never translate them.\n"
+        "- Do not put curly braces around any other word.\n"
+        "- Write everything else in Arabic.\n"
+        "- Number the lines 1 to {n}. Write only the questions.\n\n"
+        "Example for the question \"Is {{dish}} spicy?\":\n"
+        "1. هل {{dish}} حار؟\n"
+        "2. قديش {{dish}} حار؟\n\n"
+        "Question: {question}"
     ),
 }
 # 20 lines of about 25 (EN) to 40 (AR) tokens each; the llm.yaml default (200) cuts them.
@@ -70,7 +94,9 @@ class LeakageError(ValueError):
 
 
 def paraphrase_prompt(template: Template, lang: str, n: int) -> str:
-    return PROMPTS[lang].format(n=n, question=template.text)
+    names = ["{" + s + "}" for s in slots(template.text)]
+    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return PROMPTS[lang].format(n=n, slots=listed, question=template.text)
 
 
 def parse_paraphrases(output: str, template: Template, lang: str, n: int) -> list[str]:

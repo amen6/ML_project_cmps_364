@@ -80,7 +80,7 @@ def dishes() -> pd.DataFrame:
 
 def _fake(prompt: str) -> str:
     """Two good lines, a duplicate, a line that lost a slot and a numbered line."""
-    q = prompt.split("\n\n", 1)[1]
+    q = prompt.rsplit("Question: ", 1)[1]
     if "in Arabic" in prompt:
         return f"1. سؤال: {q}\n2. من فضلك {q}\nسؤال: {q}\nبدون {q.replace('{dish}', '')}"
     return f"1. Tell me: {q}\n- Quick one: {q}\nTell me: {q}\n{q.replace('{dish}', 'it')}"
@@ -130,6 +130,12 @@ def test_parse_drops_lost_slots_duplicates_and_numbering():
         "Does {dish} have {allergen}?", "Is {allergen} in {dish}?"]
 
 
+def test_prompt_lists_three_placeholders():
+    t = next(t for t in TEMPLATES if t.template_id == "two_01")
+    assert "The placeholders are {condition}, {allergen} and {dish}." in gq.paraphrase_prompt(
+        t, "en", 20)
+
+
 def test_parse_keeps_arabic_lines_only_for_arabic():
     t = Template("alg_01", "allergen", "Does {dish} contain {allergen}?")
     out = "هل {dish} فيه {allergen}؟\nDoes {dish} contain {allergen}?"
@@ -145,6 +151,10 @@ def test_paraphrase_uses_the_playbook_prompts(fake_llm):
     assert seen[0].startswith("Rewrite this question in 20 different natural ways")
     assert "Keep every word in curly braces exactly as it is. One per line." in seen[0]
     assert "in Arabic (everyday Lebanese or Modern Standard Arabic)" in seen[1]
+    assert "The placeholders are {nutrient} and {dish}." in seen[0]
+    assert "Never translate them." in seen[1]
+    assert seen[0].endswith("Question: How much {nutrient} is in {dish}?")
+    assert "1. Does {dish} taste spicy?" in seen[0] and "{{" not in seen[0]
     assert Counter((p["template_id"], p["lang"]) for p in paras) == {
         ("lvl_01", "en"): 2, ("lvl_01", "ar"): 2, ("lvl_02", "en"): 2, ("lvl_02", "ar"): 2}
 
