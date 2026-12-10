@@ -274,13 +274,14 @@ def run(graph_version: str, seed: int) -> dict[str, int]:
     from foodkg.m2.templates import TEMPLATES
 
     cfg = load_config("m2")
+    graph = load_graph(graph_version)  # before the LLM: a missing file fails in seconds
     split = json.loads(Path(path("split")).read_text(encoding="utf-8"))
     aliases = pd.read_csv(path("aliases"), dtype=str, keep_default_na=False)
     dishes = pd.read_csv(path("arab_dishes"), dtype=str, keep_default_na=False)
     paras = paraphrase(TEMPLATES, cfg["paraphrases_en"], cfg["paraphrases_ar"])
     llm.unload()
     train, val = generate(
-        load_graph(graph_version), paras, split, aliases, dishes,
+        graph, paras, split, aliases, dishes,
         per_paraphrase=cfg["fills_per_paraphrase"], val_dish_fraction=cfg["val_dish_fraction"],
         split_seed=cfg["split_seed"], seed=seed,
     )
