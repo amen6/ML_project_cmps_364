@@ -7,7 +7,8 @@ Marks in a draft:
                                                 (a value may end in * = starts with)
     {{note:graph_stats|Ingredient mentions without a USDA link}}    what follows "<text>: "
                                                 in a footnote of the table
-    {{table:graph_stats}}                       the whole table with its footnotes
+    {{table:graph_stats}}                       the whole table with its footnotes, without its
+                                                "# title": the draft has the caption (Table 3.1)
 
 A table script 12 has not written yet, or a cell it wrote as pending, becomes
 **[pending: table]**. A row or column that does not exist is an error. ``--out`` is git-ignored
@@ -60,7 +61,10 @@ def _note(tables: Path, name: str, text: str) -> str:
 
 def _table(tables: Path, name: str) -> str:
     file = tables / f"{name}.md"
-    return file.read_text(encoding="utf-8").strip() if file.exists() else _pending(name)
+    if not file.exists():
+        return _pending(name)
+    lines = file.read_text(encoding="utf-8").splitlines()
+    return "\n".join(x for x in lines if not x.startswith("# ")).strip()
 
 
 def fill(text: str, tables: Path) -> str:

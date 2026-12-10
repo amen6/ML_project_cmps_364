@@ -35,8 +35,8 @@ published, measured nutrient values, so there is often nothing to compare the an
    fat, sugars and salt, the allergen groups of its ingredients, and rules from dietary guidelines
    ("high salt: avoid with high blood pressure"). Every fact keeps its source.
 2. **Two trained models.** M1, a graph neural network, learns from thousands of USDA foods and 71
-   Arab dishes how ingredients drive nutrient levels; it predicts the levels of a dish and gives
-   low scores to ingredient facts that look wrong. M2, a fine-tuned multilingual retriever, ranks
+   Arab dishes (61 for training, 10 for validation) how ingredients drive nutrient levels; it
+   predicts the levels of a dish and gives low scores to ingredient facts that look wrong. M2, a fine-tuned multilingual retriever, ranks
    the facts of the graph for a question in English or Arabic.
 3. A language model that writes the final answer **from the five retrieved facts only** and cites
    them. It is a tool in this project; the results we report are about M1, M2 and the whole system.
@@ -56,9 +56,9 @@ text retrieval. We test it with three questions:
 to USDA foods through shared ingredient nodes. (ii) An evaluation of transfer from USDA foods with
 *calculated* levels to Arab dishes with *measured* levels, always next to the most frequent
 level. (iii) A bilingual retriever over graph paths, trained without human labels. (iv) A
-comparison of four systems that share one language model, one prompt and five facts each, with
-hand-written questions, safety and traceability measures. Where a model does not beat its
-baseline, we say so.
+comparison of four systems that share one language model and one prompt, where the three retrieval
+systems get five facts each, with hand-written questions, safety and traceability measures. Where a
+model does not beat its baseline, we say so.
 
 ## 3 Data and the knowledge graph
 
@@ -106,8 +106,11 @@ ingredients, each with a quote from the recipe as evidence. Code, not the model,
 number and the grams. Each ingredient is then linked to one USDA food: a search on words and on
 multilingual-e5 embeddings proposes ten candidates and the language model picks one or none. Arabic
 ingredient names are first mapped to English (*burghol* → bulgur).
-{{note:graph_stats|Ingredient mentions without a USDA link}} mentions found no USDA food and are not
-in the graph.
+In the recipes the graph is built from (the book recipe of each training dish, with the recipes it
+refers to, and the published ingredient list of each test dish),
+{{note:graph_stats|Ingredient mentions without a USDA link}} ingredient mentions found no USDA food
+and gave no edge. A mention is counted once per recipe line, even when several dishes use that
+recipe.
 
 Extraction was then **frozen**. We corrected no extracted fact by hand, because finding these
 errors is one of M1's tasks. Link corrections for the calculator live in a separate file that never
@@ -120,11 +123,19 @@ relations: a dish *contains* an ingredient and *has* a level; an ingredient *has
 an allergen group; a level is a *limit for* or should be *avoided for* a condition; and, predicted by
 M1 only, a dish *may contain* an ingredient. Ingredient nodes are keyed by the USDA NDB number,
 which FNDDS uses too: an Arab dish and a Western food that share an ingredient meet at the same
-node, and this is the only way that what M1 learns on USDA foods can reach Arab dishes.
+node. Shared ingredient nodes are how the graph connects them; the model's weights are shared as
+well.
 
 The graph has {{graph_stats|Part=Nodes|Type=all|Count}} nodes and {{graph_stats|Part=Edges|Type=all|Count}}
 edges. {{graph_stats|Type=contains|Source=llm|Count}} *contains* edges come from the language model's
 reading of Arab recipes, {{graph_stats|Type=contains|Source=fndds|Count}} from FNDDS.
+
+**Table 3.1.** The knowledge graph (graph v0): nodes by type, edges by relation, source and status.
+Node types: *ing* = ingredient, *cond* = health condition. Sources: *lu* = measured by the Lebanese
+University, *aub* = printed in the AUB book, *calc* = our recipe calculator, *llm* = read from a
+recipe by the language model, *manual* = our hand-made files (rules, allergen groups). Status:
+*extracted* = not checked one by one, *verified* = taken from a published or hand-made source or
+calculated from one.
 
 {{table:graph_stats}}
 
@@ -142,6 +153,8 @@ most common error type, from the table.] [One sentence on the second labeler: 50
 equal labels and kappa, from the table; delete it if the 50 second labels did not arrive.] The
 sample holds facts the graph has, so it measures wrong facts, not missing ones.
 
+**Table 3.2.** Extraction quality on the labeled *contains* facts.
+
 {{table:extraction_quality}}
 
 ## 8 Worked examples and error analysis
@@ -154,6 +167,8 @@ are fixed and the blind answers are in.]
 Every wrong answer of our system gets one cause, the first that applies: the dish was linked
 wrongly, the graph lacks the fact or has a wrong one, the retriever did not bring the fact, or the
 language model had the facts and still answered wrongly.
+
+**Table 8.1.** The cause of every wrong answer of our final system.
 
 {{table:error_breakdown}}
 
@@ -179,7 +194,8 @@ not a usable predictor of salt, and its gain in macro-F1 on fat rests on a few d
 **Training labels are calculated.** Three of the four nutrients of the Arab training dishes come
 from our calculator, which applies current USDA values to the recipes of one book from 1970. The typed recipes were not all checked by a second person.
 
-**Measured does not mean exact.** Each laboratory value is one mean over five kitchens' samples;
+**Measured does not mean exact.** Each laboratory value is one mean over five kitchens' samples, and
+the Lebanese University samples are restaurant food, not home cooking;
 the ingredient lists are generic recipes for the dish, not those kitchens' own. "Fat" is total fatty
 acids, slightly below total fat.
 
