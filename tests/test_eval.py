@@ -250,6 +250,40 @@ def test_run_tables_show_missing_systems_as_pending(tmp_path):
     assert [f.read_bytes() for f in files[0]] == [f.read_bytes() for f in files[1]]
 
 
+def test_a_stand_in_is_marked_in_every_table():
+    pytest.importorskip("statsmodels")
+    runs = fake_runs()
+    runs["ours"] = {0: runs["graph_rag_untrained"][0]}
+    cfg = {**CFG, "m2_stand_in": "untrained"}
+    t = run_tables.systems_table(runs, QS, cfg)
+    assert [r[0] for r in t.rows][-1] == "Ours (M1 + M2) †"          # no seeds 1-2, no mean
+    made = [t, run_tables.splits_table(runs, QS, cfg), run_tables.ablations_table(runs, QS, cfg),
+            run_tables.safety_table(runs, QS, cfg),
+            run_tables.traceability_table(runs, QS, RULES, None, cfg)]
+    for t in made:
+        assert any(r[0] == "Ours (M1 + M2) †" for r in t.rows), t.name
+        assert any(n.startswith("† Stand-in") for n in t.notes), t.name
+    names = {r[0] for r in made[2].rows}
+    assert "Ours, graph before repair †" in names and "Ours, M2 stage 1 only" in names
+    qs = [{**QS[0], "gold_edge_ids": [["e1"]]}, *QS[1:]]
+    causes = run_tables.errors_breakdown_table(runs, qs, lambda _: HUMMUS, cfg)
+    assert "stand-in" in causes.notes[-1]
+    assert not any("†" in n for n in run_tables.systems_table(runs, QS, CFG).notes)
+
+
+def test_the_stand_in_setting_must_fit_the_run_files():
+    late = {**CFG, "m2_stand_in": "untrained"}
+    same = {"ours": {0: [a("q1", "low", [1], [FAT])]},
+            "graph_rag_untrained": {0: [a("q1", "low", [1], [FAT])]}}
+    other = {**same, "ours": {0: [a("q1", "low", [1], [TAHINI])]}}
+    run_tables.check_stand_in(same, late)
+    run_tables.check_stand_in(other, CFG)
+    run_tables.check_stand_in({"ours": same["ours"]}, CFG)           # nothing to compare yet
+    for runs, cfg in ((same, CFG), (other, late)):
+        with pytest.raises(ValueError, match="m2_stand_in"):
+            run_tables.check_stand_in(runs, cfg)
+
+
 def test_the_other_run_tables():
     pytest.importorskip("statsmodels")
     runs = fake_runs()

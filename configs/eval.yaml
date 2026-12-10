@@ -7,6 +7,10 @@ seeds: [0, 1, 2]
 bootstrap_resamples: 1000     # 95% CIs over questions
 ci_level: 0.95
 top_k: 5
+# Only if M2's final checkpoints are late (playbook, "If late"; write a row in docs/DECISIONS.md):
+# the ranker every stage-2 system (ours, two ablations) uses instead: untrained or stage1.
+# null = M2 stage 1 + 2. Changing it means running those systems again; every table marks them.
+m2_stand_in: null
 splits_reported: [english, arabic, two_constraint]
 
 test_set:

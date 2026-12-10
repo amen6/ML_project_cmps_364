@@ -9,7 +9,7 @@
 | [`stats.py`](stats.py) | McNemar's exact test for ours (seed 0) vs each system (needs the `eval` extra) |
 | [`errors.py`](errors.py) | one cause per wrong answer of ours: linking, missing graph fact, retrieval miss, LLM reasoning; how many of them the oracle gets right. Needs `gold_edge_ids` |
 | [`tables.py`](tables.py) | the RQ1 tables (levels next to most-frequent, links next to DistMult, error detection with `pending` rows until `triples_labeled` lands); `write()` saves a table to `tables_dir` (Markdown + CSV), byte-identical for the same input |
-| [`run_tables.py`](run_tables.py) | every other table: retrieval, systems with CIs and McNemar, splits, ablations + oracle, safety, consistency + unanswerable, traceability, error breakdown, extraction quality, graph statistics |
+| [`run_tables.py`](run_tables.py) | every other table: retrieval, systems with CIs and McNemar, splits, ablations + oracle, safety, consistency + unanswerable, traceability, error breakdown, extraction quality, graph statistics. Marks a stand-in for M2 with † and a footnote (`m2_stand_in` in `configs/eval.yaml`) |
 | [`gold.py`](gold.py) | `--propose out.csv`: the gold paths of every test question for the sheet "P12 gold"; `--apply checked.csv`: writes `gold_edge_ids` and `missing` into the test questions once Member 1 has checked every row |
 
 Script: `scripts/12_make_tables.py` reads only result files and never calls a model, so it

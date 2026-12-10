@@ -24,6 +24,8 @@ Notes:
     needs statsmodels once there are run files: pip install -e ".[eval]".
   * A table whose input is not there yet is skipped and says which file it needs; a system
     without a run file is a row of "pending".
+  * m2_stand_in set (configs/eval.yaml): the systems that ran without M2's stage 2 are marked
+    in every table. The script stops if the run files do not fit the setting.
   * The same inputs give exactly the same files.
 
 Run from the repository root:
@@ -92,6 +94,7 @@ def main() -> None:
     cfg = load_config("eval")
     out_dir = path("tables_dir")
     runs, retrieval = load_runs(cfg, "test"), load_retrieval(cfg)
+    run_tables.check_stand_in(runs, cfg)
     skipped = []
 
     def make(name: str, inputs: tuple[str, ...], build, unless: str = "") -> None:

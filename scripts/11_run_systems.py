@@ -17,6 +17,8 @@ Notes:
   * Which graph, ranker and levels each system uses: src/foodkg/systems/README.md
     (foodkg.systems.graph_rag.SPECS). --graph, --levels and --ranker change them on the dev
     questions only, so a file with a system's name always holds that system.
+  * M2 late: m2_stand_in in configs/eval.yaml names the ranker that replaces stage 2 (playbook,
+    "If late"). The untrained encoder has no seeds, so it runs with --seed 0 only.
   * The systems that use M2 run on a test set only when configs/m2.yaml says
     checkpoints.final: true, with one of its seeds and its prompt version.
   * Stopped by Colab? Run the same command again: every answered question is in the LLM cache
@@ -91,7 +93,12 @@ def main() -> None:
     spec = graph_rag.SPECS.get(args.system)
     if spec is None and (args.graph or args.levels or args.ranker):
         parser.error(f"{args.system} uses no graph, levels or ranker")
-    ranker = (args.ranker or spec.ranker) if spec else None
+    stand_in = load_config("eval")["m2_stand_in"]
+    ranker = (args.ranker or graph_rag.ranker_of(args.system, stand_in)) if spec else None
+    if ranker and not args.ranker and ranker != spec.ranker:
+        if ranker == "untrained" and args.seed != 0:
+            parser.error("the untrained stand-in has no seeds: --seed 0 only")
+        print(f"NOTE: {args.system} runs with the stand-in ranker {ranker!r}, not M2 stage 1 + 2")
     if ranker:
         check_checkpoints(ranker, args.test_set, args.seed)
 

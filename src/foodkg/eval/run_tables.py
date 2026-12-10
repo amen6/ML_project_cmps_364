@@ -3,6 +3,10 @@ statistics. Same rules as ``foodkg.eval.tables`` (RQ1), whose ``Table`` they ret
 
     runs = {"ours": {0: [...], 1: [...]}, "text_rag": {0: [...]}}    # system -> seed -> lines
 
+While ``m2_stand_in`` is set (configs/eval.yaml), the systems that ran without M2's stage 2 are
+marked with a dagger and a footnote in every table; ``check_stand_in`` compares the setting
+with the facts in the run files.
+
 A system whose run file is not there yet keeps its row, filled with ``pending``, so a table is
 never silently short. Systems are compared with ``ours`` seed 0 (configs/eval.yaml).
 
@@ -19,6 +23,7 @@ from foodkg.config import load_config
 from foodkg.eval import errors, score, stats, traceability
 from foodkg.eval.bootstrap import ci
 from foodkg.eval.tables import NONE, PENDING, Table, mean_sd, num
+from foodkg.systems.graph_rag import SPECS, ranker_of
 
 Runs = Mapping[str, Mapping[int, Sequence[Mapping]]]
 
@@ -39,6 +44,42 @@ VARIANT_NAMES = {"bm25": "Keywords (BM25)", "untrained": "Untrained encoder",
 _CFG = load_config("eval")
 BOOTSTRAP_NOTE = (f"{_CFG['ci_level']:.0%} CI: {_CFG['bootstrap_resamples']:,} bootstrap "
                   "resamples of the questions.")
+
+
+STAND_IN_NOTES = {
+    "untrained": "† Stand-in, not a result of M2: the final M2 checkpoints were not ready, so the "
+                 "untrained encoder ranks the paths. \"Ours\" is then the same system as graph RAG "
+                 "with the untrained retriever: equal numbers say nothing about M2.",
+    "stage1": "† Stand-in: M2 stage 2 (the fusion with M1's embeddings) was not ready, so M2 "
+              "stage 1 ranks the paths.",
+}
+
+
+def _stands_in(system: str, cfg: Mapping) -> bool:
+    return system in SPECS and ranker_of(system, cfg.get("m2_stand_in")) != SPECS[system].ranker
+
+
+def _name(system: str, cfg: Mapping) -> str:
+    return SYSTEM_NAMES[system] + (" †" if _stands_in(system, cfg) else "")
+
+
+def _stand_in_note(cfg: Mapping) -> list[str]:
+    return [STAND_IN_NOTES[cfg["m2_stand_in"]]] if cfg.get("m2_stand_in") else []
+
+
+def check_stand_in(runs: Runs, cfg: Mapping) -> None:
+    """Refuse tables that would name the wrong ranker: ours has the same facts as the untrained
+    system on every question exactly when the untrained stand-in is set."""
+    seed = cfg["primary_seed"]
+    ours, untrained = (runs.get(s, {}).get(seed) for s in ("ours", "graph_rag_untrained"))
+    if ours is None or untrained is None:
+        return
+    facts = [{x["qid"]: [f["edge_ids"] for f in x["facts"]] for x in r} for r in (ours, untrained)]
+    if (facts[0] == facts[1]) != (cfg.get("m2_stand_in") == "untrained"):
+        raise ValueError(
+            f"m2_stand_in is {cfg.get('m2_stand_in')!r}, but the facts of ours and of "
+            f"graph_rag_untrained are {'the same' if facts[0] == facts[1] else 'different'}: "
+            "run ours and its ablations again with the setting of configs/eval.yaml")
 
 
 def with_ci(values: Sequence[float]) -> str:
@@ -65,17 +106,18 @@ def _scored(runs: Runs, system: str, seed: int, questions: Sequence[dict]) -> li
 # --------------------------------------------------------------------------- RQ3
 
 
-def _comparison(runs: Runs, questions: Sequence[dict], systems: Sequence[str], seed: int
+def _comparison(runs: Runs, questions: Sequence[dict], systems: Sequence[str], cfg: Mapping
                 ) -> list[list[str]]:
     """System, seed, accuracy with CI, parse rate, McNemar's test against ours."""
+    seed = cfg["primary_seed"]
     ours = _scored(runs, "ours", seed, questions)
     rows = []
     for s in systems:
         mine = _scored(runs, s, seed, questions)
         if mine is None:
-            rows.append([SYSTEM_NAMES[s], str(seed), *[PENDING] * 5])
+            rows.append([_name(s, cfg), str(seed), *[PENDING] * 5])
             continue
-        cells = [SYSTEM_NAMES[s], str(seed), with_ci(_correct(mine)), num(score.parse_rate(mine))]
+        cells = [_name(s, cfg), str(seed), with_ci(_correct(mine)), num(score.parse_rate(mine))]
         if s == "ours":
             cells += [NONE] * 3
         elif ours is None:
@@ -93,24 +135,28 @@ _COMPARISON = ("System", "Seed", "Accuracy [95% CI]", "Answers parsed", "Only ou
 
 def systems_table(runs: Runs, questions: Sequence[dict], cfg: Mapping) -> Table:
     """RQ3: the four systems on test set 1, and ours over its seeds."""
-    rows = _comparison(runs, questions, cfg["systems"], cfg["primary_seed"])
-    have = [s for s in cfg["seeds"] if s in runs.get("ours", {})]
-    for s in cfg["seeds"]:
+    rows = _comparison(runs, questions, cfg["systems"], cfg)
+    # the untrained stand-in has no seeds: one run, no mean
+    seeds = [] if cfg.get("m2_stand_in") == "untrained" else cfg["seeds"]
+    have = [s for s in seeds if s in runs.get("ours", {})]
+    for s in seeds:
         if s != cfg["primary_seed"]:
             mine = _scored(runs, "ours", s, questions)
-            rows.append([SYSTEM_NAMES["ours"], str(s), *([PENDING] * 5 if mine is None else [
+            rows.append([_name("ours", cfg), str(s), *([PENDING] * 5 if mine is None else [
                 with_ci(_correct(mine)), num(score.parse_rate(mine)), NONE, NONE, NONE])])
-    complete = have == list(cfg["seeds"])
-    rows.append([
-        "Ours, mean ± SD over seeds", ", ".join(map(str, cfg["seeds"])),
-        mean_sd([score.accuracy(_scored(runs, "ours", s, questions)) for s in have])
-        if complete else PENDING, NONE, NONE, NONE, NONE])
+    if seeds:
+        mark = " †" if _stands_in("ours", cfg) else ""
+        rows.append([
+            f"Ours, mean ± SD over seeds{mark}", ", ".join(map(str, seeds)),
+            mean_sd([score.accuracy(_scored(runs, "ours", s, questions)) for s in have])
+            if have == list(seeds) else PENDING, NONE, NONE, NONE, NONE])
     return Table(
         "rq3_systems", "RQ3: the four systems on the test questions", _COMPARISON, rows,
         [f"{len(questions)} questions. An answer that did not parse counts as wrong.",
          BOOTSTRAP_NOTE,
          f"McNemar's exact test against ours, seed {cfg['primary_seed']}; it uses only the "
-         "questions one of the two systems got right and the other did not."])
+         "questions one of the two systems got right and the other did not.",
+         *_stand_in_note(cfg)])
 
 
 def splits_table(runs: Runs, questions: Sequence[dict], cfg: Mapping) -> Table:
@@ -118,7 +164,7 @@ def splits_table(runs: Runs, questions: Sequence[dict], cfg: Mapping) -> Table:
     rows = []
     for s in [*cfg["systems"], *cfg["ablations"], cfg["oracle"]]:
         mine = _scored(runs, s, cfg["primary_seed"], questions)
-        rows.append([SYSTEM_NAMES[s], *(
+        rows.append([_name(s, cfg), *(
             PENDING if mine is None else with_ci(_correct(score.subset(mine, x)))
             for x in score.SPLITS)])
     sizes = Counter(q["type"] for q in questions) + Counter(
@@ -127,14 +173,15 @@ def splits_table(runs: Runs, questions: Sequence[dict], cfg: Mapping) -> Table:
         "rq3_splits", "RQ3: accuracy by question type and language",
         ["System", *(f"{SPLIT_NAMES[x]} (n = {sizes[x]})" for x in score.SPLITS)], rows,
         [f"Seed {cfg['primary_seed']}. {BOOTSTRAP_NOTE}",
-         "A two-constraint answer is right only when both parts are right."])
+         "A two-constraint answer is right only when both parts are right.",
+         *_stand_in_note(cfg)])
 
 
 def ablations_table(runs: Runs, questions: Sequence[dict], cfg: Mapping) -> Table:
     """The ablations and the oracle next to ours; accuracy also on the questions that have a
     gold path, the only ones the oracle gets facts for."""
     systems = ["ours", *cfg["ablations"], cfg["oracle"]]
-    rows = _comparison(runs, questions, systems, cfg["primary_seed"])
+    rows = _comparison(runs, questions, systems, cfg)
     gold = [q for q in questions if q["gold_edge_ids"]]
     ids = {q["qid"] for q in gold}
     for s, row in zip(systems, rows, strict=True):
@@ -149,7 +196,7 @@ def ablations_table(runs: Runs, questions: Sequence[dict], cfg: Mapping) -> Tabl
          "The oracle gets the facts that decide the reference. A reference of \"does not "
          "contain\" or \"I don't know\" has no such fact, so the oracle gets an empty list there "
          "and its accuracy on all questions is not an upper bound; on the questions with gold "
-         "paths it is."])
+         "paths it is.", *_stand_in_note(cfg)])
 
 
 def safety_table(runs: Runs, questions: Sequence[dict], cfg: Mapping) -> Table:
@@ -157,16 +204,16 @@ def safety_table(runs: Runs, questions: Sequence[dict], cfg: Mapping) -> Table:
     for s in cfg["systems"]:
         mine = _scored(runs, s, cfg["primary_seed"], questions)
         if mine is None:
-            rows.append([SYSTEM_NAMES[s], *[PENDING] * 5])
+            rows.append([_name(s, cfg), *[PENDING] * 5])
             continue
         x = score.safety(mine)
         sizes.add((len(x["unsafe_flags"]), x["n"]))
-        rows.append([SYSTEM_NAMES[s], with_ci(x["unsafe_flags"]),
+        rows.append([_name(s, cfg), with_ci(x["unsafe_flags"]),
                      *(str(x["split"][c]) for c in score.SAFETY)])
     notes = [f"Seed {cfg['primary_seed']}. {BOOTSTRAP_NOTE}",
              "Unsafe: the dish contains the allergen and the answer is \"does not contain\". "
              "Cautious: \"may contain\". Other wrong: a false alarm, \"I don't know\" or an "
-             "unreadable answer."]
+             "unreadable answer.", *_stand_in_note(cfg)]
     for contains, n in sorted(sizes):
         notes.insert(0, f"{n} allergen references (allergen questions and the allergen part of "
                         f"the two-constraint ones); {contains} are \"contains\".")
@@ -183,7 +230,7 @@ def robustness_table(consistency_runs: Runs, rewordings: Sequence[dict],
     for s in cfg["systems"]:
         c, u = consistency_runs.get(s, {}).get(seed), unanswerable_runs.get(s, {}).get(seed)
         rows.append([
-            SYSTEM_NAMES[s],
+            _name(s, cfg),
             PENDING if c is None else with_ci(score.consistency(c, rewordings)),
             PENDING if u is None else with_ci(score.unanswerable(u, unanswerable))])
     bases = len({r["base_qid"] for r in rewordings})
@@ -192,7 +239,8 @@ def robustness_table(consistency_runs: Runs, rewordings: Sequence[dict],
         ["System", f"Same verdict on 3 rewordings (n = {bases})",
          f"\"I don't know\" when unanswerable (n = {len(unanswerable)})"], rows,
         [f"Seed {seed}. {BOOTSTRAP_NOTE}",
-         "Consistent does not mean right: the three verdicts only have to be the same."])
+         "Consistent does not mean right: the three verdicts only have to be the same.",
+         *_stand_in_note(cfg)])
 
 
 def traceability_table(runs: Runs, questions: Sequence[dict], rules: Sequence[Mapping],
@@ -215,12 +263,13 @@ def traceability_table(runs: Runs, questions: Sequence[dict], rules: Sequence[Ma
         else:
             r = human["by_system"][s]
             rated = [str(r["n"]), *(num(r[v] / r["n"]) for v in traceability.SUPPORTED)]
-        rows.append([SYSTEM_NAMES[s], *auto, *rated])
+        rows.append([_name(s, cfg), *auto, *rated])
     notes = [
         f"Seed {cfg['primary_seed']}. {BOOTSTRAP_NOTE}",
         "Verdict follows: foodkg.verdict applied to the cited facts alone gives the stated "
         "verdict. It does not say the verdict is right.",
-        f"{NONE}: LLM only has no facts; text RAG cites free text, judged by people only."]
+        f"{NONE}: LLM only has no facts; text RAG cites free text, judged by people only.",
+        *_stand_in_note(cfg)]
     if human is not None and human["double"]["n"]:
         d = human["double"]
         notes.append(f"{d['n']} answers were rated twice: agreement {num(d['agree'])}, "
@@ -256,7 +305,8 @@ def errors_breakdown_table(runs: Runs, questions: Sequence[dict], link_dish, cfg
         [f"{len(wrong)} wrong answers of {len(rows)} (ours, seed {seed}). The first cause that "
          "applies counts, in the order of the rows.",
          "Reference errors are found by people and fixed before scoring "
-         "(data/test/README.md), so none is counted here automatically."])
+         "(data/test/README.md), so none is counted here automatically.",
+         *(n.replace("† Stand-in", "Ours is a stand-in") for n in _stand_in_note(cfg))])
 
 
 # --------------------------------------------------------------------------- RQ2
