@@ -15,7 +15,9 @@ top k = 5, LEAKAGE rule 14).
     M2Stage1Ranker  the same, with M2's stage-1 encoder (``path("m2_encoder", seed=s)``,
                     fine-tuned by train.train_stage1, script 09 --stage 1)
 
-M2Stage2Ranker (+ M1 fusion) comes with stage 2 (train.py; task S13).
+    M2Stage2Ranker  stage 1 frozen + fusion: cosine + MLP([question vector; mean M1
+                    embedding of the path's nodes]) (``path("m2_fusion", seed=s)``, M1's
+                    seed-0 embeddings; train.train_stage2, script 09 --stage 2)
 
 Owner: Member 3. See README.md.
 """
@@ -136,3 +138,70 @@ class M2Stage1Ranker(EncoderRanker):
             )
         super().__init__(model=str(folder), encoder=encoder, batch_size=batch_size)
         self.seed = seed
+
+
+class M2Stage2Ranker(M2Stage1Ranker):
+    """Stage 2: ``cosine(q, p) + MLP([q ; mean M1 embedding of p's nodes])``.
+
+    Loads, unless given: the stage-1 encoder of ``seed``, ``path("m2_fusion", seed=seed)``
+    (the MLP), M1's embeddings of the main run seed 0 (LEAKAGE rule 9) and the edge -> node
+    table of graphs v0 and repaired (a path keeps only edge ids). Scoring is plain numpy.
+    Tests pass ``encoder``, ``fusion`` ([(W, b), ...]), ``m1`` and ``ends``.
+    """
+
+    name = "stage2"
+
+    def __init__(self, seed: int = 0, encoder=None, fusion=None, m1=None, ends=None,
+                 batch_size: int = 64) -> None:
+        super().__init__(seed, encoder=encoder, batch_size=batch_size)
+        if fusion is None:
+            fusion = _load_fusion(seed)
+        self.layers = fusion
+        self._m1 = m1
+        self._ends = ends
+        self._m_cache: dict[str, object] = {}
+
+    def _m1_vector(self, p: dict):
+        from foodkg.m2 import train
+
+        if self._m1 is None:
+            seed = load_config("m2")["stage2"]["m1_embeddings_seed"]
+            self._m1 = train.M1Embeddings.load(seed)
+        if self._ends is None:
+            from foodkg.graph.io import load_graph
+
+            self._ends = train.edge_ends(load_graph("v0", drop_removed=False),
+                                         load_graph("repaired", drop_removed=False))
+        if p["path_id"] not in self._m_cache:
+            nodes = train.path_nodes(p["edge_ids"], self._ends)
+            self._m_cache[p["path_id"]] = self._m1.mean(nodes)
+        return self._m_cache[p["path_id"]]
+
+    def rank(self, question: str, paths: list[dict]) -> list[tuple[dict, float]]:
+        import numpy as np
+
+        from foodkg.m2.train import mlp_forward
+
+        if not paths:
+            return []
+        new = sorted({p["text"] for p in paths} - self._cache.keys())
+        if new:
+            vectors = self._encode([self.passage_prefix + t for t in new])
+            self._cache.update(zip(new, vectors, strict=True))
+        q = self._encode([self.query_prefix + question])[0]
+        cos = np.array([float(q @ self._cache[p["text"]]) for p in paths])
+        m = np.stack([self._m1_vector(p) for p in paths])
+        x = np.concatenate([np.repeat(q[None, :], len(paths), axis=0), m], axis=1)
+        return _ordered(paths, cos + mlp_forward(self.layers, x))
+
+
+def _load_fusion(seed: int) -> list[tuple]:
+    import torch
+
+    from foodkg.m2.train import fusion_layers
+
+    file = path("m2_fusion", seed=seed)
+    if not file.exists():
+        raise FileNotFoundError(f"no stage-2 model for seed {seed} at {file}: "
+                                f"run python scripts/09_train_m2.py --stage 2 --seed {seed}")
+    return fusion_layers(torch.load(file, map_location="cpu")["state_dict"])
