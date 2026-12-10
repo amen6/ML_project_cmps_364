@@ -93,7 +93,7 @@ def _level_entry(model, with_fndds, seed, name, y_true, y_pred, y_mf, single):
     sc = single if name in ("arab_test", "calculator") else []
     m = level_metrics(y_true, y_pred, single_class=sc)
     mf = level_metrics(y_true, y_mf, single_class=sc)
-    print(f"{name}: accuracy {m['accuracy']} | macro-F1 {m['macro_f1']}")
+    print(f"{name} ({model}): accuracy {m['accuracy']} | macro-F1 {m['macro_f1']}")
     print(f"  most-frequent: accuracy {mf['accuracy']} | macro-F1 {mf['macro_f1']}")
     return {"model": model, "with_fndds": with_fndds, "seed": seed, "eval": name, **m,
             "most_frequent": {"accuracy": mf["accuracy"], "macro_f1": mf["macro_f1"]}}
