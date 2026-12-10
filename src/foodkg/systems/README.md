@@ -15,14 +15,22 @@ any difference in the scores comes from retrieval and the graph.
 | `ours_predicted_levels` (ablation) | top 5 paths, M2; test dishes' table levels hidden, M1's predicted levels used | repaired |
 | `oracle_gold_paths` | the gold paths | repaired |
 
-| Planned module | Does |
+| Module | Does |
 |---|---|
-| `llm_only.py` | the question alone (working on the 20 dev questions in phase 1) |
-| `text_rag.py` | `text_rag.index.search` → prompt |
-| `graph_rag.py` | `qa.retrieve` with a ranker, a graph version and a levels source as parameters; covers untrained, ours, the ablations and the oracle |
+| [`runs.py`](runs.py) | loads the test sets, asks the LLM (`qa.answer.answer_many`) and writes the run-file lines; every system goes through it |
+| [`llm_only.py`](llm_only.py) | the question alone |
+| [`text_rag.py`](text_rag.py) | `text_rag.index.search` → 5 passages as facts |
+| [`graph_rag.py`](graph_rag.py) | `qa.retrieve` with a ranker, a graph version and a levels source as parameters (`SPECS` is the table above in code); `with_predicted_levels` swaps the test dishes' measured levels for M1's predictions; `run_oracle` passes the checked gold paths |
 
 Script: `scripts/11_run_systems.py --system ... --graph ... --levels ... --seed ...` writes
 `run_file` (format in DATA_CONTRACTS §8). Ours runs with seeds 0, 1, 2; all at temperature 0.
 
 Gate 2 decision: if more than 5% of answers fail to parse, or answers are weak, **all four
 systems** switch together to a paid API with a spending cap.
+
+**The oracle and empty gold paths.** A reference "does not contain" or "I don't know" has no
+fact that decides it, so the oracle gets an empty list there. The ablation table therefore also
+gives every system's accuracy on the questions that have gold paths.
+
+`--graph`, `--levels` and `--ranker` change a system on the dev questions only. The systems that
+use M2 run on a test set only when `configs/m2.yaml` has the final checkpoints.
