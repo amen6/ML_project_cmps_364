@@ -1,0 +1,14 @@
+[
+ {
+  "model": "rgcn",
+  "seed": 0,
+  "eval": "corruptions",
+  "auc": 0.6158751798833598,
+  "n_wrong": 81,
+  "n_correct": 815,
+  "by_kind": {
+   "random": 0.7204206836108678,
+   "similar": 0.5032877143306591
+  }
+ }
+]
