@@ -22,8 +22,8 @@ extraction can be flagged and repaired.
 {{graph_stats|Part=Nodes|Type=ing|Count}} USDA ingredients,
 {{graph_stats|Part=Nodes|Type=level|Count}} level nodes,
 {{graph_stats|Part=Nodes|Type=allergen|Count}} allergen groups and
-{{graph_stats|Part=Nodes|Type=cond|Count}} conditions. M1 passes messages over three kinds of
-edges and their reverses, which gives 6 relation types:
+{{graph_stats|Part=Nodes|Type=cond|Count}} conditions. M1 passes messages over three of the
+graph's relations (section 3.5), each in both directions, so the model has 6 relation types:
 - `contains`: {{graph_stats|Part=Edges|Type=contains|Source=fndds|Count}} FNDDS recipe edges and
   {{graph_stats|Part=Edges|Type=contains|Source=llm|Count}} LLM-extracted Arab edges
 - ingredient `has_level`: {{graph_stats|Part=Edges|Type=has_level|Source=usda|Count}} edges
