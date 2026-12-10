@@ -1,1 +1,48 @@
 dish_slug,book_no,line_no,ingredient_text,ndb,reason,checked_by
+hreeseh,6,1,Lamb,17001,lamb as bought is lean and fat; LLM linked lean only,M1
+salata_trabolsieh,27,4,Yoghurt,1116,plain yoghurt; LLM linked skim-milk yogurt,M1
+foul_mudammas,30,1,Broad Beans,16052,dried beans (soaked with baking soda); LLM linked fresh immature seeds,M1
+yakhnet_arnabeet,48,5,"Lamb, cubed",17059,the recipe starts from raw lamb; LLM linked a cooked form,M1
+yakhnet_arnabeet,48,8,"Tomato, sliced",11529,the recipe starts from raw tomato; LLM linked a cooked form,M1
+yakhnet_fassoulia_khadra,49,1,Green Beans,11052,the recipe starts from raw green beans; LLM linked a cooked form (microwaved),M1
+yakhnet_fassoulia_khadra,49,3,"Lamb, cubed",17059,the recipe starts from raw lamb; LLM linked a cooked form,M1
+yakhnet_fassoulia,51,1,Navy Beans,16037,dried beans (cooked in 900 g water); LLM linked canned,M1
+yakhnet_fassoulia,51,3,Fat,4001,"cooking fat; LLM left it unlinked (beef tallow, as on the other book Fat lines)",M1
+yakhnet_fassoulia,51,4,"Lamb, cubed",17059,the recipe starts from raw lamb; LLM linked a cooked form,M1
+yakhnet_mloukhieh,52,1,Jew's Mallow,11231,Jew's mallow is jute potherb; LLM left it unlinked,M1
+yakhnet_mloukhieh,52,3,"Lamb, cubed",17059,the recipe starts from raw lamb; LLM linked a cooked form,M1
+yakhnet_mloukhieh,52,7,Water,14555,water; LLM linked water convolvulus (a leaf vegetable),M1
+yakhnet_khudra,53,2,Fat,4001,"cooking fat; LLM left it unlinked (beef tallow, as on the other book Fat lines)",M1
+yakhnet_bamieh,54,2,"Lamb, cubed",17059,the recipe starts from raw lamb; LLM linked a cooked form,M1
+yakhnet_bamieh,54,11,Tomatoes,11529,the recipe starts from raw tomatoes; LLM linked a cooked form,M1
+yakhnet_kousa,59,2,"Lamb, cubed",17059,the recipe starts from raw lamb; LLM linked a cooked form,M1
+yakhnet_kousa,59,3,"Tomato, sliced",11529,the recipe starts from raw tomato; LLM linked a cooked form,M1
+yakhnet_banadoura,60,2,"Beef, cubed",13795,the recipe starts from raw beef; LLM linked a cooked form,M1
+yakhnet_banadoura,60,5,Tomato sliced,11529,the recipe starts from raw tomato; LLM linked a cooked form,M1
+jazar_mihshi,64,5,Lamb,17001,lamb as bought is lean and fat; LLM linked lean only,M1
+warak_enab,68,3,Fat,4001,cooking fat; LLM linked a beef roast,M1
+ijeh,73,4,Egg,1123,raw egg goes into the batter; LLM linked an omelet,M1
+kafta,79,1,"Beef, ground",13795,"the recipe starts from raw beef; LLM linked a cooked form (same composite cut, raw)",M1
+kafta,79,8,Fat,4001,cooking fat; LLM linked a beef roast,M1
+kafta_bi_snobar,80,1,"Lamb, ground",17224,ground lamb; LLM linked lean-only lamb cuts,M1
+kharouf_mihshi,81,1,Lamb whole,17001,a whole lamb is lean and fat; LLM linked lean only,M1
+kharouf_mihshi,81,5,Fat,4001,cooking fat; LLM linked a beef roast,M1
+kharouf_mihshi,81,13,"Fat, heated",4001,cooking fat; LLM linked a beef roast,M1
+lahm_mishwi,82,2,"Tomatoes, quartered",11529,"fresh tomatoes, quartered; LLM linked canned stewed",M1
+laban_immo,83,7,Yoghurt,1116,plain yoghurt; LLM linked nonfat yogurt,M1
+znoud_el_banat,87,1,"Beef, ground",13795,"the recipe starts from raw beef; LLM linked a cooked form (same composite cut, raw)",M1
+znoud_el_banat,87,4,Milk,1077,milk; LLM linked buttermilk,M1
+shawarma_lahmeh,88,12,"Beef, round steak, thinly sliced",13868,raw round steak; LLM linked formed sandwich steaks,M1
+shawarma_lahmeh,88,13,Animal fat (Beef or lamb),4001,animal fat; LLM linked a beef roast,M1
+djej_mishwi,89,1,Chicken,5006,"whole chicken, meat and skin; LLM linked roasted skin only",M1
+riz_aa_djej,90,1,Chicken,5006,"whole chicken, meat and skin; LLM linked roasted skin only",M1
+riz_aa_djej,90,4,Fat,4001,cooking fat; LLM linked cooked veal breast fat,M1
+riz_aa_djej,90,7,"Pepper ,ground",2030,ground pepper; LLM linked mace,M1
+riz_aa_djej,90,9,Chicken broth,6172,chicken broth; LLM linked canned chicken meat,M1
+riz_aa_djej,90,10,Rice,20044,"raw rice cooked in the broth; LLM linked instant rice, prepared",M1
+djej_mihshi,91,1,Chicken,5006,"whole chicken, meat and skin; LLM linked roasted skin only",M1
+djej_mihshi,91,2,Lamb,17001,lamb as bought is lean and fat; LLM linked lean only,M1
+kaak_bi_ajweh,98,9,Cinnamon,2010,ground cinnamon; LLM linked coffeecake,M1
+maakaroun,101,4,Aniseed,2002,anise seed; LLM left it unlinked,M1
+mhallabieh,102,1,Rice powder,20061,white rice flour; LLM linked brown rice flour,M1
+mhallabieh,102,5,Almond,12061,almonds; LLM left it unlinked,M1

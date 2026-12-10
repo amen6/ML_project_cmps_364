@@ -8,7 +8,7 @@ Suggested notebooks (one per owner, create them when you need them):
 
 | Notebook | Runs | Owner |
 |---|---|---|
-| `jad_data_kg.ipynb` | 01, 03, 03b, 04 | Jad (1) |
+| `jad_data.ipynb` (written) | 03, 03b, 04, 04b (J12–J21) | Jad (1) |
 | `jouni_m1.ipynb` | 02, 05, 06, 07 | Jouni (2) |
 | `moussa_m2.ipynb` | 08, 09, 10 | Moussa (3) |
 | `amen_systems_eval.ipynb` | 00, the LLM check, 11, 12 | Amen (4) |

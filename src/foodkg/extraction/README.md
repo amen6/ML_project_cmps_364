@@ -4,12 +4,12 @@ Reads each Arab recipe (a typed AUB-book recipe, or an LU ingredient list) and p
 ingredient list, each ingredient linked to a USDA food by NDB number. **This is where errors enter the graph** (a missed ingredient, a wrong
 USDA match), and M1 is built to catch them.
 
-| Planned module | Does |
+| Module (written and tested) | Does |
 |---|---|
-| `prompt.py` | the extraction prompt (versioned: `PROMPT_VERSION = "v1"`), asking for JSON: mention, `line_no`, grams if given, `optional`, sub-recipe reference, and an **evidence quote** copied from the recipe |
-| `extract.py` | run the prompt through `foodkg.llm` on every recipe; validate the JSON; write `arab_extracted` |
-| `usda_link.py` | for each ingredient mention: top 5 `usda_foods` candidates by rapidfuzz + embedding similarity, the LLM picks one; write `usda_links` with `ndb` and `link_score` |
-| `quality.py` | `sample_triples(edges, n=200, seed=42)` for labeling; `summarize(triples_labeled)` → precision and error types (script 12 makes the table) |
+| `prompt.py` | the prompts (versioned: `PROMPT_VERSION = "v2"`; v1 showed the grams on each book line, which Qwen copied into its evidence): book recipe (the LLM names each line's food; grams and `line_no` stay with the code), LU list (split by the DATA_CONTRACTS §3 conventions), the retry suffix, the linking prompt; JSON only, with an **evidence quote** per mention |
+| `extract.py` | `recipes_from_sheet`, `run` (batched through `foodkg.llm.generate`, `max_new_tokens` 1536; one retry with the problems listed; kept as is and logged if still wrong), `problems`, `extract`; sub-recipe lines built in code. Tests: `tests/test_extract.py` (fake LLM) |
+| `usda_link.py` | `Linker` (v2): search over the USDA foods that can be ingredients (no baby, fast, restaurant, snack, breakfast-cereal, processed-meat foods); Arabic names searched under their English name (`SYNONYMS`) and bare generic words under their common form (`COMMON_FORMS`); lexical score = mean of token_set_ratio and the main-name ratio on singular words; top 20 lexical + top 10 e5 cosine (+ 3 spices for a spice word), best 10 to the LLM (0 = none); exact description match skips the LLM. v1 (WRatio, 5 shown) missed the right food for tahini, rice, burghol and more. `run` → `usda_links`; `spot_check` (J14), `linked_foods` (J18). Tests: `tests/test_usda_link.py` |
+| `quality.py` | `sample_triples(edges, n=200, seed=42)`, `triples_sheet` (the sheet "P12 triples", 50 rows marked for Member 4's blind labels), `check_labeled`, `summarize(triples_labeled)` → precision, error types, by split (script 12). Script `04b_triples_sheet.py`. Tests: `tests/test_quality.py` |
 
 Recipes are keyed by `recipe_id` (`book:<no>` or `lu:<slug>`): test dishes have two (their LU
 list feeds the graph, their book recipe only the calculator). Full task specs: Jad's playbook
