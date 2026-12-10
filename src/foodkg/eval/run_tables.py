@@ -353,9 +353,12 @@ def extraction_table(summary: Mapping) -> Table:
         rows.append([f"Precision, {name} (n = {part['n']})", num(part["precision"])])
     rows += [[f"Wrong: {e.replace('_', ' ')}", str(n)]
              for e, n in summary["by_error_type"].items()]
+    notes = ["Random LLM-extracted triples, labeled by hand against the recipe text."]
+    if double := summary.get("double"):
+        notes.append(f"{double['n']} triples were labeled by a second member, blind: agreement "
+                     f"{num(double['agree'])}, Cohen's kappa {num(double['kappa'])}.")
     return Table("extraction_quality", "Extraction quality: Arab contains triples",
-                 ["Measure", "Value"], rows,
-                 ["Random LLM-extracted triples, labeled by hand against the recipe text."])
+                 ["Measure", "Value"], rows, notes)
 
 
 def graph_table(graph_stats: Mapping) -> Table:

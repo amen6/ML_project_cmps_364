@@ -28,4 +28,4 @@ single_class_on_arab_test: [sugars]  # all 30 test dishes are low: report accura
 
 traceability:
   human_sample_per_system: 50
-  ratings_per_member: 55      # 50 first ratings + 5 second ratings
+  ratings_per_member: 55      # per block: 50 first ratings + 5 second ones (raters: foodkg.eval.traceability)
