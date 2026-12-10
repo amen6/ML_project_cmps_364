@@ -295,8 +295,10 @@ def convert_questions(rows: list[dict[str, str]], src: Sources, *, dev: bool = F
             reason, source = f"{s_reason} | {a_reason}", f"{s_source} | {a_source}"
         out.append({
             "qid": qid, "question": r["question"], "lang": lang, "type": qtype,
-            "dish": schema.dish_id(slug), "nutrient": nutrient, "condition": condition,
-            "allergen": allergen, "reference_verdict": ref, "reference_reason": reason,
+            "dish": schema.dish_id(slug), "nutrient": nutrient,
+            "condition": schema.cond_id(condition) if condition else None,
+            "allergen": schema.allergen_id(allergen) if allergen else None,
+            "reference_verdict": ref, "reference_reason": reason,
             "reference_source": source, "gold_edge_ids": [], "missing": False,
         })
     if problems:
@@ -345,7 +347,8 @@ def convert_unanswerable(rows: list[dict[str, str]], src: Sources) -> list[dict]
         out.append({
             "qid": qid, "question": r["question"], "lang": lang, "type": qtype,
             "dish": schema.dish_id(slug) if known_dish else r["dish"], "nutrient": nutrient,
-            "condition": condition, "allergen": allergen,
+            "condition": schema.cond_id(condition) if condition in schema.CONDITIONS else condition,
+            "allergen": schema.allergen_id(allergen) if allergen in schema.ALLERGENS else allergen,
             "reference_verdict": verdict.UNKNOWN, "reference_reason": reason,
             "reference_source": "not in the sources", "gold_edge_ids": [], "missing": True,
         })

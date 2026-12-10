@@ -76,6 +76,9 @@ def test_references_are_computed_from_the_sources(src):
     assert by["q006"]["reference_verdict"] == "limit | does not contain"
     assert by["q001"]["dish"] == "dish:arab:zz_test_a"
     assert by["q001"]["condition"] is None and by["q001"]["gold_edge_ids"] == []
+    # full ids, as foodkg.graph.paths.gold_paths compares them with the graph's nodes
+    assert by["q006"]["condition"] == "cond:high_blood_pressure"
+    assert by["q005"]["allergen"] == "allergen:sesame"
 
 
 def test_dev_questions_use_training_dishes_and_say_unknown_without_a_value():
