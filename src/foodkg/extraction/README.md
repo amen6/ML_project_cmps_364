@@ -6,7 +6,7 @@ USDA match), and M1 is built to catch them.
 
 | Module (written and tested) | Does |
 |---|---|
-| `prompt.py` | the prompts (versioned: `PROMPT_VERSION = "v1"`): book recipe (the LLM names each line's food; grams and `line_no` stay with the code), LU list (split by the DATA_CONTRACTS §3 conventions), the retry suffix, the linking prompt; JSON only, with an **evidence quote** per mention |
+| `prompt.py` | the prompts (versioned: `PROMPT_VERSION = "v2"`; v1 showed the grams on each book line, which Qwen copied into its evidence): book recipe (the LLM names each line's food; grams and `line_no` stay with the code), LU list (split by the DATA_CONTRACTS §3 conventions), the retry suffix, the linking prompt; JSON only, with an **evidence quote** per mention |
 | `extract.py` | `recipes_from_sheet`, `run` (batched through `foodkg.llm.generate`, `max_new_tokens` 1536; one retry with the problems listed; kept as is and logged if still wrong), `problems`, `extract`; sub-recipe lines built in code. Tests: `tests/test_extract.py` (fake LLM) |
 | `usda_link.py` | `Linker`: top 10 rapidfuzz WRatio + top 10 e5 cosine, combined = mean of WRatio/100 and the cosine (clipped at 0), best 5 to the LLM (0 = none); exact description match skips the LLM. `run` → `usda_links`; `spot_check` (J14, 20 random links), `linked_foods` (the rows of J18). Tests: `tests/test_usda_link.py` |
 | `quality.py` | `sample_triples(edges, n=200, seed=42)`, `triples_sheet` (the sheet "P12 triples", 50 rows marked for Member 4's blind labels), `check_labeled`, `summarize(triples_labeled)` → precision, error types, by split (script 12). Script `04b_triples_sheet.py`. Tests: `tests/test_quality.py` |

@@ -199,7 +199,9 @@ def run(recipes: list[dict], limit: int | None = None, log: Log = print) -> list
 
     retry = [i for i in asked if problems(records[i], todo[i])]
     if retry:
-        log(f"retrying {len(retry)} recipe(s) with their problems listed")
+        log(f"retrying {len(retry)} recipe(s) with their problems listed; the first ones:")
+        for i in retry[:5]:
+            log(f"  {todo[i]['recipe_id']}: " + "; ".join(problems(records[i], todo[i])[:3]))
         again = _ask([prompts[i] + prompt.retry_suffix(problems(records[i], todo[i]))
                       for i in retry])
         for i, a in zip(retry, again, strict=True):

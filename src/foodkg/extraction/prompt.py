@@ -13,7 +13,7 @@ Owner: Member 1.
 
 from __future__ import annotations
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"   # v2: no grams on book lines; no food examples in the LU prompt
 
 SYSTEM = (
     "You extract ingredients from recipes for a food composition database. "
@@ -25,7 +25,12 @@ _NAMING = (
     "table would list it. Keep words that change the food itself (dried, cooked, canned, "
     "ground, juice, paste, oil, whole, sauce, fresh), drop preparation words (chopped, cubed, "
     "sliced, minced, shredded, cut, crushed, melted, heated, boiling, washed, to taste) and "
-    "amounts. Examples: \"Lamb, cubed\" -> \"lamb\"; \"Onions, chopped\" -> \"onion\"; "
+    "amounts."
+)
+# Food examples only for book recipes, where the LLM names one given line at a time. In v1 the
+# LU prompt had them too, and Qwen added "tahini" and "laban" to LU lists that do not name them.
+_BOOK_EXAMPLES = (
+    " Examples: \"Lamb, cubed\" -> \"lamb\"; \"Onions, chopped\" -> \"onion\"; "
     "\"Tomato Juice\" -> \"tomato juice\"; \"Dry chickpeas\" -> \"dried chickpeas\"; "
     "\"Tehineh\" -> \"tahini\"; \"Burghol\" -> \"bulgur\"; \"Laban\" -> \"yogurt\"."
 )
@@ -34,19 +39,16 @@ _NAMING = (
 def book_prompt(dish: str, lines: list[dict]) -> str:
     """Prompt for a book recipe. ``lines``: dicts with line_no, grams and ingredient_text (the
     lines that call another recipe are left out by the caller)."""
-    shown = "\n".join(
-        f"line {ln['line_no']}: {ln['ingredient_text']}"
-        + (f"  ({_g(ln['grams'])} g)" if ln.get("grams") is not None else "")
-        for ln in lines
-    )
+    shown = "\n".join(f"line {ln['line_no']}: {ln['ingredient_text']}" for ln in lines)
     return (
         f"Recipe: {dish}\n"
         f"Each line below is exactly one ingredient, printed in a 1970 Lebanese cookbook.\n\n"
         f"{shown}\n\n"
-        f"{_NAMING}\n"
-        "Give exactly one entry per line, in the same order, with the same `line_no`. "
-        "`evidence` is the ingredient text of that line copied exactly as printed above "
-        "(without the grams). `optional` is true only if the line says it is optional.\n\n"
+        f"{_NAMING}{_BOOK_EXAMPLES}\n"
+        "Give exactly one entry per line, in the same order. Use the line numbers exactly as "
+        "shown above, even where a number is skipped. `evidence` is the text after "
+        "\"line N: \" copied exactly, character for character. `optional` is true only if the "
+        "line says it is optional.\n\n"
         'Answer: {"ingredients": [{"line_no": 1, "mention": "...", "optional": false, '
         '"evidence": "..."}]}'
     )
@@ -58,13 +60,16 @@ def lu_prompt(dish: str, text: str) -> str:
         f"Dish: {dish}\n"
         f"Ingredient list (as printed in a scientific paper):\n{text}\n\n"
         "Split this list into its ingredients. Rules:\n"
-        "- Every item the list names is an ingredient, including what the dish is served with "
-        "(\"served with a tahini-lemon-garlic sauce\" gives tahini, lemon juice and garlic).\n"
+        "- Give only foods that are written in this list. Never add a food that is not "
+        "written in it, even one the dish usually has.\n"
+        "- Every item the list names is an ingredient, including the ingredients of a sauce "
+        "or side the list names.\n"
         "- \"A and/or B\" or \"A or B\" gives both A and B.\n"
-        "- \"optional X\" or \"X (optional)\" gives X with `optional` true.\n"
+        "- \"optional X\" or \"X (optional)\" gives X with `optional` true; every other "
+        "ingredient has `optional` false.\n"
         "- \"salt and pepper\" gives salt and black pepper.\n"
         "- A dish with parts (dough, stuffing, sauce) lists the ingredients of every part.\n"
-        "- An unspecified part (\"basic vegetable stuffing\") stays one ingredient.\n"
+        "- A part the list does not spell out stays one ingredient.\n"
         "- An ingredient named twice is given once.\n"
         f"{_NAMING}\n"
         "`evidence` is the exact words of the list the ingredient comes from, copied character "
@@ -94,7 +99,3 @@ def link_prompt(mention: str, context: str, candidates: list[tuple[int, str, flo
         "or otherwise processed. Answer 0 if none of them is this food.\n"
         'Answer: {"choice": <number from 0 to ' + str(len(candidates)) + ">}"
     )
-
-
-def _g(grams: float) -> str:
-    return str(int(grams)) if float(grams).is_integer() else str(grams)
