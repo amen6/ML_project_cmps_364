@@ -1,0 +1,62 @@
+[
+ {
+  "model": "rgcn",
+  "with_fndds": true,
+  "seed": 0,
+  "eval": "arab_links",
+  "mrr": 0.13068744136533847,
+  "hits@10": 0.1411042944785276,
+  "n_held_out": 163,
+  "n_candidates": 1160
+ },
+ {
+  "model": "distmult",
+  "with_fndds": true,
+  "seed": 0,
+  "eval": "arab_links",
+  "mrr": 0.02649831682138327,
+  "hits@10": 0.09202453987730061,
+  "n_held_out": 163,
+  "n_candidates": 1160
+ },
+ {
+  "model": "rgcn",
+  "with_fndds": true,
+  "seed": 1,
+  "eval": "arab_links",
+  "mrr": 0.13835693463766183,
+  "hits@10": 0.147239263803681,
+  "n_held_out": 163,
+  "n_candidates": 1160
+ },
+ {
+  "model": "distmult",
+  "with_fndds": true,
+  "seed": 1,
+  "eval": "arab_links",
+  "mrr": 0.029128032695665603,
+  "hits@10": 0.10429447852760736,
+  "n_held_out": 163,
+  "n_candidates": 1160
+ },
+ {
+  "model": "rgcn",
+  "with_fndds": true,
+  "seed": 2,
+  "eval": "arab_links",
+  "mrr": 0.1299594871928321,
+  "hits@10": 0.1411042944785276,
+  "n_held_out": 163,
+  "n_candidates": 1160
+ },
+ {
+  "model": "distmult",
+  "with_fndds": true,
+  "seed": 2,
+  "eval": "arab_links",
+  "mrr": 0.025763123248523822,
+  "hits@10": 0.07975460122699386,
+  "n_held_out": 163,
+  "n_candidates": 1160
+ }
+]
