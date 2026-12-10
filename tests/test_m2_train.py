@@ -299,3 +299,53 @@ def test_train_stage2_starts_from_stage1(graph, questions):
     layers = train.train_stage2(data, seed=0, epochs=0)  # no training: the MLP adds nothing
     x = np.zeros((3, data["q"].shape[1] + 3))
     assert train.mlp_forward(layers, x).tolist() == [0.0, 0.0, 0.0]
+
+
+# ------------------------------------------------------------------ script 10 (S14)
+
+
+def test_gold_of_reads_training_and_test_formats():
+    from foodkg.m2.metrics import gold_of
+
+    assert gold_of({"gold_paths": [["e1"]]}) == [["e1"]]
+    assert gold_of({"gold_edge_ids": [["e2", "e3"]], "missing": False}) == [["e2", "e3"]]
+    assert gold_of({"gold_edge_ids": [], "missing": True}) == []
+
+
+def test_retrieval_rows_follow_the_contract(graph, aliases, questions):
+    from foodkg.m2.metrics import recall_by_type, retrieval_rows
+
+    rows = retrieval_rows(questions, graph, WordRanker(), "stage1", 2, keep=3, aliases=aliases)
+    assert [r["qid"] for r in rows] == ["g0", "g1", "g2"]
+    for r, q in zip(rows, questions, strict=True):
+        assert set(r) == {"qid", "variant", "seed", "ranked", "gold_paths"}
+        assert (r["variant"], r["seed"], r["gold_paths"]) == ("stage1", 2, q["gold_paths"])
+        assert len(r["ranked"]) <= 3 and all(set(p) == {"edge_ids", "score"} for p in r["ranked"])
+    out = recall_by_type(rows, questions)
+    assert out["all"]["n"] == 2 and set(out) == {"all", "allergen", "level"}
+
+
+def test_final_checkpoints_are_in_m2_yaml():
+    from foodkg.config import load_config
+
+    ckpt = load_config("m2")["checkpoints"]
+    assert ckpt["final"] is True and ckpt["seeds"] == [0, 1, 2]
+    from foodkg.qa.prompt import PROMPT_VERSION
+
+    assert ckpt["prompt_version"] == PROMPT_VERSION
+
+
+def test_test_questions_need_final_checkpoints_and_a_final_seed(monkeypatch):
+    from foodkg import config
+    from foodkg.m2 import metrics
+
+    real = config.load_config
+    monkeypatch.setattr(config, "load_config",
+                        lambda name: {**real(name), "checkpoints": {}} if name == "m2"
+                        else real(name))
+    with pytest.raises(SystemExit, match="LEAKAGE rule 20"):
+        metrics.check_final("bm25", 0)
+    monkeypatch.setattr(config, "load_config", real)
+    metrics.check_final("bm25", 7)            # no seed for bm25 / untrained
+    with pytest.raises(SystemExit, match="final M2 seeds"):
+        metrics.check_final("stage2", 7)

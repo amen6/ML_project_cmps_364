@@ -48,7 +48,12 @@ stage2:
 
 seeds: [0, 1, 2]          # [plan]
 
-# Filled by Member 3 on Sun Dec 6 (then Member 4 runs every system with them), e.g.
-#   checkpoints: {final: true, seeds: [0, 1, 2], m1_embeddings: "main seed 0, Fri Dec 4", prompt_version: v1}
-# The files themselves are path("m2_encoder", seed=s) and path("m2_fusion", seed=s).
-checkpoints: {}
+# Final M2 checkpoints (S14, Fri Dec 11; planned Sun Dec 6). Member 4 runs every system with
+# them; Member 3 may read the test questions only once this block is merged (LEAKAGE rule 20).
+# The files are path("m2_encoder", seed=s) (stage 1) and path("m2_fusion", seed=s) (stage 2),
+# trained on m2_train from the repaired graph of PR #111; settings chosen on m2_val only.
+checkpoints:
+  final: true
+  seeds: [0, 1, 2]
+  m1_embeddings: "main seed 0, Thu Dec 10 (PR #111)"
+  prompt_version: v1               # qa.prompt.PROMPT_VERSION used by every system
