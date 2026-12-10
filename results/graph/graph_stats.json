@@ -1,0 +1,53 @@
+{
+ "nodes": {
+  "dish": 3698,
+  "ing": 1160,
+  "level": 12,
+  "allergen": 14,
+  "cond": 5
+ },
+ "edges": {
+  "has_level": {
+   "lu": {
+    "verified": 120
+   },
+   "aub": {
+    "verified": 71
+   },
+   "calc": {
+    "verified": 160
+   },
+   "fndds": {
+    "verified": 14388
+   },
+   "usda": {
+    "verified": 4605
+   }
+  },
+  "contains": {
+   "llm": {
+    "extracted": 815
+   },
+   "fndds": {
+    "verified": 34051
+   }
+  },
+  "in_group": {
+   "manual": {
+    "verified": 43
+   }
+  },
+  "avoid_for": {
+   "manual": {
+    "verified": 4
+   }
+  },
+  "limit_for": {
+   "manual": {
+    "verified": 9
+   }
+  }
+ },
+ "unlinked_mentions": 24,
+ "arab_dishes_without_contains": []
+}
