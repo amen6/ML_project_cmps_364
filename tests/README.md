@@ -19,6 +19,8 @@ CI runs these on Python 3.10 and 3.12 on every pull request. A red X means don't
 | `test_quality.py` | the triples sheets, the blind second sheet, the import of the labels, agreement, M1's replacements |
 | `test_demo.py` | the demo on the toy graph with a fake LLM: cited facts, sources, "predicted" badge, dropdowns; its examples are about training dishes |
 | `test_report_fill.py` | the marks of the report drafts are filled from tables, pending stays visible, no score is typed by hand |
+| `test_gen_questions.py` | M2 training questions: 50 templates (12/12/13/13), paraphrase parsing, slots filled in the question's language, verdicts and gold paths from the graph, split by dish, **no test dish** (fixture: 1 test and 2 training dishes, fake LLM) |
+| `test_m2_train.py` | M2 stage 1: Recall@5 (all gold paths in the top 5, no-gold questions counted), `evaluate` by question type, training examples (prefixes, hard negatives, padding, stale graph), `M2Stage1Ranker` (fake encoder) |
 | `fixtures/toy_graph/` | a tiny graph with **invented** ids and values ([README](fixtures/README.md)) |
 
 ## Adding tests

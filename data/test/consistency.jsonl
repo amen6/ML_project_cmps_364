@@ -1,0 +1,90 @@
+{"qid": "c001_v1", "base_qid": "q001", "question": "Does burghul bi banadoura contain a lot of sugar?", "lang": "en"}
+{"qid": "c001_v2", "base_qid": "q001", "question": "Is there much sugar in burghul bi banadoura?", "lang": "en"}
+{"qid": "c001_v3", "base_qid": "q001", "question": "Would you say burghul bi banadoura is high in sugar?", "lang": "en"}
+{"qid": "c004_v1", "base_qid": "q004", "question": "Does batata mihshi contain only a little fat?", "lang": "en"}
+{"qid": "c004_v2", "base_qid": "q004", "question": "Is batata mihshi a low-fat dish?", "lang": "en"}
+{"qid": "c004_v3", "base_qid": "q004", "question": "Is the fat content of batata mihshi low?", "lang": "en"}
+{"qid": "c006_v1", "base_qid": "q006", "question": "شو كمية الدهون بالفتوش: قليلة، متوسطة ولا عالية؟", "lang": "ar"}
+{"qid": "c006_v2", "base_qid": "q006", "question": "هل الدهون في الفتوش قليلة أم متوسطة أم عالية؟", "lang": "ar"}
+{"qid": "c006_v3", "base_qid": "q006", "question": "ما مستوى الدهون في الفتوش: منخفض، متوسط أو مرتفع؟", "lang": "ar"}
+{"qid": "c010_v1", "base_qid": "q010", "question": "هل الشيش برك غني بالدهون المشبعة؟", "lang": "ar"}
+{"qid": "c010_v2", "base_qid": "q010", "question": "في كتير دهون مشبعة بالشيش برك؟", "lang": "ar"}
+{"qid": "c010_v3", "base_qid": "q010", "question": "هل نسبة الدهون المشبعة في الشيش برك عالية؟", "lang": "ar"}
+{"qid": "c015_v1", "base_qid": "q015", "question": "Is the saturated fat in hindbeh bi zeit low, medium or high?", "lang": "en"}
+{"qid": "c015_v2", "base_qid": "q015", "question": "What is the saturated fat level of hindbeh bi zeit: low, medium or high?", "lang": "en"}
+{"qid": "c015_v3", "base_qid": "q015", "question": "Is hindbeh bi zeit low, medium or high in saturated fat?", "lang": "en"}
+{"qid": "c019_v1", "base_qid": "q019", "question": "Is musakaa batinjan high in saturated fat?", "lang": "en"}
+{"qid": "c019_v2", "base_qid": "q019", "question": "Is there a lot of saturated fat in musakaa batinjan?", "lang": "en"}
+{"qid": "c019_v3", "base_qid": "q019", "question": "Does musakaa batinjan contain much saturated fat?", "lang": "en"}
+{"qid": "c032_v1", "base_qid": "q032", "question": "Does meat shawarma have a lot of salt?", "lang": "en"}
+{"qid": "c032_v2", "base_qid": "q032", "question": "Is there much salt in meat shawarma?", "lang": "en"}
+{"qid": "c032_v3", "base_qid": "q032", "question": "Is the salt content of meat shawarma high?", "lang": "en"}
+{"qid": "c037_v1", "base_qid": "q037", "question": "Does moghrabieh contain only a little salt?", "lang": "en"}
+{"qid": "c037_v2", "base_qid": "q037", "question": "Is moghrabieh a low-salt dish?", "lang": "en"}
+{"qid": "c037_v3", "base_qid": "q037", "question": "Is the salt content of moghrabieh low?", "lang": "en"}
+{"qid": "c051_v1", "base_qid": "q051", "question": "Can someone with heart disease eat kafta bi batata?", "lang": "en"}
+{"qid": "c051_v2", "base_qid": "q051", "question": "Is kafta bi batata suitable for a person with heart disease?", "lang": "en"}
+{"qid": "c051_v3", "base_qid": "q051", "question": "Would kafta bi batata be a good choice for someone who has heart disease?", "lang": "en"}
+{"qid": "c055_v1", "base_qid": "q055", "question": "Can a person with heart disease eat loubieh bi zeit?", "lang": "en"}
+{"qid": "c055_v2", "base_qid": "q055", "question": "Is loubieh bi zeit okay for someone who has heart disease?", "lang": "en"}
+{"qid": "c055_v3", "base_qid": "q055", "question": "Is loubieh bi zeit suitable for a person with heart disease?", "lang": "en"}
+{"qid": "c061_v1", "base_qid": "q061", "question": "بيقدر مريض الكلى ياكل شاورما دجاج؟", "lang": "ar"}
+{"qid": "c061_v2", "base_qid": "q061", "question": "هل يمكن لمريض الكلى أن يأكل شاورما الدجاج؟", "lang": "ar"}
+{"qid": "c061_v3", "base_qid": "q061", "question": "هل شاورما الدجاج خيار مناسب لشخص عنده مرض بالكلى؟", "lang": "ar"}
+{"qid": "c065_v1", "base_qid": "q065", "question": "هل يمكن لمريض القلب أن يأكل كوسا محشي؟", "lang": "ar"}
+{"qid": "c065_v2", "base_qid": "q065", "question": "بينفع الكوسا المحشي لشخص عنده مرض بالقلب؟", "lang": "ar"}
+{"qid": "c065_v3", "base_qid": "q065", "question": "هل الكوسا المحشي خيار جيد لمن يعاني من أمراض القلب؟", "lang": "ar"}
+{"qid": "c074_v1", "base_qid": "q074", "question": "Is warak enab okay for someone with high blood pressure?", "lang": "en"}
+{"qid": "c074_v2", "base_qid": "q074", "question": "Is warak enab suitable for a person who has high blood pressure?", "lang": "en"}
+{"qid": "c074_v3", "base_qid": "q074", "question": "If I have high blood pressure, can I eat warak enab?", "lang": "en"}
+{"qid": "c087_v1", "base_qid": "q087", "question": "Is foul mudammas okay for someone with heart disease?", "lang": "en"}
+{"qid": "c087_v2", "base_qid": "q087", "question": "Is foul mudammas suitable for a person who has heart disease?", "lang": "en"}
+{"qid": "c087_v3", "base_qid": "q087", "question": "If someone has heart disease, can they eat foul mudammas?", "lang": "en"}
+{"qid": "c091_v1", "base_qid": "q091", "question": "Is mloukhieh okay for someone with diabetes?", "lang": "en"}
+{"qid": "c091_v2", "base_qid": "q091", "question": "Is mloukhieh suitable for a person who has diabetes?", "lang": "en"}
+{"qid": "c091_v3", "base_qid": "q091", "question": "If I have diabetes, can I eat mloukhieh?", "lang": "en"}
+{"qid": "c100_v1", "base_qid": "q100", "question": "Is yakhnet fassoulia okay for someone who is overweight?", "lang": "en"}
+{"qid": "c100_v2", "base_qid": "q100", "question": "Is yakhnet fassoulia suitable for a person who is overweight?", "lang": "en"}
+{"qid": "c100_v3", "base_qid": "q100", "question": "If I am overweight, can I eat yakhnet fassoulia?", "lang": "en"}
+{"qid": "c102_v1", "base_qid": "q102", "question": "هل يحتوي البابا غنوج على السمسم؟", "lang": "ar"}
+{"qid": "c102_v2", "base_qid": "q102", "question": "البابا غنوج فيه سمسم؟", "lang": "ar"}
+{"qid": "c102_v3", "base_qid": "q102", "question": "هل يوجد سمسم في البابا غنوج؟", "lang": "ar"}
+{"qid": "c103_v1", "base_qid": "q103", "question": "Is there sesame in falafel?", "lang": "en"}
+{"qid": "c103_v2", "base_qid": "q103", "question": "Does falafel have sesame in it?", "lang": "en"}
+{"qid": "c103_v3", "base_qid": "q103", "question": "Is sesame one of the ingredients in falafel?", "lang": "en"}
+{"qid": "c108_v1", "base_qid": "q108", "question": "Is there gluten in tabbouleh?", "lang": "en"}
+{"qid": "c108_v2", "base_qid": "q108", "question": "Does tabbouleh have gluten in it?", "lang": "en"}
+{"qid": "c108_v3", "base_qid": "q108", "question": "Does tabbouleh include any gluten?", "lang": "en"}
+{"qid": "c111_v1", "base_qid": "q111", "question": "Is there gluten in lahm bi ajeen?", "lang": "en"}
+{"qid": "c111_v2", "base_qid": "q111", "question": "Does lahm bi ajeen have gluten in it?", "lang": "en"}
+{"qid": "c111_v3", "base_qid": "q111", "question": "Does lahm bi ajeen include any gluten?", "lang": "en"}
+{"qid": "c116_v1", "base_qid": "q116", "question": "هل تحتوي الصيادية على حليب أو مشتقات الحليب؟", "lang": "ar"}
+{"qid": "c116_v2", "base_qid": "q116", "question": "في حليب أو مشتقات حليب بالصيادية؟", "lang": "ar"}
+{"qid": "c116_v3", "base_qid": "q116", "question": "هل يوجد حليب أو منتجات ألبان في الصيادية؟", "lang": "ar"}
+{"qid": "c140_v1", "base_qid": "q140", "question": "Does yakhnet bamieh contain celery?", "lang": "en"}
+{"qid": "c140_v2", "base_qid": "q140", "question": "Does yakhnet bamieh have celery in it?", "lang": "en"}
+{"qid": "c140_v3", "base_qid": "q140", "question": "Is celery one of the ingredients in yakhnet bamieh?", "lang": "en"}
+{"qid": "c147_v1", "base_qid": "q147", "question": "Are there tree nuts in riz bi lahmeh?", "lang": "en"}
+{"qid": "c147_v2", "base_qid": "q147", "question": "Does riz bi lahmeh have any tree nuts in it?", "lang": "en"}
+{"qid": "c147_v3", "base_qid": "q147", "question": "Is riz bi lahmeh made with tree nuts?", "lang": "en"}
+{"qid": "c151_v1", "base_qid": "q151", "question": "Is hummus okay for someone with diabetes who also has a sesame allergy?", "lang": "en"}
+{"qid": "c151_v2", "base_qid": "q151", "question": "I have diabetes and a sesame allergy. Can I eat hummus?", "lang": "en"}
+{"qid": "c151_v3", "base_qid": "q151", "question": "Is hummus suitable for a person with diabetes who is allergic to sesame?", "lang": "en"}
+{"qid": "c155_v1", "base_qid": "q155", "question": "Can someone with high blood pressure and a gluten allergy eat fatayer sabanekh?", "lang": "en"}
+{"qid": "c155_v2", "base_qid": "q155", "question": "I have high blood pressure and I am allergic to gluten. Is fatayer sabanekh okay for me?", "lang": "en"}
+{"qid": "c155_v3", "base_qid": "q155", "question": "Is fatayer sabanekh suitable for a person with high blood pressure who is allergic to gluten?", "lang": "en"}
+{"qid": "c158_v1", "base_qid": "q158", "question": "هل الملفوف المحشي مناسب لمريض سكري عنده حساسية من السمسم؟", "lang": "ar"}
+{"qid": "c158_v2", "base_qid": "q158", "question": "عندي سكري وحساسية من السمسم، فيني آكل ملفوف محشي؟", "lang": "ar"}
+{"qid": "c158_v3", "base_qid": "q158", "question": "هل يستطيع شخص مصاب بالسكري ولديه حساسية من السمسم تناول الملفوف المحشي؟", "lang": "ar"}
+{"qid": "c162_v1", "base_qid": "q162", "question": "هل الكبة بالصينية مناسبة لمريض كلى عنده حساسية من البيض؟", "lang": "ar"}
+{"qid": "c162_v2", "base_qid": "q162", "question": "عندي مرض بالكلى وحساسية من البيض، فيني آكل كبة بالصينية؟", "lang": "ar"}
+{"qid": "c162_v3", "base_qid": "q162", "question": "هل يستطيع شخص مصاب بمرض الكلى ولديه حساسية من البيض تناول الكبة بالصينية؟", "lang": "ar"}
+{"qid": "c167_v1", "base_qid": "q167", "question": "Can someone with diabetes and a milk allergy eat chickpea fatteh?", "lang": "en"}
+{"qid": "c167_v2", "base_qid": "q167", "question": "I have diabetes and I am allergic to milk. Is chickpea fatteh okay for me?", "lang": "en"}
+{"qid": "c167_v3", "base_qid": "q167", "question": "Is chickpea fatteh suitable for a person with diabetes who is allergic to milk?", "lang": "en"}
+{"qid": "c176_v1", "base_qid": "q176", "question": "Can someone with heart disease and a gluten allergy eat mujaddara?", "lang": "en"}
+{"qid": "c176_v2", "base_qid": "q176", "question": "I have heart disease and I am allergic to gluten. Is mujaddara okay for me?", "lang": "en"}
+{"qid": "c176_v3", "base_qid": "q176", "question": "Is mujaddara suitable for a person with heart disease who is allergic to gluten?", "lang": "en"}
+{"qid": "c190_v1", "base_qid": "q190", "question": "Is riz aa djej okay for someone with heart disease who also has a milk allergy?", "lang": "en"}
+{"qid": "c190_v2", "base_qid": "q190", "question": "I have heart disease and a milk allergy. Can I eat riz aa djej?", "lang": "en"}
+{"qid": "c190_v3", "base_qid": "q190", "question": "Is riz aa djej suitable for a person with heart disease who is allergic to milk?", "lang": "en"}

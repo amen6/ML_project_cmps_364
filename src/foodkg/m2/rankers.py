@@ -12,8 +12,10 @@ top k = 5, LEAKAGE rule 14).
     EncoderRanker   cosine of "query: " + question and "passage: " + path text with the
                     untrained intfloat/multilingual-e5-small
 
-M2Stage1Ranker (the fine-tuned encoder) and M2Stage2Ranker (+ M1 fusion) are added with
-stage 1 and stage 2 (train.py; tasks S12, S13).
+    M2Stage1Ranker  the same, with M2's stage-1 encoder (``path("m2_encoder", seed=s)``,
+                    fine-tuned by train.train_stage1, script 09 --stage 1)
+
+M2Stage2Ranker (+ M1 fusion) comes with stage 2 (train.py; task S13).
 
 Owner: Member 3. See README.md.
 """
@@ -117,3 +119,20 @@ class EncoderRanker:
         q = self._encode([self.query_prefix + question])[0]
         scores = [float(q @ self._cache[p["text"]]) for p in paths]
         return _ordered(paths, scores)
+
+
+class M2Stage1Ranker(EncoderRanker):
+    """``EncoderRanker`` with the stage-1 encoder of one seed (scripts/09_train_m2.py
+    --stage 1 --seed s writes it). Tests pass ``encoder`` and load nothing."""
+
+    name = "stage1"
+
+    def __init__(self, seed: int = 0, encoder=None, batch_size: int = 64) -> None:
+        folder = path("m2_encoder", seed=seed)
+        if encoder is None and not folder.exists():
+            raise FileNotFoundError(
+                f"no stage-1 encoder for seed {seed} at {folder}: "
+                f"run python scripts/09_train_m2.py --stage 1 --seed {seed}"
+            )
+        super().__init__(model=str(folder), encoder=encoder, batch_size=batch_size)
+        self.seed = seed
