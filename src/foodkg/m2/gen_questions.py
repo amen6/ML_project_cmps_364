@@ -15,7 +15,8 @@ Steps (playbook S9):
    training dish (``split["train"]`` only) and one of its names in the question's language
    (``aliases`` + ``arab_dishes``; English also takes the ``translit`` aliases).
    ``{condition}``, ``{allergen}``: a node from ``aliases`` and one of its names in that
-   language. ``{nutrient}``: ``templates.NUTRIENT_NAMES``.
+   language (``{allergen}``: half the time one the dish has, ``allergen_hit_fraction``).
+   ``{nutrient}``: ``templates.NUTRIENT_NAMES``.
 3. **Verdict and gold paths** with ``graph.paths.reference`` (``foodkg.verdict`` rules, the
    same as the test references). Questions whose verdict is "I don't know" are kept, with no
    gold path, like the allergen "does not contain" ones.
@@ -211,6 +212,20 @@ def check_no_test_dish(questions: Iterable[dict], test_ids: set[str]) -> None:
 # --------------------------------------------------------------------- 2-4. generate
 
 
+def dish_allergens(graph) -> dict[str, set[str]]:
+    """dish -> allergen groups it has in the graph: contains or may_contain an ingredient
+    that is in_group the allergen (removed edges skipped)."""
+    e = graph.edges[graph.edges["status"] != "removed"]
+    ing = e.loc[e["relation"].isin(["contains", "may_contain"]), ["head", "tail"]]
+    grp = e.loc[e["relation"] == "in_group", ["head", "tail"]]
+    grp = grp.rename(columns={"head": "tail", "tail": "allergen"})
+    out: dict[str, set[str]] = {}
+    for dish, allergen in ing.merge(grp, on="tail")[["head", "allergen"]].itertuples(
+            index=False):
+        out.setdefault(dish, set()).add(allergen)
+    return out
+
+
 def generate(
     graph,
     paraphrases: Sequence[dict],
@@ -221,11 +236,15 @@ def generate(
     per_paraphrase: int,
     val_dish_fraction: float,
     split_seed: int,
+    allergen_hit_fraction: float,
     seed: int,
 ) -> tuple[list[dict], list[dict]]:
     """(train, val) question records (DATA_CONTRACTS §7) from the paraphrases.
 
     Every question is about a training dish; ``qid`` = ``g`` + 5 digits, train first.
+    ``{allergen}``: with probability ``allergen_hit_fraction``, an allergen the dish has in
+    the graph (``dish_allergens``), otherwise any allergen. With any allergen alone, about
+    92% of the answers were "does not contain", which has no gold path to learn from.
     """
     train_ids = sorted(schema.dish_id(s) for s in split["train"])
     test_ids = {schema.dish_id(s) for s in split["test"]}
@@ -240,6 +259,7 @@ def generate(
     allergens = sorted(n for n in names if n.startswith("allergen:"))
     nutrients = sorted(NUTRIENT_NAMES)
     guard = _TestDishes(test_ids, aliases, names)
+    has_allergen = dish_allergens(graph)
 
     for p in paraphrases:  # the LLM may have added a dish of its own
         hit = guard.named_in(re.sub(r"\{[a-z_]+\}", " ", p["text"]))
@@ -268,7 +288,11 @@ def generate(
             if "condition" in need:
                 q["condition"], fill["condition"] = pick(conditions, lang)
             if "allergen" in need:
-                q["allergen"], fill["allergen"] = pick(allergens, lang)
+                hits = [a for a in sorted(has_allergen.get(dish, ())) if names.get(a, {}).get(lang)]
+                if hits and rng.random() < allergen_hit_fraction:
+                    q["allergen"], fill["allergen"] = pick(hits, lang)
+                else:
+                    q["allergen"], fill["allergen"] = pick(allergens, lang)
             text = p["text"]
             for slot, value in fill.items():
                 text = text.replace("{" + slot + "}", value)
@@ -309,7 +333,8 @@ def run(graph_version: str, seed: int) -> dict[str, int]:
     train, val = generate(
         graph, paras, split, aliases, dishes,
         per_paraphrase=cfg["fills_per_paraphrase"], val_dish_fraction=cfg["val_dish_fraction"],
-        split_seed=cfg["split_seed"], seed=seed,
+        split_seed=cfg["split_seed"], allergen_hit_fraction=cfg["allergen_hit_fraction"],
+        seed=seed,
     )
     return {
         "paraphrases": len(paras),
@@ -320,6 +345,8 @@ def run(graph_version: str, seed: int) -> dict[str, int]:
         **{f"{t}": sum(q["type"] == t for q in train + val) for t in TYPE_SLOTS},
         **{f"lang_{lg}": sum(q["lang"] == lg for q in train + val) for lg in ("en", "ar")},
         "no_gold_path": sum(not q["gold_paths"] for q in train + val),
+        "allergen_contains": sum(q["type"] == "allergen" and q["verdict"] != "does not contain"
+                                 and bool(q["gold_paths"]) for q in train + val),
     }
 
 

@@ -64,6 +64,7 @@ def aliases() -> pd.DataFrame:
             (TEST, "Ttt salad", "en"), (TEST, "Tetteh", "translit"), (TEST, "سلطة تتت", "ar"),
             ("cond:diabetes", "diabetes", "en"), ("cond:diabetes", "السكري", "ar"),
             ("allergen:sesame", "sesame", "en"), ("allergen:sesame", "السمسم", "ar"),
+            ("allergen:milk", "milk", "en"), ("allergen:milk", "الحليب", "ar"),
         ],
         columns=["node_id", "alias", "lang"],
     )
@@ -94,7 +95,8 @@ def fake_llm():
 
 
 def _generate(graph, aliases, dishes, paras, **kw):
-    args = dict(per_paraphrase=3, val_dish_fraction=0.1, split_seed=42, seed=0)
+    args = dict(per_paraphrase=3, val_dish_fraction=0.1, split_seed=42,
+                allergen_hit_fraction=0.5, seed=0)
     args.update(kw)
     return gq.generate(graph, paras, SPLIT, aliases, dishes, **args)
 
@@ -226,6 +228,21 @@ def test_same_seed_same_questions(graph, aliases, dishes, paras):
     assert other != _generate(graph, aliases, dishes, paras)
 
 
+def test_dish_allergens_follows_contains_and_in_group(graph):
+    assert gq.dish_allergens(graph) == {TRAIN[1]: {"allergen:sesame"}, TEST: {"allergen:sesame"}}
+
+
+def test_allergen_hit_fraction_picks_allergens_the_dish_has(graph, aliases, dishes, paras):
+    def bbb_allergens(fraction):
+        train, val = _generate(graph, aliases, dishes, paras, allergen_hit_fraction=fraction)
+        return Counter(q["allergen"] for q in train + val
+                       if q["dish"] == TRAIN[1] and q["type"] == "allergen")
+    always = bbb_allergens(1.0)
+    assert set(always) == {"allergen:sesame"}  # every fill is the dish's own allergen
+    never = bbb_allergens(0.0)
+    assert set(never) == {"allergen:sesame", "allergen:milk"}  # any allergen
+
+
 # ------------------------------------------------------------------ leakage
 
 
@@ -247,7 +264,7 @@ def test_fails_if_a_test_dish_is_also_a_training_dish(graph, aliases, dishes, pa
     split = {"train": ["aaa_train", "ttt_test"], "test": ["ttt_test"]}
     with pytest.raises(gq.LeakageError):
         gq.generate(graph, paras, split, aliases, dishes, per_paraphrase=1,
-                    val_dish_fraction=0.1, split_seed=42, seed=0)
+                    val_dish_fraction=0.1, split_seed=42, allergen_hit_fraction=0.5, seed=0)
 
 
 def test_fails_if_a_training_dish_has_a_test_dish_name(graph, aliases, dishes, paras):
