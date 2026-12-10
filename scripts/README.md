@@ -29,7 +29,7 @@ calculation is already written and tested in `src/foodkg/data/calc.py`; only the
 | 06b | `06b_m1_figures.py` | 2 | `m1_levels_json`, `m1_level_predictions`, `edges`, `split` | `figures_dir`: `m1_macro_f1.png`, `m1_confusion.png` | gate 3 |
 | 07 | `07_detect_repair.py` | 2 | `edges`, CV runs, main seed 0 | `m1_triple_scores`, `edges_repaired`, `m1_level_predictions` | gates 2–3 |
 | 08 | `08_gen_m2_data.py` | 3 | `nodes` + `edges_repaired` (or `edges`, `--graph v0`), `split`, `aliases`, `arab_dishes`, LLM (T4) | `m2_train`, `m2_val` | **ready** |
-| 09 | `09_train_m2.py` | 3 | `m2_train`, `m2_val`, `m1_node_embeddings` (seed 0) | `m2_encoder`, `m2_fusion` | gates 2–3 |
+| 09 | `09_train_m2.py` | 3 | `m2_train`, `m2_val`, `m1_node_embeddings` (seed 0) | `m2_encoder` (stage 1: **ready**), `m2_fusion` (stage 2: S13); prints Recall@5 on `m2_val` | gates 2–3 |
 | 10 | `10_eval_retrieval.py` | 3 | `test_questions`, graph, M2 | `retrieval_run` | gate 3 |
 | 11 | `11_run_systems.py` | 4 | test sets (or `dev_questions`), graph, M1 predictions, M2, LLM | `run_file` | gates 2–3 |
 | 12 | `12_make_tables.py` | 4 | all result files | `tables_dir` | gate 3 |
