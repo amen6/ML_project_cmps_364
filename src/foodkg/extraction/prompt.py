@@ -1,0 +1,100 @@
+"""The extraction prompts (playbook J13). Two kinds of recipe, two prompts; both ask for JSON only.
+
+- book recipe: the lines are already one ingredient each, with grams typed from the photos. The
+  LLM only names the food on each line; ``line_no`` and grams stay with the code (grams come from
+  the sheet, never from the LLM). Lines that call another book recipe are not sent at all.
+- LU list: free text (F1000Res 2020;9:1254 Table 1). The LLM splits it into ingredient mentions
+  following the LU conventions of docs/DATA_CONTRACTS.md §3; every mention is on line 1.
+
+Bump PROMPT_VERSION whenever a prompt changes: it is written into every arab_extracted record,
+and the LLM disk cache keys on the prompt text, so a new version is a new run.
+Owner: Member 1.
+"""
+
+from __future__ import annotations
+
+PROMPT_VERSION = "v1"
+
+SYSTEM = (
+    "You extract ingredients from recipes for a food composition database. "
+    "Answer with one JSON object and nothing else."
+)
+
+_NAMING = (
+    "For each ingredient give `mention`: the plain name of the food as a food composition "
+    "table would list it. Keep words that change the food itself (dried, cooked, canned, "
+    "ground, juice, paste, oil, whole, sauce, fresh), drop preparation words (chopped, cubed, "
+    "sliced, minced, shredded, cut, crushed, melted, heated, boiling, washed, to taste) and "
+    "amounts. Examples: \"Lamb, cubed\" -> \"lamb\"; \"Onions, chopped\" -> \"onion\"; "
+    "\"Tomato Juice\" -> \"tomato juice\"; \"Dry chickpeas\" -> \"dried chickpeas\"; "
+    "\"Tehineh\" -> \"tahini\"; \"Burghol\" -> \"bulgur\"; \"Laban\" -> \"yogurt\"."
+)
+
+
+def book_prompt(dish: str, lines: list[dict]) -> str:
+    """Prompt for a book recipe. ``lines``: dicts with line_no, grams and ingredient_text (the
+    lines that call another recipe are left out by the caller)."""
+    shown = "\n".join(
+        f"line {ln['line_no']}: {ln['ingredient_text']}"
+        + (f"  ({_g(ln['grams'])} g)" if ln.get("grams") is not None else "")
+        for ln in lines
+    )
+    return (
+        f"Recipe: {dish}\n"
+        f"Each line below is exactly one ingredient, printed in a 1970 Lebanese cookbook.\n\n"
+        f"{shown}\n\n"
+        f"{_NAMING}\n"
+        "Give exactly one entry per line, in the same order, with the same `line_no`. "
+        "`evidence` is the ingredient text of that line copied exactly as printed above "
+        "(without the grams). `optional` is true only if the line says it is optional.\n\n"
+        'Answer: {"ingredients": [{"line_no": 1, "mention": "...", "optional": false, '
+        '"evidence": "..."}]}'
+    )
+
+
+def lu_prompt(dish: str, text: str) -> str:
+    """Prompt for a Lebanese University ingredient list (one free-text list per test dish)."""
+    return (
+        f"Dish: {dish}\n"
+        f"Ingredient list (as printed in a scientific paper):\n{text}\n\n"
+        "Split this list into its ingredients. Rules:\n"
+        "- Every item the list names is an ingredient, including what the dish is served with "
+        "(\"served with a tahini-lemon-garlic sauce\" gives tahini, lemon juice and garlic).\n"
+        "- \"A and/or B\" or \"A or B\" gives both A and B.\n"
+        "- \"optional X\" or \"X (optional)\" gives X with `optional` true.\n"
+        "- \"salt and pepper\" gives salt and black pepper.\n"
+        "- A dish with parts (dough, stuffing, sauce) lists the ingredients of every part.\n"
+        "- An unspecified part (\"basic vegetable stuffing\") stays one ingredient.\n"
+        "- An ingredient named twice is given once.\n"
+        f"{_NAMING}\n"
+        "`evidence` is the exact words of the list the ingredient comes from, copied character "
+        "for character (a few words, not the whole list).\n\n"
+        'Answer: {"ingredients": [{"mention": "...", "optional": false, "evidence": "..."}]}'
+    )
+
+
+def retry_suffix(problems: list[str]) -> str:
+    """Added to the prompt for the one retry of a record that came back with problems."""
+    listed = "\n".join(f"- {p}" for p in problems)
+    return (
+        "\n\nYour previous answer had these problems:\n"
+        f"{listed}\n"
+        "Answer again, fixing them. Return only the JSON object."
+    )
+
+
+def link_prompt(mention: str, context: str, candidates: list[tuple[int, str, float]]) -> str:
+    """Prompt for USDA linking (J14): pick one of up to 5 USDA foods, or 0 for none."""
+    shown = "\n".join(f"{i}. {desc}" for i, (_, desc, _) in enumerate(candidates, start=1))
+    return (
+        f"Ingredient: {mention}\n"
+        f"From the recipe: {context}\n\n"
+        f"Which USDA food is this ingredient?\n{shown}\n\n"
+        "Prefer the raw or plain form unless the recipe says the food is cooked, canned, dried "
+        "or otherwise processed. Answer 0 if none of them is this food.\n"
+        'Answer: {"choice": <number from 0 to ' + str(len(candidates)) + ">}"
+    )
+
+
+def _g(grams: float) -> str:
+    return str(int(grams)) if float(grams).is_integer() else str(grams)
