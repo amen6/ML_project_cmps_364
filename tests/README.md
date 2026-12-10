@@ -15,6 +15,10 @@ CI runs these on Python 3.10 and 3.12 on every pull request. A red X means don't
 | `test_sheet_to_jsonl.py` | the question sheet → JSONL converter: computed references, every problem listed at once (invented questions) |
 | `test_systems.py` | the systems on the toy graph with a fake LLM: facts given, no annotation leaks into a prompt, predicted levels replace every measured one, gold paths → oracle |
 | `test_eval.py`, `test_tables.py` | scores, CIs, McNemar, traceability (citing the gold paths gives the graph's verdict), error causes, every table (invented answers) |
+| `test_passages.py` | the text RAG passages on invented recipes: one per dish and kind, sub-recipes expanded, a test dish's book recipe never used, same levels as the graph |
+| `test_quality.py` | the triples sheets, the blind second sheet, the import of the labels, agreement, M1's replacements |
+| `test_demo.py` | the demo on the toy graph with a fake LLM: cited facts, sources, "predicted" badge, dropdowns; its examples are about training dishes |
+| `test_report_fill.py` | the marks of the report drafts are filled from tables, pending stays visible, no score is typed by hand |
 | `fixtures/toy_graph/` | a tiny graph with **invented** ids and values ([README](fixtures/README.md)) |
 
 ## Adding tests

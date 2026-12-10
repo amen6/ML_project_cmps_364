@@ -1,6 +1,7 @@
 """foodkg.extraction.quality on small invented frames (no real data, no data/test/ file)."""
 
 import pandas as pd
+import pytest
 
 from foodkg.extraction import quality
 
@@ -60,3 +61,66 @@ def test_summarize_and_check():
     problems = "\n".join(quality.check_labeled(bad))
     assert "row 3: wrong needs an error_type" in problems
     assert "row 4: label 'maybe'" in problems and "row 5: a correct triple" in problems
+
+
+def _sheet():
+    s = quality.sample_triples(edges(60), n=60)
+    nodes = pd.DataFrame({"node_id": ["dish:arab:d0"], "name": ["Dish zero"]})
+    links = pd.DataFrame([{"recipe_id": "book:0", "line_no": "0", "ndb": "1000",
+                           "mention": "salt"}])
+    return quality.triples_sheet(s, nodes, links, n_double=10)
+
+
+def _by(frame, who, wrong=()):
+    out = frame.assign(label="Correct ", labeler=who)
+    out.loc[list(wrong), ["label", "error_type"]] = ["wrong", "wrong_usda_match"]
+    return out
+
+
+def test_second_labels_are_blind_and_give_the_agreement():
+    sheet = _sheet()
+    first = _by(sheet, "M4", [0, 1, 2])
+    blind = quality.double_sheet(first)
+    assert len(blind) == 10 and "double_label" not in blind
+    for c in ("label", "error_type", "labeler", "notes"):
+        assert set(blind[c]) == {""}                       # nothing of the first labels left
+    first.loc[5, "evidence"] = "typed over by accident"
+    labeled = quality.import_labels(sheet, first.iloc[::-1], _by(blind, "M3", [0]))
+    assert list(labeled.columns) == [*quality.LABELED_COLUMNS, *quality.SECOND_COLUMNS]
+    assert labeled["evidence"].equals(sheet["evidence"])   # only labels come from the export
+    assert quality.check_labeled(labeled) == []
+    s = quality.summarize(labeled, {"train": [], "test": []})
+    assert s["n"] == 60 and s["precision"] == 0.95 and s["double"]["n"] == 10
+    one, two = labeled[labeled["label_2"] != ""][["label", "label_2"]].T.to_numpy()
+    assert s["double"]["agree"] == (one == two).mean()
+    same = labeled.assign(labeler_2=labeled["labeler"])
+    assert len([p for p in quality.check_labeled(same) if "another member" in p]) == 60
+
+
+def test_without_second_labels_and_with_missing_rows():
+    sheet = _sheet()
+    labeled = quality.import_labels(sheet, _by(sheet, "M4"))
+    assert list(labeled.columns) == list(quality.LABELED_COLUMNS)
+    assert quality.summarize(labeled, {"train": [], "test": []})["double"] is None
+    with pytest.raises(ValueError, match="1 rows missing"):
+        quality.import_labels(sheet, _by(sheet, "M4").iloc[1:])
+    empty = quality.check_labeled(quality.import_labels(sheet, sheet))
+    assert len(empty) == 120                               # an unlabeled row is never filled in
+
+
+def test_replacements_sheet_and_the_fixed_count():
+    removed = [{"edge_id": "a", "dish": "dish:arab:d0", "tail": "ing:1", "evidence": "1 egg",
+                "replacement": "ing:2", "replacement_score": 0.9},
+               {"edge_id": "b", "dish": "dish:arab:d0", "tail": "ing:1", "evidence": "milk",
+                "replacement": None, "replacement_score": None}]
+    nodes = pd.DataFrame({"node_id": ["dish:arab:d0", "ing:1", "ing:2"],
+                          "name": ["Dish zero", "Egg, omelet", "Egg, raw"]})
+    labeled = pd.DataFrame({"edge_id": ["a", "b"], "mention": ["egg", "milk"]})
+    sheet = quality.replacements_sheet(removed, nodes, labeled)
+    assert len(sheet) == 1 and "0.9" not in sheet.to_csv()
+    row = sheet.iloc[0]
+    assert (row["wrong_ingredient"], row["replacement_description"], row["mark"]) == \
+        ("Egg, omelet", "Egg, raw", "")
+    with pytest.raises(ValueError, match="every row needs mark"):
+        quality.count_fixed(sheet, removed)
+    assert quality.count_fixed(sheet.assign(mark="Right", checked_by="M4"), removed) == 1

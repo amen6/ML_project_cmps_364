@@ -1,17 +1,22 @@
-"""04: Build the knowledge graph: write nodes.csv and edges.csv (graph v0).
+"""04: Build the knowledge graph: write nodes.csv and edges.csv (graph v0), and the passages.
 
-Owner: Member 1. Due: Gate 1 (Sun Nov 29: graph v0). Logic: src/foodkg/graph/build.py.
+Owner: Member 1. Due: Gate 1 (Sun Nov 29: graph v0). Logic: src/foodkg/graph/build.py and
+passages.py.
 
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):
     arab_dishes, arab_dish_nutrients, allergen_map, rules, split, aliases (Arabic names of
     allergen and condition nodes)  (data/manual)
     arab_extracted, usda_links, usda_foods, calc_values, fndds_dishes
+    arab_recipes (the passages only)
 Outputs:
     nodes        node_id, type, name, name_ar
     edges        the 10 columns in foodkg.schema.EDGE_COLUMNS
     graph_stats  counts by node type and by relation x source x status (committed)
-    passages     text RAG passages (phase 2; docs/DATA_CONTRACTS.md section 4): not written yet
+    passages     text RAG passages (docs/DATA_CONTRACTS.md section 4)
 Notes:
+  * --passages-only writes the passages and leaves graph v0 alone: the graph is frozen and M1 was
+    trained on it. It stops if the label values no longer give the levels in graph v0, so text
+    RAG and graph RAG always see the same information.
   * Ids from foodkg.schema only; edge_id = schema.edge_id(head, relation, tail, source).
   * Dish levels (docs/DATA_CONTRACTS.md §5):
       test dishes      the 4 LU values (source lu)
@@ -33,6 +38,7 @@ Notes:
 
 Run from the repository root:
     python scripts/04_build_graph.py
+    python scripts/04_build_graph.py --passages-only      # after the freeze (J22)
 Details: scripts/README.md and docs/DATA_CONTRACTS.md.
 """
 
@@ -45,7 +51,8 @@ import pandas as pd
 
 from foodkg.config import path
 from foodkg.data import arab
-from foodkg.graph import build
+from foodkg.graph import build, passages
+from foodkg.graph.io import load_graph
 
 
 def _csv(name: str, **kw) -> pd.DataFrame | None:
@@ -58,12 +65,39 @@ def _csv(name: str, **kw) -> pd.DataFrame | None:
     return df
 
 
+def write_passages(edges: pd.DataFrame) -> None:
+    """passages.jsonl from the label values, arab_recipes and rules.csv; ``edges`` = graph v0."""
+    text = {"dtype": str, "keep_default_na": False}
+    recipes, calc, rules = (_csv(n, **text) for n in ("arab_recipes", "calc_values", "rules"))
+    if recipes is None or calc is None or rules is None:
+        raise SystemExit("passages: an input is missing (see above)")
+    labels = arab.label_values(calc)
+    found = passages.level_mismatches(labels, edges)
+    if found:
+        raise SystemExit("calc_values and graph v0 give different levels, nothing written:\n  "
+                         + "\n  ".join(found))
+    rows = passages.build(arab.dishes(), labels, arab.published(), recipes, rules)
+    found = passages.problems(rows, labels, rules)
+    if found:
+        raise SystemExit("passages not written:\n  " + "\n  ".join(found))
+    file = path("passages", mkdir=True)
+    file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                    encoding="utf-8")
+    counts = {k: sum(r["kind"] == k for r in rows) for k in passages.KINDS}
+    print(f"wrote {file}: {len(rows)} passages {counts}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--passages-only", action="store_true",
+                        help="write only the text RAG passages; graph v0 is not touched")
     args = parser.parse_args()
     random.seed(args.seed)
     np.random.seed(args.seed)
+    if args.passages_only:
+        write_passages(load_graph("v0").edges)
+        return
 
     text = {"dtype": str, "keep_default_na": False}
     fndds = None
@@ -100,6 +134,8 @@ def main() -> None:
           f"Arab dishes without contains: {len(stats['arab_dishes_without_contains'])}")
     if skipped:
         print("PARTIAL GRAPH (playbook J15): " + "; ".join(skipped))
+    elif path("arab_recipes").exists():
+        write_passages(edges)
 
 
 if __name__ == "__main__":
