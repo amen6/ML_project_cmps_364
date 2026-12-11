@@ -250,7 +250,8 @@ train M1, so no one labels data for their own model.
 | mention / evidence | `bulgur wheat` / `... mint, bulgur wheat, lemon juice ...` |
 | label | `correct` or `wrong` |
 | error_type | `missed`, `wrong_usda_match`, `not_an_ingredient`, `other`, or empty |
-| labeler / notes | `M1` / |
+| labeler / notes | `M4` (on behalf of Member 1, D40) / |
+| label_2 / error_type_2 / labeler_2 | optional: the second, blind labels of 50 rows (`M3`); empty elsewhere. They give the agreement only: `label` is the one that counts |
 
 ### `blind_answers`: `data/test/blind_answers_member1.csv` (Member 1, phase 2)
 Member 1 answers 40 test questions picked by Member 4 (the sheet "P12 blind 40": question
