@@ -161,15 +161,21 @@ alone.
 
 #### 7.1.4 With and without FNDDS (30 test dishes)
 
-| M1 trained on | Fat | Sat. fat | Salt |
+| Model, trained on | Fat | Sat. fat | Salt |
 |---|---|---|---|
-| Arab + FNDDS | **{{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}** | **{{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Sat. fat macro-F1}}** | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Salt macro-F1}} |
-| Arab only (61 dishes) | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Sat. fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Salt macro-F1}} |
+| M1, Arab + FNDDS | **{{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}** | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Sat. fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Salt macro-F1}} |
+| M1, Arab only (61 dishes) | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Sat. fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Salt macro-F1}} |
+| MLP, Arab + FNDDS | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=yes|Fat macro-F1}} | **{{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=yes|Sat. fat macro-F1}}** | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=yes|Salt macro-F1}} |
+| MLP, Arab only (61 dishes) | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=no|Fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=no|Sat. fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=no|Salt macro-F1}} |
+| Most-frequent | {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Sat. fat macro-F1}} | **{{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Salt macro-F1}}** |
 
 Adding the 3,597 FNDDS foods helps M1 on fat (+0.21) and saturated fat (+0.09), and makes no
 difference for salt. Trained on the Arab dishes alone, M1 is unstable: saturated fat ranges
-from 0.13 to 0.47 across seeds. The MLP without FNDDS is unstable too (one seed stopped at
-epoch 1 and predicts a single class).
+from 0.13 to 0.47 across seeds, and it falls below most-frequent on fat. For the MLP the picture
+is mixed: FNDDS helps it on saturated fat, but on fat the MLP trained without FNDDS scores higher
+than with it, about as high as M1 with FNDDS. The MLP without FNDDS is unstable too (one seed
+stopped at epoch 1 and predicts a single class), so that fat score rests on few, disagreeing
+seeds. On salt, no model beats most-frequent, with or without FNDDS.
 
 #### 7.1.5 M1 against the USDA recipe calculator (20 test dishes with a book recipe, seed 0)
 
@@ -221,7 +227,8 @@ the held-out edges. When M1 finds it, it usually ranks it first (Hits@10 is bare
 - **Where it is weak:** salt, where it does worse than guessing the majority class. A recipe
   calculator beats it on fat and saturated fat wherever a recipe exists, and it cannot tell a
   correct ingredient from a similar-named wrong one.
-- **FNDDS:** pre-training on FNDDS foods is what makes M1 work on 61 Arab training dishes.
+- **FNDDS:** pre-training on FNDDS foods is what makes M1 work on 61 Arab training dishes
+  (fat, saturated fat). It does not help the MLP on fat, only on saturated fat.
 
 Figures: RQ1-a `results/figures/m1_macro_f1.png` (per-nutrient macro-F1 of each model on the
 three sets, with the most-frequent line); RQ1-b `results/figures/m1_confusion.png` (M1 on the 30

@@ -74,9 +74,10 @@ link, the model would read the answer.
   most frequent level
   {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat macro-F1}}.
 - Cross-validation on the training dishes: M1 is best on all 4 nutrients.
-- The USDA foods help: fat
+- The USDA foods help M1: fat
   {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Fat macro-F1}}
-  → {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}.
+  → {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}
+  (not the MLP on fat: it scores higher without them).
 - Missing ingredients: MRR {{rq1_links|Model=M1 (R-GCN)|MRR}} vs
   {{rq1_links|Model=DistMult alone|MRR}} without the graph.
 - Where M1 loses: salt (below the most frequent level), the recipe calculator on fat and
