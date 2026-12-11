@@ -201,3 +201,151 @@ def test_stage1_ranker_reorders_only(monkeypatch, tmp_path, graph):
     assert sorted(p["path_id"] for p, _ in ranked) == sorted(p["path_id"] for p in paths)
     scores = [s for _, s in ranked]
     assert scores == sorted(scores, reverse=True)
+
+
+# ------------------------------------------------------------------ stage 2 (S13)
+
+
+def _m1(vectors: dict) -> train.M1Embeddings:
+    ids = list(vectors)
+    return train.M1Embeddings(ids, np.array([vectors[i] for i in ids], dtype=np.float32))
+
+
+def test_path_nodes_in_order_once_and_unknown_edges_skipped(graph):
+    ends = train.edge_ends(graph)
+    assert train.path_nodes(["e_c1", "e_g1"], ends) == [DISH, "ing:1", "allergen:sesame"]
+    assert train.path_nodes(["e_c1", "e_c2"], ends) == [DISH, "ing:1", "ing:2"]
+    assert train.path_nodes(["e_unknown", "e_c1"], ends) == [DISH, "ing:1"]
+
+
+def test_m1_mean_uses_only_known_nodes():
+    m1 = _m1({"a": [1.0, 0.0], "b": [3.0, 2.0]})
+    assert m1.mean(["a", "b", "zzz"]).tolist() == [2.0, 1.0]
+    assert m1.mean(["zzz"]).tolist() == [0.0, 0.0]
+
+
+def test_mlp_forward_is_linear_relu_linear():
+    layers = [(np.array([[1.0, -1.0], [0.0, 2.0]]), np.array([0.0, -1.0])),
+              (np.array([[2.0, 3.0]]), np.array([0.5]))]
+    x = np.array([[1.0, 2.0], [3.0, 0.0]])
+    # row 1: h = relu([-1, 3]) = [0, 3] -> 9.5; row 2: h = relu([3, -1]) = [3, 0] -> 6.5
+    assert train.mlp_forward(layers, x).tolist() == [9.5, 6.5]
+
+
+def test_stage2_data_stores_each_path_once_with_gold_masks(graph, questions):
+    m1 = _m1({DISH: [1.0, 0.0], "ing:1": [0.0, 1.0]})
+    data = train.stage2_data(questions, graph, FakeEncoder().encode, m1, train.edge_ends(graph))
+    assert data["counts"] == {"questions": 3, "no_gold": 1, "gold_not_candidate": 0, "used": 2}
+    assert data["q"].shape == (2, 26) and data["m"].shape == (len(data["p"]), 2)
+    for rows, gold in data["items"]:
+        assert len(rows) == len(gold) and gold.sum() >= 1
+    assert len(data["p"]) == len(set().union(*(set(r) for r, _ in data["items"])))
+
+
+def _favor_ing1(q_dim: int) -> list[tuple]:
+    """An MLP that adds 100 x the first M1 coordinate (1 for paths through ing:1)."""
+    w1 = np.zeros((1, q_dim + 2))
+    w1[0, q_dim] = 1.0
+    return [(w1, np.zeros(1)), (np.array([[100.0]]), np.zeros(1))]
+
+
+def test_stage2_ranker_adds_the_mlp_to_the_cosine(monkeypatch, tmp_path, graph):
+    monkeypatch.setenv("FOODKG_DATA_ROOT", str(tmp_path))
+    from foodkg.graph.paths import candidate_paths
+
+    paths = candidate_paths(graph, {"dish": DISH})
+    m1 = _m1({"ing:1": [1.0, 0.0]})
+    ends = train.edge_ends(graph)
+    zero = [(np.zeros((4, 28)), np.zeros(4)), (np.zeros((1, 4)), np.zeros(1))]
+    plain = rankers.M2Stage2Ranker(0, encoder=FakeEncoder(), fusion=zero, m1=m1, ends=ends)
+    stage1 = rankers.M2Stage1Ranker(0, encoder=FakeEncoder())
+    question = "How much salt is in Bbb dip?"
+    assert [p["path_id"] for p, _ in plain.rank(question, paths)] == [
+        p["path_id"] for p, _ in stage1.rank(question, paths)]  # zero MLP = stage 1
+    fused = rankers.M2Stage2Ranker(0, encoder=FakeEncoder(), fusion=_favor_ing1(26), m1=m1,
+                                   ends=ends)
+    ranked = fused.rank(question, paths)
+    assert fused.name == "stage2"
+    assert {"e_c1"} <= set(ranked[0][0]["edge_ids"])  # through tahini (ing:1) first
+    assert sorted(p["path_id"] for p, _ in ranked) == sorted(p["path_id"] for p in paths)
+
+
+def test_stage2_ranker_without_a_model_says_what_to_run(monkeypatch, tmp_path):
+    pytest.importorskip("torch")
+    monkeypatch.setenv("FOODKG_DATA_ROOT", str(tmp_path))
+    with pytest.raises(FileNotFoundError, match="--stage 2 --seed 1"):
+        rankers.M2Stage2Ranker(1, encoder=FakeEncoder())
+
+
+def test_train_stage2_learns_to_put_the_gold_path_first(graph, questions, tmp_path):
+    pytest.importorskip("torch")
+    # distinct M1 vectors for the gold paths' nodes, so the MLP can tell them apart
+    m1 = _m1({DISH: [1.0, 0.0, 0.0], "ing:1": [0.0, 1.0, 0.0],
+              "allergen:sesame": [0.0, 0.0, 1.0], "level:fat:high": [1.0, 1.0, 0.0]})
+    data = train.stage2_data(questions, graph, FakeEncoder().encode, m1, train.edge_ends(graph))
+    layers = train.train_stage2(data, seed=0, out_file=tmp_path / "fusion.pt", epochs=300)
+    assert (tmp_path / "fusion.pt").exists()
+    for i, (rows, gold) in enumerate(data["items"]):
+        x = np.concatenate([np.repeat(data["q"][i][None], len(rows), 0), data["m"][rows]], 1)
+        scale = train.load_config("m2")["stage2"]["cos_scale"]
+        s = scale * (data["p"][rows] @ data["q"][i]) + train.mlp_forward(layers, x)
+        assert gold[int(np.argmax(s))]
+
+
+def test_train_stage2_starts_from_stage1(graph, questions):
+    pytest.importorskip("torch")
+    m1 = _m1({DISH: [1.0, 0.0, 0.0]})
+    data = train.stage2_data(questions, graph, FakeEncoder().encode, m1, train.edge_ends(graph))
+    layers = train.train_stage2(data, seed=0, epochs=0)  # no training: the MLP adds nothing
+    x = np.zeros((3, data["q"].shape[1] + 3))
+    assert train.mlp_forward(layers, x).tolist() == [0.0, 0.0, 0.0]
+
+
+# ------------------------------------------------------------------ script 10 (S14)
+
+
+def test_gold_of_reads_training_and_test_formats():
+    from foodkg.m2.metrics import gold_of
+
+    assert gold_of({"gold_paths": [["e1"]]}) == [["e1"]]
+    assert gold_of({"gold_edge_ids": [["e2", "e3"]], "missing": False}) == [["e2", "e3"]]
+    assert gold_of({"gold_edge_ids": [], "missing": True}) == []
+
+
+def test_retrieval_rows_follow_the_contract(graph, aliases, questions):
+    from foodkg.m2.metrics import recall_by_type, retrieval_rows
+
+    rows = retrieval_rows(questions, graph, WordRanker(), "stage1", 2, keep=3, aliases=aliases)
+    assert [r["qid"] for r in rows] == ["g0", "g1", "g2"]
+    for r, q in zip(rows, questions, strict=True):
+        assert set(r) == {"qid", "variant", "seed", "ranked", "gold_paths"}
+        assert (r["variant"], r["seed"], r["gold_paths"]) == ("stage1", 2, q["gold_paths"])
+        assert len(r["ranked"]) <= 3 and all(set(p) == {"edge_ids", "score"} for p in r["ranked"])
+    out = recall_by_type(rows, questions)
+    assert out["all"]["n"] == 2 and set(out) == {"all", "allergen", "level"}
+
+
+def test_final_checkpoints_are_in_m2_yaml():
+    from foodkg.config import load_config
+
+    ckpt = load_config("m2")["checkpoints"]
+    assert ckpt["final"] is True and ckpt["seeds"] == [0, 1, 2]
+    from foodkg.qa.prompt import PROMPT_VERSION
+
+    assert ckpt["prompt_version"] == PROMPT_VERSION
+
+
+def test_test_questions_need_final_checkpoints_and_a_final_seed(monkeypatch):
+    from foodkg import config
+    from foodkg.m2 import metrics
+
+    real = config.load_config
+    monkeypatch.setattr(config, "load_config",
+                        lambda name: {**real(name), "checkpoints": {}} if name == "m2"
+                        else real(name))
+    with pytest.raises(SystemExit, match="LEAKAGE rule 20"):
+        metrics.check_final("bm25", 0)
+    monkeypatch.setattr(config, "load_config", real)
+    metrics.check_final("bm25", 7)            # no seed for bm25 / untrained
+    with pytest.raises(SystemExit, match="final M2 seeds"):
+        metrics.check_final("stage2", 7)
