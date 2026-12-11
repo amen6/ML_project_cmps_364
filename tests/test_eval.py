@@ -193,15 +193,18 @@ def test_export_is_blind_balanced_and_summarized():
     sheet, key = traceability.export(runs, qs, per_system=50, ratings_per_member=55)
     assert (len(key), len(sheet)) == (200, 220)
     assert list(sheet[0]) == list(traceability.SHEET_COLUMNS)          # no system name, no qid
-    by_rater = {m: [r["item_id"] for r in sheet if r["rater"] == m] for m in traceability.RATERS}
-    assert all(len(v) == 55 == len(set(v)) for v in by_rater.values())
+    by_rater = {m: [r["item_id"] for r in sheet if r["rater"] == m] for m in ("M2", "M3", "M4")}
+    assert {m: len(v) for m, v in by_rater.items()} == {"M2": 60, "M3": 60, "M4": 100}
+    assert sum(map(len, by_rater.values())) == len(sheet)              # M1 rates nothing (D47)
+    assert all(len(v) == len(set(v)) for v in by_rater.values())       # nobody rates one twice
+    assert {f"t{i:03d}" for i in range(1, 51)} <= set(by_rater["M4"])  # M1's block
     assert traceability.export(runs, qs, per_system=50, ratings_per_member=55) == (sheet, key)
 
-    ratings = [{**r, "supported": "no" if r["rater"] == "M1" else "yes"} for r in sheet]
+    ratings = [{**r, "supported": "no" if r["rater"] == "M2" else "yes"} for r in sheet]
     s = traceability.summarize(ratings[::-1], key)
     assert sum(x["n"] for x in s["by_system"].values()) == 200
-    assert sum(x["no"] for x in s["by_system"].values()) == 50       # M1's own 50, not the 5 extra
-    assert s["double"]["n"] == 20 and s["double"]["agree"] == 0.5
+    assert sum(x["no"] for x in s["by_system"].values()) == 50       # M2's own 50, not the 10 extra
+    assert s["double"]["n"] == 20 and s["double"]["agree"] == 0.25
     with pytest.raises(ValueError, match="bad rating"):
         traceability.summarize([{**ratings[0], "supported": "maybe"}], key)
 
@@ -250,6 +253,40 @@ def test_run_tables_show_missing_systems_as_pending(tmp_path):
     assert [f.read_bytes() for f in files[0]] == [f.read_bytes() for f in files[1]]
 
 
+def test_a_stand_in_is_marked_in_every_table():
+    pytest.importorskip("statsmodels")
+    runs = fake_runs()
+    runs["ours"] = {0: runs["graph_rag_untrained"][0]}
+    cfg = {**CFG, "m2_stand_in": "untrained"}
+    t = run_tables.systems_table(runs, QS, cfg)
+    assert [r[0] for r in t.rows][-1] == "Ours (M1 + M2) †"          # no seeds 1-2, no mean
+    made = [t, run_tables.splits_table(runs, QS, cfg), run_tables.ablations_table(runs, QS, cfg),
+            run_tables.safety_table(runs, QS, cfg),
+            run_tables.traceability_table(runs, QS, RULES, None, cfg)]
+    for t in made:
+        assert any(r[0] == "Ours (M1 + M2) †" for r in t.rows), t.name
+        assert any(n.startswith("† Stand-in") for n in t.notes), t.name
+    names = {r[0] for r in made[2].rows}
+    assert "Ours, graph before repair †" in names and "Ours, M2 stage 1 only" in names
+    qs = [{**QS[0], "gold_edge_ids": [["e1"]]}, *QS[1:]]
+    causes = run_tables.errors_breakdown_table(runs, qs, lambda _: HUMMUS, cfg)
+    assert "stand-in" in causes.notes[-1]
+    assert not any("†" in n for n in run_tables.systems_table(runs, QS, CFG).notes)
+
+
+def test_the_stand_in_setting_must_fit_the_run_files():
+    late = {**CFG, "m2_stand_in": "untrained"}
+    same = {"ours": {0: [a("q1", "low", [1], [FAT])]},
+            "graph_rag_untrained": {0: [a("q1", "low", [1], [FAT])]}}
+    other = {**same, "ours": {0: [a("q1", "low", [1], [TAHINI])]}}
+    run_tables.check_stand_in(same, late)
+    run_tables.check_stand_in(other, CFG)
+    run_tables.check_stand_in({"ours": same["ours"]}, CFG)           # nothing to compare yet
+    for runs, cfg in ((same, CFG), (other, late)):
+        with pytest.raises(ValueError, match="m2_stand_in"):
+            run_tables.check_stand_in(runs, cfg)
+
+
 def test_the_other_run_tables():
     pytest.importorskip("statsmodels")
     runs = fake_runs()
@@ -287,3 +324,9 @@ def test_graph_and_extraction_tables():
         "n": 4, "precision": 0.75, "by_error_type": {"wrong_usda_match": 1},
         "by_split": {"train": {"n": 4, "precision": 0.75}, "test": {"n": 0, "precision": None}}})
     assert t.rows[-1] == ["Wrong: wrong usda match", "1"] and t.rows[3][1] == tables.NONE
+    assert len(t.notes) == 1                                           # no second labels yet
+    t = run_tables.extraction_table({
+        "n": 4, "precision": 0.75, "by_error_type": {},
+        "double": {"n": 2, "agree": 0.5, "kappa": None},
+        "by_split": {"train": {"n": 4, "precision": 0.75}, "test": {"n": 0, "precision": None}}})
+    assert "2 triples were labeled by a second member" in t.notes[-1] and "0.500" in t.notes[-1]

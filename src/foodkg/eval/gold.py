@@ -1,14 +1,15 @@
 """Gold paths of the test questions (playbook A14, with Member 1's J23).
 
     python -m foodkg.eval.gold --propose gold.csv     # for the sheet "P12 gold"
-    python -m foodkg.eval.gold --apply checked.csv    # Member 1's checked sheet -> questions.jsonl
+    python -m foodkg.eval.gold --apply checked.csv    # the checked sheet -> questions.jsonl
 
 ``--propose`` runs ``graph.paths.reference`` on every test question over the repaired graph.
 One row per question: the question, its reference, the verdict the graph gives, the proposed
 paths as sentences, their edge ids, and ``missing`` = yes when the graph's verdict is not the
-reference (the graph lacks the fact, or has a wrong one). Member 1 checks every row against
-the sources, corrects ``missing`` and writes ``M1`` in ``checked_by``. The sheet holds test
-questions and references: keep the CSV outside the repository (LEAKAGE rule 20).
+reference (the graph lacks the fact, or has a wrong one). A person checks every row against
+the sources, corrects ``missing`` and signs ``checked_by`` (planned: Member 1; done by Member 4 on
+their behalf, ``M4``: docs/DECISIONS.md, D44, so there is no independent check). The sheet holds
+test questions and references: keep the CSV outside the repository (LEAKAGE rule 20).
 
 ``--apply`` writes ``gold_edge_ids`` (a list of paths, each a list of edge ids, as in
 ``m2_train``'s ``gold_paths``) and ``missing`` into ``test_questions``. Nothing else changes.

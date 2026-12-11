@@ -48,6 +48,19 @@ SPECS = {
 }
 
 
+STAND_INS = ("untrained", "stage1")
+
+
+def ranker_of(system: str, stand_in: str | None = None) -> str:
+    """The ranker a system runs with. ``stand_in`` (``m2_stand_in`` of configs/eval.yaml) takes
+    the place of stage 2 in **every** system that has it, so ours and its ablations still differ
+    in one thing only. No stand-in for ``ours_m2_stage1_only``: it would not be that ablation."""
+    if stand_in is not None and stand_in not in STAND_INS:
+        raise ValueError(f"m2_stand_in must be null or one of {STAND_INS}, not {stand_in!r}")
+    ranker = SPECS[system].ranker
+    return stand_in if stand_in and ranker == "stage2" else ranker
+
+
 def make_ranker(name: str, seed: int):
     """The ranker of a ``Spec``. The trained ones are Member 3's (``foodkg.m2.rankers``)."""
     from foodkg.m2 import rankers

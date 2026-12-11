@@ -34,3 +34,10 @@ gives every system's accuracy on the questions that have gold paths.
 
 `--graph`, `--levels` and `--ranker` change a system on the dev questions only. The systems that
 use M2 run on a test set only when `configs/m2.yaml` has the final checkpoints.
+
+**If M2 is late** (playbook, "If late"): `m2_stand_in` in `configs/eval.yaml` (`untrained` or
+`stage1`) replaces stage 2 in `ours`, `ours_before_repair` and `ours_predicted_levels` together.
+`ours_m2_stage1_only` has no stand-in and stays `pending`. Script 12 marks these systems with †
+and a footnote in every table, and stops if the run files do not fit the setting. With
+`untrained`, `ours` is the same system as `graph_rag_untrained`, so it says nothing about M2.
+Write a row in `docs/DECISIONS.md` when it is used.

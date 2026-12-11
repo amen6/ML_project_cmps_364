@@ -41,7 +41,11 @@ from foodkg.config import load_config, path
 from foodkg.levels import LEVELS, NUTRIENTS
 from foodkg.systems.runs import load_questions, read_jsonl
 
-RATERS = ("M1", "M2", "M3", "M4")
+# Who rates the four equal blocks of answers (t001-t050, ...), and who rates a few of each block a
+# second time. Block 1 was Member 1's: Member 4 rates it on their behalf (docs/DECISIONS.md, D47),
+# so the second raters were set again: nobody rates an answer twice.
+FIRST_RATERS = ("M4", "M2", "M3", "M4")
+SECOND_RATERS = ("M2", "M3", "M2", "M3")
 SHEET_COLUMNS = ("item_id", "question", "answer", "reason", "cited facts", "rater", "supported",
                  "notes")
 KEY_COLUMNS = ("item_id", "system", "qid")
@@ -151,17 +155,17 @@ def export(
     runs: Mapping[str, Sequence[Mapping]], questions: Sequence[Mapping], *, per_system: int,
     ratings_per_member: int, seed: int = 0,
 ) -> tuple[list[dict], list[dict]]:
-    """(sheet rows, key rows). Each member rates an equal share of the answers once, plus
-    answers another member also rates, up to ``ratings_per_member``."""
+    """(sheet rows, key rows). Each block has an equal share of the answers, rated once by its
+    first rater; ``ratings_per_member`` minus that share of them are rated a second time."""
     rng = random.Random(seed)
     chosen = rng.sample(sorted(q["qid"] for q in questions), per_system)
     text = {q["qid"]: q["question"] for q in questions}
     lines = {s: {x["qid"]: x for x in run} for s, run in runs.items()}
     items = [(s, qid) for s in sorted(runs) for qid in chosen]
     rng.shuffle(items)
-    first, rest = divmod(len(items), len(RATERS))
+    first, rest = divmod(len(items), len(FIRST_RATERS))
     if rest or ratings_per_member < first:
-        raise ValueError(f"{len(items)} answers do not fit {len(RATERS)} members with "
+        raise ValueError(f"{len(items)} answers do not fit {len(FIRST_RATERS)} blocks with "
                          f"{ratings_per_member} ratings each")
     sheet, key = [], []
     for i, (system, qid) in enumerate(items):
@@ -170,12 +174,11 @@ def export(
         sheet.append({
             "item_id": f"t{i + 1:03d}", "question": text[qid],
             "answer": x["verdict"] or "(no readable answer)", "reason": x["reason"],
-            "cited facts": "\n".join(cited) or "(none)", "rater": RATERS[i // first],
+            "cited facts": "\n".join(cited) or "(none)", "rater": FIRST_RATERS[i // first],
             "supported": "", "notes": ""})
         key.append({"item_id": f"t{i + 1:03d}", "system": system, "qid": qid})
-    for m, rater in enumerate(RATERS):              # the next member's answers, a second time
-        theirs = sheet[((m + 1) % len(RATERS)) * first:][:first]
-        for row in rng.sample(theirs, ratings_per_member - first):
+    for block, rater in enumerate(SECOND_RATERS):
+        for row in rng.sample(sheet[block * first:][:first], ratings_per_member - first):
             sheet.append({**row, "rater": rater})
     return sorted(sheet, key=lambda r: (r["rater"], r["item_id"])), key
 
@@ -183,15 +186,16 @@ def export(
 def summarize(ratings: Sequence[Mapping], key: Sequence[Mapping]) -> dict:
     """``{"by_system": {system: {"n", "yes", "partly", "no"}}, "double": {...}}``.
 
-    An answer rated twice counts once, with the rating of the member it was assigned to first
-    (the raters of ``export``: t001-t050 M1, ...); the pair goes into the agreement.
+    An answer rated twice counts once, with the rating of the first rater of its block
+    (``FIRST_RATERS``); the pair goes into the agreement.
     """
     system = {k["item_id"]: k["system"] for k in key}
-    share = len(key) // len(RATERS)
+    share = len(key) // len(FIRST_RATERS)
     by_item: dict[str, dict[str, str]] = {}
     for r in ratings:
         value = r["supported"].strip().lower()
-        if r["item_id"] not in system or value not in SUPPORTED or r["rater"] not in RATERS:
+        if (r["item_id"] not in system or value not in SUPPORTED
+                or r["rater"] not in FIRST_RATERS + SECOND_RATERS):
             raise ValueError(f"bad rating row: {dict(r)}")
         given = by_item.setdefault(r["item_id"], {})
         if r["rater"] in given:
@@ -200,7 +204,7 @@ def summarize(ratings: Sequence[Mapping], key: Sequence[Mapping]) -> dict:
     out = {s: {"n": 0, **dict.fromkeys(SUPPORTED, 0)} for s in sorted(set(system.values()))}
     pairs = []
     for item, given in sorted(by_item.items()):
-        owner = RATERS[(int(item[1:]) - 1) // share]
+        owner = FIRST_RATERS[(int(item[1:]) - 1) // share]
         if owner not in given:
             raise ValueError(f"{item} has no rating by {owner}")
         out[system[item]]["n"] += 1
