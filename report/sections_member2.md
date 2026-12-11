@@ -112,8 +112,9 @@ most-frequent).
 - **Fat:** M1 is the best model.
 - **Saturated fat:** M1 and the MLP are level, both about twice most-frequent.
 - **Salt:** M1 does worse than both baselines. 27 of the 30 test dishes have medium salt, and
-  M1 spreads its predictions over all three levels (7 low, 11 medium, 9 high; Figure RQ1-b).
-- **Accuracy** tells the same story: M1
+  on those 27 M1 spreads its predictions over all three levels (7 low, 11 medium, 9 high;
+  Figure RQ1-b).
+- **Accuracy** puts most-frequent ahead on fat and salt, and M1 ahead on saturated fat: M1
   {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat acc.}} /
   {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Sat. fat acc.}} /
   {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Salt acc.}}
@@ -121,8 +122,9 @@ most-frequent).
   {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat acc.}} /
   {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Sat. fat acc.}} /
   {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Salt acc.}}
-  (fat / saturated fat / salt). Most-frequent scores high accuracy because most test dishes
-  fall in one class.
+  (fat / saturated fat / salt). Most test dishes have medium fat (26 of 30) and medium salt
+  (27 of 30), so always answering one level scores high accuracy there; macro-F1 gives the
+  three levels equal weight.
 
 ### 7.2 Cross-validated levels on the 71 Arab training dishes
 
@@ -145,7 +147,8 @@ partly calculated (book fat, computed saturated fat, sugars and salt), not measu
 | Most-frequent | {{rq1_levels|Test set=FNDDS test foods|Model=Most frequent level|Fat macro-F1}} | {{rq1_levels|Test set=FNDDS test foods|Model=Most frequent level|Sat. fat macro-F1}} | {{rq1_levels|Test set=FNDDS test foods|Model=Most frequent level|Sugars macro-F1}} | {{rq1_levels|Test set=FNDDS test foods|Model=Most frequent level|Salt macro-F1}} |
 
 M1 beats the MLP on every nutrient with very small spread. One caveat: on the earlier graph
-without the Arab ingredients, the MLP reached about 0.67 here, as high as M1. Its drop came when
+without the Arab ingredients, the MLP reached about 0.67 here (mean over the four nutrients), as
+high as M1. Its drop came when
 the Arab ingredients were added, so we do not read this gap as a gain from message passing
 alone.
 
