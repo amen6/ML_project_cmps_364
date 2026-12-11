@@ -129,9 +129,10 @@ most-frequent).
   three levels equal weight.
 - **A leak found late (DECISIONS D48):** three FNDDS training foods are the same dish as two
   test dishes ("Grape leaves stuffed with rice" is warak enab; "Rice, white, with lentils" is
-  mujaddara). The alias filter missed them because the words come in another order. Without
-  these two dishes, seed 0's macro-F1 moves by less than 0.03 on fat, saturated fat and salt,
-  up on two and down on one, so the leak did not raise the results (numbers in D48).
+  mujaddara). The alias filter missed them because the words come in another order. Nothing
+  was re-run. Scoring seed 0 on the other 28 test dishes moves macro-F1 by less than 0.03: up on
+  fat and salt, down on saturated fat. So the leak did not raise fat or salt, but we cannot rule
+  out a small gain on saturated fat (numbers in D48).
 
 #### 7.1.2 Cross-validated levels on the 71 Arab training dishes
 

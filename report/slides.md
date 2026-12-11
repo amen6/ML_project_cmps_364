@@ -87,7 +87,7 @@ link, the model would read the answer.
 **Notes:** Owner: Jouni. This is the negative result slide 2 promised: say the losses as clearly as
 the wins. Most test dishes are "medium", so by accuracy the most frequent level is ahead on fat
 and salt; that is why we lead with macro-F1. If asked about test dishes in training: DECISIONS
-D48 (two dishes, no effect on the results).
+D48 (two dishes; no gain on fat or salt, a small gain on saturated fat can't be ruled out).
 
 ## 8 · M2: a retriever trained to spot the right facts
 
