@@ -125,6 +125,11 @@ most-frequent).
   (fat / saturated fat / salt). Most test dishes have medium fat (26 of 30) and medium salt
   (27 of 30), so always answering one level scores high accuracy there; macro-F1 gives the
   three levels equal weight.
+- **A leak found late (DECISIONS D48):** three FNDDS training foods are the same dish as two
+  test dishes ("Grape leaves stuffed with rice" is warak enab; "Rice, white, with lentils" is
+  mujaddara). The alias filter missed them because the words come in another order. Without
+  these two dishes, seed 0 gives macro-F1 0.533 / 0.307 / 0.361 (fat / saturated fat / salt),
+  against 0.517 / 0.331 / 0.359 on all 30, so the leak did not raise the results.
 
 ### 7.2 Cross-validated levels on the 71 Arab training dishes
 
