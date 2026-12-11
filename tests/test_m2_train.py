@@ -349,3 +349,63 @@ def test_test_questions_need_final_checkpoints_and_a_final_seed(monkeypatch):
     metrics.check_final("bm25", 7)            # no seed for bm25 / untrained
     with pytest.raises(SystemExit, match="final M2 seeds"):
         metrics.check_final("stage2", 7)
+
+
+# ------------------------------------------------------------------ S16: the misses
+
+
+def _run_row(qid, ranked, gold, seed=0):
+    return {"qid": qid, "variant": "stage1", "seed": seed,
+            "ranked": [{"edge_ids": p, "score": 1.0} for p in ranked], "gold_paths": gold}
+
+
+def test_a_miss_has_gold_outside_the_top_5_and_gold_rank_is_the_last_gold_path():
+    from foodkg.m2.metrics import gold_rank, is_miss
+
+    ranked = [[f"e{i}"] for i in range(20)]
+    assert not is_miss(_run_row("a", ranked, [["e0"], ["e4"]]))
+    assert is_miss(_run_row("b", ranked, [["e0"], ["e5"]]))
+    assert not is_miss(_run_row("c", ranked, []))                      # no gold: not counted
+    assert gold_rank(_run_row("b", ranked, [["e0"], ["e5"]])) == 6
+    assert gold_rank(_run_row("d", ranked, [["e0"], ["x"]])) is None
+
+
+def test_miss_reason_the_first_that_applies(graph, aliases, questions):
+    from foodkg.m2.metrics import miss_reason
+    from foodkg.qa.retrieve import link_and_candidates
+
+    q = questions[0]                                                   # sesame in Bbb dip
+    entities, cands = link_and_candidates(q["question"], graph, aliases)
+    gold = q["gold_paths"]
+    far = [[f"x{i}"] for i in range(5)]
+    assert miss_reason(_run_row("g0", far + gold, gold), q, entities, cands) == "ranked 6-20"
+    assert miss_reason(_run_row("g0", far, gold), q, entities, cands) == "ranked below 20"
+    assert miss_reason(_run_row("g0", far, [["nope"]]), q, entities, cands) \
+        == "gold not among the candidates"
+    assert miss_reason(_run_row("g0", far, gold), q, {**entities, "dish": None}, cands) \
+        == "linking failed"
+
+
+def test_pick_misses_shares_evenly_and_fills_from_the_other_variant():
+    from foodkg.m2.metrics import pick_misses
+
+    ranked = [[f"e{i}"] for i in range(20)]
+    s1 = [_run_row(f"q{i}", ranked, [["e9"]]) for i in range(15)]      # 15 misses
+    s2 = [_run_row(f"q{i}", ranked, [["e9"]]) for i in range(3)] \
+        + [_run_row("hit", ranked, [["e0"]])]                           # 3 misses
+    picked = pick_misses({"stage1": s1, "stage2": s2}, 10, seed=0)
+    counts = {v: sum(1 for w, _ in picked if w == v) for v in ("stage1", "stage2")}
+    assert counts == {"stage1": 7, "stage2": 3}
+    assert picked == pick_misses({"stage1": s1, "stage2": s2}, 10, seed=0)
+    assert len(pick_misses({"stage1": s1[:2], "stage2": []}, 10, seed=0)) == 2
+
+
+def test_miss_rows_leave_the_confirmed_reason_to_a_person(graph, aliases, questions):
+    from foodkg.m2.metrics import MISS_COLUMNS, miss_rows
+
+    q = questions[0]
+    rows = miss_rows([("stage2", _run_row("g0", [["x"]], q["gold_paths"], seed=1))],
+                     questions, graph, aliases)
+    assert list(rows[0]) == list(MISS_COLUMNS)
+    assert rows[0]["reason"] == "ranked below 20" and rows[0]["confirmed_reason"] == ""
+    assert (rows[0]["variant"], rows[0]["seed"], rows[0]["gold_rank"]) == ("stage2", 1, "")
