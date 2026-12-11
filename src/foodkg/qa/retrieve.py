@@ -39,6 +39,18 @@ def default_aliases() -> pd.DataFrame:
     return _ALIASES
 
 
+def link_and_candidates(question: str, graph, aliases=None) -> tuple[dict, list[dict]]:
+    """The first two steps of ``retrieve``: (``link()`` entities, candidate paths), with the
+    threshold, hops and cap of ``configs/m2.yaml``. Also used by the miss analysis (S16)."""
+    cfg = load_config("m2")
+    aliases = default_aliases() if aliases is None else aliases
+    entities = link(question, aliases, fuzzy_threshold=cfg["fuzzy_threshold"])
+    candidates = candidate_paths(
+        graph, entities, max_hops=cfg["max_hops"], cap=cfg["max_paths_per_question"]
+    )
+    return entities, candidates
+
+
 def retrieve(question: str, graph, ranker, k: int = 5, aliases=None) -> dict:
     """{"entities": link(...), "n_candidates": int, "paths": the top k path dicts, each +
     "score"}. No dish linked -> no candidates -> paths = [] (the answer step then says I
@@ -49,12 +61,7 @@ def retrieve(question: str, graph, ranker, k: int = 5, aliases=None) -> dict:
     """
     if k < 1:
         raise ValueError(f"k must be at least 1, got {k}")
-    cfg = load_config("m2")
-    aliases = default_aliases() if aliases is None else aliases
-    entities = link(question, aliases, fuzzy_threshold=cfg["fuzzy_threshold"])
-    candidates = candidate_paths(
-        graph, entities, max_hops=cfg["max_hops"], cap=cfg["max_paths_per_question"]
-    )
+    entities, candidates = link_and_candidates(question, graph, aliases)
     ranked = ranker.rank(question, candidates) if candidates else []
     top = [{**p, "score": float(s)} for p, s in ranked[:k]]
     return {"entities": entities, "n_candidates": len(candidates), "paths": top}

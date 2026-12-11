@@ -91,11 +91,28 @@ D48 (two dishes, no effect on the results).
 
 ## 8 · M2: a retriever trained to spot the right facts
 
-**Notes:** Owner: Moussa.
+- Question → linked dish → up to 300 candidate paths (≤ 3 steps) → ranker → top 5 → the language
+  model, which answers in JSON and cites the facts it used.
+- Stage 1: multilingual-e5-small trained to put the gold path above the others (in-batch and hard
+  negatives).
+- Stage 2: the same score plus a small network that reads M1's vectors of the path's nodes.
+- Trained on 6,228 template questions about training dishes only, in English and Arabic.
+
+**Notes:** Owner: Moussa. The deck of cards: every candidate path is a card with one fact, and M2
+learns to put the right cards on top. Say that M2 never saw a test question or a test dish.
 
 ## 9 · RQ2: how often the right facts are in the top five
 
-**Notes:** Owner: Moussa.
+- Recall@5: BM25 {{rq2_retrieval|Retriever=Keywords (BM25)|Recall@5}}, untrained encoder
+  {{rq2_retrieval|Retriever=Untrained encoder|Recall@5}}, M2 stage 1
+  {{rq2_retrieval|Retriever=M2 stage 1|Recall@5}}, M2 stage 1 + 2
+  {{rq2_retrieval|Retriever=M2 stage 1 + 2|Recall@5}}.
+- By language: English {{rq2_splits|Retriever=M2 stage 1 + 2|English}}, Arabic
+  {{rq2_splits|Retriever=M2 stage 1 + 2|Arabic}} (M2 stage 1 + 2).
+- Why it misses: Table 7.2c, 20 misses checked by hand.
+
+**Notes:** Owner: Moussa. If stage 2 does not beat stage 1, say it plainly: M1's vectors did not
+help the retriever here.
 
 ## 10 · RQ3: four systems, one language model, the same questions
 

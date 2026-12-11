@@ -20,7 +20,7 @@ CI runs these on Python 3.10 and 3.12 on every pull request. A red X means don't
 | `test_demo.py` | the demo on the toy graph with a fake LLM: cited facts, sources, "predicted" badge, dropdowns; its examples are about training dishes |
 | `test_report_fill.py` | the marks of the report drafts are filled from tables, pending stays visible, no score is typed by hand |
 | `test_gen_questions.py` | M2 training questions: 50 templates (12/12/13/13), paraphrase parsing, slots filled in the question's language, verdicts and gold paths from the graph, split by dish, **no test dish** (fixture: 1 test and 2 training dishes, fake LLM) |
-| `test_m2_train.py` | M2 stage 1: Recall@5 (all gold paths in the top 5, no-gold questions counted), `evaluate` by question type, training examples (prefixes, hard negatives, padding, stale graph), `M2Stage1Ranker` (fake encoder); stage 2: path nodes, M1 means, the numpy MLP, `M2Stage2Ranker`, and (with torch only) training puts the gold path first; script 10: `retrieval_run` rows, final checkpoints in `m2.yaml`, test questions refused without them |
+| `test_m2_train.py` | M2 stage 1: Recall@5 (all gold paths in the top 5, no-gold questions counted), `evaluate` by question type, training examples (prefixes, hard negatives, padding, stale graph), `M2Stage1Ranker` (fake encoder); stage 2: path nodes, M1 means, the numpy MLP, `M2Stage2Ranker`, and (with torch only) training puts the gold path first; script 10: `retrieval_run` rows, final checkpoints in `m2.yaml`, test questions refused without them; S16: misses, gold rank, miss reasons, picking 20 misses |
 | `fixtures/toy_graph/` | a tiny graph with **invented** ids and values ([README](fixtures/README.md)) |
 
 ## Adding tests

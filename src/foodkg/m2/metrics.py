@@ -3,6 +3,7 @@
     from foodkg.m2.metrics import recall_at_k, evaluate
     recall_at_k([[["e1"], ["e2", "e3"]]], [[["e2", "e3"]]], k=5)   # {"recall": 1.0, ...}
     evaluate(questions, graph, ranker)                             # m2_val, by question type
+    run_misses(seed=0)            # S16: 20 test misses of stage 1 + 2 with their reasons
 
 Questions without gold paths ("does not contain", "I don't know") are left out of the share
 and counted in ``n_no_gold`` (playbook S12).
@@ -12,6 +13,7 @@ Owner: Member 3. See README.md.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 
 
@@ -139,3 +141,117 @@ def run_retrieval(variant: str, seed: int, questions_name: str,
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         out["written"] = run_file
     return out
+
+
+# ------------------------------------------------------------------ S16: why the misses miss
+
+# The reasons the code decides, the first that applies. "graph lacks the fact" is decided by
+# a person (Moussa) in ``confirmed_reason``; the code never writes it.
+MISS_REASONS = ("linking failed", "gold not among the candidates", "ranked 6-20",
+                "ranked below 20")
+CONFIRMED_REASONS = (*MISS_REASONS, "graph lacks the fact")
+MISS_COLUMNS = ("qid", "variant", "seed", "type", "lang", "gold_rank", "reason",
+                "confirmed_reason", "notes")
+
+
+def is_miss(row: dict, k: int = 5) -> bool:
+    """A ``retrieval_run`` row with gold paths whose gold paths are not all in the top k."""
+    if not row["gold_paths"]:
+        return False
+    return not recall_at_k([[p["edge_ids"] for p in row["ranked"]]], [row["gold_paths"]],
+                           k)["hits"]
+
+
+def gold_rank(row: dict) -> int | None:
+    """1-based rank of the LAST gold path in the kept top 20; None if one is not there."""
+    ranks = [i + 1 for i, p in enumerate(row["ranked"])]
+    where = {tuple(p["edge_ids"]): r for p, r in zip(row["ranked"], ranks, strict=True)}
+    found = [where.get(tuple(g)) for g in row["gold_paths"]]
+    return None if None in found else max(found)
+
+
+def miss_reason(row: dict, question: dict, entities: dict, candidates: list[dict]) -> str:
+    """Why a miss missed (S16), the first that applies: the dish was not linked to the
+    question's dish; a gold path is not among the candidate paths; all gold paths are in the
+    kept top 20 (ranked 6-20); otherwise they are candidates ranked below 20."""
+    if entities.get("dish") != question["dish"]:
+        return "linking failed"
+    have = {tuple(p["edge_ids"]) for p in candidates}
+    if any(tuple(g) not in have for g in row["gold_paths"]):
+        return "gold not among the candidates"
+    if gold_rank(row) is not None:
+        return "ranked 6-20"
+    return "ranked below 20"
+
+
+def pick_misses(runs: dict[str, list[dict]], n: int, seed: int, k: int = 5
+                ) -> list[tuple[str, dict]]:
+    """``n`` misses in all, shared evenly between the variants of ``runs`` ({variant: rows});
+    a variant with fewer misses than its share gives the rest to the others. Random with
+    ``seed``, then sorted by variant and qid."""
+    import random
+
+    rng = random.Random(seed)
+    pools = {v: [r for r in rows if is_miss(r, k)] for v, rows in sorted(runs.items())}
+    for pool in pools.values():
+        rng.shuffle(pool)
+    picked: dict[str, list[dict]] = {v: [] for v in pools}
+    while sum(map(len, picked.values())) < n and any(pools.values()):
+        for v in pools:
+            if pools[v] and sum(map(len, picked.values())) < n:
+                picked[v].append(pools[v].pop())
+    return [(v, r) for v in picked for r in sorted(picked[v], key=lambda r: r["qid"])]
+
+
+def miss_rows(picked: Sequence[tuple[str, dict]], questions: Sequence[dict], graph,
+              aliases=None) -> list[dict]:
+    """The ``retrieval_misses`` rows of the picked misses: ``reason`` from the code,
+    ``confirmed_reason`` and ``notes`` empty for the person who checks them."""
+    from foodkg.qa.retrieve import link_and_candidates
+
+    by_qid = {q["qid"]: q for q in questions}
+    out = []
+    for variant, row in picked:
+        q = by_qid[row["qid"]]
+        entities, candidates = link_and_candidates(q["question"], graph, aliases)
+        rank = gold_rank(row)
+        out.append({"qid": q["qid"], "variant": variant, "seed": row["seed"], "type": q["type"],
+                    "lang": q["lang"], "gold_rank": "" if rank is None else rank,
+                    "reason": miss_reason(row, q, entities, candidates),
+                    "confirmed_reason": "", "notes": ""})
+    return out
+
+
+def run_misses(seed: int, n: int = 20, variants: Sequence[str] = ("stage1", "stage2"),
+               graph_version: str = "repaired") -> dict:
+    """Script 10 ``--misses``: ``n`` misses of the ``variants``' test runs (seed ``seed``) with
+    their reasons, written to ``retrieval_misses``. Never overwrites a file that already has a
+    confirmed reason."""
+    import csv
+    import json
+
+    from foodkg.config import path
+    from foodkg.graph.io import load_graph
+    from foodkg.m2.train import read_jsonl
+
+    out_file = path("retrieval_misses", mkdir=True)
+    if out_file.exists():
+        with open(out_file, encoding="utf-8", newline="") as f:
+            if any(r.get("confirmed_reason") for r in csv.DictReader(f)):
+                raise SystemExit(f"{out_file} already has confirmed reasons: move it away first")
+    runs = {}
+    for v in variants:
+        f = path("retrieval_run", variant=v, seed=seed)
+        if not f.exists():
+            raise SystemExit(f"{f} not found: run script 10 --variant {v} --seed {seed} "
+                             "--questions test_questions first")
+        runs[v] = [json.loads(line) for line in open(f, encoding="utf-8") if line.strip()]
+    picked = pick_misses(runs, n, seed)
+    rows = miss_rows(picked, read_jsonl(path("test_questions")), load_graph(graph_version))
+    with open(out_file, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=MISS_COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    return {"written": out_file, "rows": len(rows),
+            "misses": {v: sum(is_miss(r) for r in rs) for v, rs in runs.items()},
+            "reasons": dict(Counter(r["reason"] for r in rows))}
