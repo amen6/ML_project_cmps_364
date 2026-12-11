@@ -171,7 +171,8 @@ alone.
 
 Adding the 3,597 FNDDS foods helps M1 on fat (+0.21) and saturated fat (+0.09), and makes no
 difference for salt. Trained on the Arab dishes alone, M1 is unstable: saturated fat ranges
-from 0.13 to 0.47 across seeds, and it falls below most-frequent on fat. For the MLP the picture
+from 0.13 to 0.47 across seeds. Without FNDDS, both the MLP and most-frequent beat M1 on fat
+and on salt; M1 stays ahead of both only on saturated fat. For the MLP the picture
 is mixed: FNDDS helps it on saturated fat, but on fat the MLP trained without FNDDS scores higher
 than with it, about as high as M1 with FNDDS. The MLP without FNDDS is unstable too (one seed
 stopped at epoch 1 and predicts a single class), so that fat score rests on few, disagreeing
