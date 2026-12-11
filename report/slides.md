@@ -53,19 +53,65 @@ a laboratory. Most test dishes are "medium", so we always show the most frequent
 
 ## 6 · M1: a graph neural network that reads a dish from its ingredients
 
-**Notes:** Owner: Jouni.
+- Picture: dish → *contains* → ingredient → *has_level* → USDA level; ingredient → *in_group* →
+  allergen group.
+- One R-GCN layer, two heads: the dish's level of fat, saturated fat, sugars and salt (low /
+  medium / high), and a DistMult head: is this ingredient really in this dish?
+- A dish's own levels are what we predict, so they are never links in the graph.
+- 5 folds: each of the {{graph_stats|Type=contains|Source=llm|Count}} extracted facts is scored by a
+  model that never saw it; low scores are removed and replaced.
+
+**Notes:** Owner: Jouni. The town picture: each dish learns from its ingredients, each ingredient
+from its dishes, levels and allergen group. Say the label rule plainly: if a dish's level were a
+link, the model would read the answer.
 
 ## 7 · RQ1: what M1 learned, next to the most frequent level
 
-**Notes:** Owner: Jouni.
+- Fat on the 30 measured dishes (macro-F1): M1
+  {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}},
+  MLP without the graph
+  {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=yes|Fat macro-F1}},
+  most frequent level
+  {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat macro-F1}}.
+- Cross-validation on the training dishes: M1 is best on all 4 nutrients.
+- The USDA foods help: fat
+  {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Fat macro-F1}}
+  → {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}.
+- Missing ingredients: MRR {{rq1_links|Model=M1 (R-GCN)|MRR}} vs
+  {{rq1_links|Model=DistMult alone|MRR}} without the graph.
+- Where M1 loses: salt (below the most frequent level), the recipe calculator on fat and
+  saturated fat, and wrong ingredients with a similar name (AUC
+  {{rq1_errors|Triples=Injected corruptions, similar ingredient|Metric=AUC|Value}}, chance).
+
+**Notes:** Owner: Jouni. This is the negative result slide 2 promised: say the losses as clearly as
+the wins. Most test dishes are "medium", so by accuracy the most frequent level is ahead on fat
+and salt; that is why we lead with macro-F1. If asked about test dishes in training: DECISIONS
+D48 (two dishes, no effect on the results).
 
 ## 8 · M2: a retriever trained to spot the right facts
 
-**Notes:** Owner: Moussa.
+- Question → linked dish → up to 300 candidate paths (≤ 3 steps) → ranker → top 5 → the language
+  model, which answers in JSON and cites the facts it used.
+- Stage 1: multilingual-e5-small trained to put the gold path above the others (in-batch and hard
+  negatives).
+- Stage 2: the same score plus a small network that reads M1's vectors of the path's nodes.
+- Trained on 6,228 template questions about training dishes only, in English and Arabic.
+
+**Notes:** Owner: Moussa. The deck of cards: every candidate path is a card with one fact, and M2
+learns to put the right cards on top. Say that M2 never saw a test question or a test dish.
 
 ## 9 · RQ2: how often the right facts are in the top five
 
-**Notes:** Owner: Moussa.
+- Recall@5: BM25 {{rq2_retrieval|Retriever=Keywords (BM25)|Recall@5}}, untrained encoder
+  {{rq2_retrieval|Retriever=Untrained encoder|Recall@5}}, M2 stage 1
+  {{rq2_retrieval|Retriever=M2 stage 1|Recall@5}}, M2 stage 1 + 2
+  {{rq2_retrieval|Retriever=M2 stage 1 + 2|Recall@5}}.
+- By language: English {{rq2_splits|Retriever=M2 stage 1 + 2|English}}, Arabic
+  {{rq2_splits|Retriever=M2 stage 1 + 2|Arabic}} (M2 stage 1 + 2).
+- Why it misses: Table 7.2c, 20 misses checked by hand.
+
+**Notes:** Owner: Moussa. If stage 2 does not beat stage 1, say it plainly: M1's vectors did not
+help the retriever here.
 
 ## 10 · RQ3: four systems, one language model, the same questions
 

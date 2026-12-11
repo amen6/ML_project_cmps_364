@@ -79,6 +79,7 @@ paths:
   # ---------- {repo}/results: small result files, committed ----------
   run_file:             "{repo}/results/runs/{system}_seed{seed}.jsonl"           # 11, Member 4
   retrieval_run:        "{repo}/results/runs/retrieval_{variant}_seed{seed}.jsonl" # 10, Member 3
+  retrieval_misses:     "{repo}/results/runs/retrieval_misses.csv"     # 10 --misses, Member 3 (S16)
   m1_levels_json:       "{repo}/results/m1/m1_levels.json"             # Member 2
   m1_links_json:        "{repo}/results/m1/m1_links.json"              # Member 2
   m1_errors_json:       "{repo}/results/m1/m1_errors.json"             # Member 2
