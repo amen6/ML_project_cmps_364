@@ -250,7 +250,8 @@ train M1, so no one labels data for their own model.
 | mention / evidence | `bulgur wheat` / `... mint, bulgur wheat, lemon juice ...` |
 | label | `correct` or `wrong` |
 | error_type | `missed`, `wrong_usda_match`, `not_an_ingredient`, `other`, or empty |
-| labeler / notes | `M1` / |
+| labeler / notes | `M4` (on behalf of Member 1, D40) / |
+| label_2 / error_type_2 / labeler_2 | optional: the second, blind labels of 50 rows (`M3`); empty elsewhere. They give the agreement only: `label` is the one that counts |
 
 ### `blind_answers`: `data/test/blind_answers_member1.csv` (Member 1, phase 2)
 Member 1 answers 40 test questions picked by Member 4 (the sheet "P12 blind 40": question
@@ -486,6 +487,14 @@ ours_m2_stage1_only, ours_predicted_levels, oracle_gold_paths` (suffix `_consist
 `variant` in `bm25, untrained, stage1, stage2`. One line per question:
 `{"qid", "variant", "seed", "ranked": [{"edge_ids": [...], "score": 0.83}], "gold_paths": [...]}`
 (top 20 kept, Recall@5 uses the top 5).
+
+### `retrieval_misses`: `results/runs/retrieval_misses.csv` (Member 3, script 10 `--misses`, S16)
+20 misses of `stage1` and `stage2` (seed 0) on the test questions, one row each:
+`qid, variant, seed, type, lang, gold_rank, reason, confirmed_reason, notes`. `gold_rank`: rank of
+the last gold path in the kept top 20, empty if one is not there. `reason` (code, the first that
+applies): `linking failed`, `gold not among the candidates`, `ranked 6-20`, `ranked below 20`.
+`confirmed_reason` is written by a person: one of these or `graph lacks the fact`. Script 12 counts
+`confirmed_reason` (`rq2_misses`).
 
 ### `m1_levels_json`, `m1_links_json`, `m1_errors_json`: `results/m1/*.json` (Member 2)
 One JSON object per (model, setting, seed, eval set), e.g.
