@@ -487,6 +487,14 @@ ours_m2_stage1_only, ours_predicted_levels, oracle_gold_paths` (suffix `_consist
 `{"qid", "variant", "seed", "ranked": [{"edge_ids": [...], "score": 0.83}], "gold_paths": [...]}`
 (top 20 kept, Recall@5 uses the top 5).
 
+### `retrieval_misses`: `results/runs/retrieval_misses.csv` (Member 3, script 10 `--misses`, S16)
+20 misses of `stage1` and `stage2` (seed 0) on the test questions, one row each:
+`qid, variant, seed, type, lang, gold_rank, reason, confirmed_reason, notes`. `gold_rank`: rank of
+the last gold path in the kept top 20, empty if one is not there. `reason` (code, the first that
+applies): `linking failed`, `gold not among the candidates`, `ranked 6-20`, `ranked below 20`.
+`confirmed_reason` is written by a person: one of these or `graph lacks the fact`. Script 12 counts
+`confirmed_reason` (`rq2_misses`).
+
 ### `m1_levels_json`, `m1_links_json`, `m1_errors_json`: `results/m1/*.json` (Member 2)
 One JSON object per (model, setting, seed, eval set), e.g.
 `{"model": "rgcn", "with_fndds": true, "seed": 0, "eval": "arab_test", "accuracy": {"fat": 0.87, ...}, "macro_f1": {"fat": 0.61, ...}, "n_labels": {"fat": 30, ...}, "class_counts": {"fat": {"low": 4, "medium": 26, "high": 0}, ...}}`.
