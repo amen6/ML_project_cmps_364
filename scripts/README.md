@@ -22,15 +22,15 @@ calculation is already written and tested in `src/foodkg/data/calc.py`; only the
 | 02 | `02_prepare_recipes.py` | 2 | `fndds_raw_dir`, `usda_foods`, `aliases`, `arab_dishes` | `fndds_dishes`, `fndds_excluded` | Fri Nov 27 |
 | 03 | `03_extract_arab.py` | 1 | `arab_recipes`, `arab_dishes`, `book_dishes`, `usda_foods` | `arab_extracted`, `usda_links` | gate 1, then frozen |
 | 03b | `03b_calc_values.py` | 1 | `arab_recipes`, `usda_links`, `calc_link_overrides`, `usda_foods`, `arab_dish_nutrients` | `calc_values` | gate 1 |
-| 04 | `04_build_graph.py` | 1 | manual CSVs, `split`, 01–03b outputs | `nodes`, `edges`, `graph_stats`, `passages` (phase 2) | gate 1 |
-| 04b | `04b_triples_sheet.py` | 1 | `nodes`, `edges`, `usda_links` | the sheet rows of "P12 triples" (`--out`); checks `triples_labeled` (`--check`) | phase 2 |
+| 04 | `04_build_graph.py` | 1 | manual CSVs, `split`, 01–03b outputs | `nodes`, `edges`, `graph_stats`, `passages` (`--passages-only`: the passages alone, from `arab_recipes` and `calc_values`, without touching the frozen graph v0) | gate 1 |
+| 04b | `04b_triples_sheet.py` | 1 | `nodes`, `edges`, `usda_links`; `m1_errors_json` (J27) | the rows of "P12 triples" (`--out`) and of the second labeler's sheet (`--double-out`); the two exports → `triples_labeled` (`--first`, `--second`), checked (`--check`); M1's replacements to mark (`--replacements-out`, `--replacements-check`) | phase 2 |
 | 05 | `05_node_features.py` | 2 | `nodes`, `usda_foods` | `node_features` | gate 1 |
 | 06 | `06_train_m1.py` | 2 | `nodes`, `edges`, `node_features`, `split` | `m1_model`, `m1_node_embeddings`, `m1_cv_dir`, `m1_*_json` | gates 1–3 |
 | 06b | `06b_m1_figures.py` | 2 | `m1_levels_json`, `m1_level_predictions`, `edges`, `split` | `figures_dir`: `m1_macro_f1.png`, `m1_confusion.png` | gate 3 |
 | 07 | `07_detect_repair.py` | 2 | `edges`, CV runs, main seed 0 | `m1_triple_scores`, `edges_repaired`, `m1_level_predictions` | gates 2–3 |
 | 08 | `08_gen_m2_data.py` | 3 | `nodes` + `edges_repaired` (or `edges`, `--graph v0`), `split`, `aliases`, `arab_dishes`, LLM (T4) | `m2_train`, `m2_val` | **ready** |
-| 09 | `09_train_m2.py` | 3 | `m2_train`, `m2_val`, `m1_node_embeddings` (seed 0) | `m2_encoder` (stage 1: **ready**), `m2_fusion` (stage 2: S13); prints Recall@5 on `m2_val` | gates 2–3 |
-| 10 | `10_eval_retrieval.py` | 3 | `test_questions`, graph, M2 | `retrieval_run` | gate 3 |
+| 09 | `09_train_m2.py` | 3 | `m2_train`, `m2_val`, `m1_node_embeddings` (seed 0) | `m2_encoder` (stage 1: **ready**), `m2_fusion` (stage 2: **ready**); prints Recall@5 on `m2_val` | gates 2–3 |
+| 10 | `10_eval_retrieval.py` | 3 | `m2_val` or `test_questions`, `nodes` + `edges_repaired`, M2 | prints Recall@5; `retrieval_run` (test questions only, after the final checkpoints) | **ready** |
 | 11 | `11_run_systems.py` | 4 | test sets (or `dev_questions`), graph, M1 predictions, M2, LLM | `run_file` | gates 2–3 |
 | 12 | `12_make_tables.py` | 4 | all result files | `tables_dir` | gate 3 |
 

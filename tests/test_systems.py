@@ -161,6 +161,18 @@ def test_index_is_saved_and_refuses_other_passages(tmp_path, monkeypatch):
         index.load()
 
 
+def test_a_stand_in_replaces_stage_2_in_every_system_that_has_it():
+    stage2 = ["ours", "ours_before_repair", "ours_predicted_levels"]
+    for s in stage2:
+        assert graph_rag.ranker_of(s) == "stage2"
+        assert graph_rag.ranker_of(s, "untrained") == "untrained"
+        assert graph_rag.ranker_of(s, "stage1") == "stage1"
+    for s in set(graph_rag.SPECS) - set(stage2):              # these never change
+        assert graph_rag.ranker_of(s, "untrained") == graph_rag.SPECS[s].ranker
+    with pytest.raises(ValueError):
+        graph_rag.ranker_of("ours", "bm25")
+
+
 def test_run_file_round_trip_and_names(tmp_path):
     runs.write_run([{"qid": "d01", "reason": "تبولة"}], tmp_path / "r" / "x.jsonl")
     assert runs.read_jsonl(tmp_path / "r" / "x.jsonl") == [{"qid": "d01", "reason": "تبولة"}]
