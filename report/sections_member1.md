@@ -214,8 +214,14 @@ model was tuned on them. [Blind check, one of two. If Jad's answers are in: "A t
 table." If they are not in by Sunday December 13: "A planned blind check of 40 references by a third
 member was not done, so the references have no independent check."] The link between questions and the
 graph facts that answer them was checked by one person, the same who wrote part of the questions.
-Amen took over some tasks of another member at the end; where that removed an independent check, the
-decision log says so.
+Amen and Moussa took over some tasks of other members at the end; where that removed an independent
+check, the decision log says so.
+
+**Two test dishes slipped into the FNDDS training foods.** A late check found three FNDDS training
+foods that are the test dishes warak enab ("Grape leaves stuffed with rice") and mujaddara ("Rice,
+white, with lentils"); our filter missed them because the words come in another order (decision log
+D48). Nothing was re-run. Without these two dishes, M1's macro-F1 on the test dishes moves by less
+than three hundredths, up on two nutrients and down on one, so the leak did not raise the results.
 
 **The comparison with text retrieval is not perfectly even.** The text passages hold the same recipes,
 values, rules and cutoffs as the graph, but no sentence says which allergen group an ingredient is
