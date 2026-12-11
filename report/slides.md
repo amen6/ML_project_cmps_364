@@ -95,7 +95,8 @@ D48 (two dishes, no effect on the results).
 - Stage 1: multilingual-e5-small trained to put the gold path above the others (in-batch and hard
   negatives).
 - Stage 2: the same score plus a small network that reads M1's vectors of the path's nodes.
-- Trained on 6,228 template questions about training dishes only, in English and Arabic.
+- Trained on 5,556 template questions (672 more for validation) about training dishes only, in
+  English and Arabic.
 
 **Notes:** Owner: Moussa. The deck of cards: every candidate path is a card with one fact, and M2
 learns to put the right cards on top. Say that M2 never saw a test question or a test dish.
