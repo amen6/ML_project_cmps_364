@@ -1,11 +1,11 @@
-# P12 report: sections 4 and 7 (RQ1) and slides 6–7, Member 2 (Jouni)
+# P12 report: sections 4 and 7.1 (RQ1), Member 2 (Jouni)
 
 Draft with marks. `python report/fill.py report/sections_member2.md` puts the numbers of
 `results/tables/` in place of each double-brace mark and writes the copy to paste into "P12 report"
 (`data/local/report/sections_member2.md`). Run it again whenever a table changes (G16 fills the
 real-error rows of `rq1_errors`). The numbers that are not in any table yet (graph sizes not
 broken down there, the repair counts, the grid) come from `results/m1/*.json`, `configs/m1.yaml`
-and DECISIONS D31/D38.
+and DECISIONS D31/D38. Slides 6–7 are in `report/slides.md`.
 
 ---
 
@@ -91,7 +91,9 @@ system and M2 use.
 
 ---
 
-## 7 Results: RQ1, does the graph model predict nutrient levels and catch extraction errors?
+### 7.1 RQ1: levels, links and extraction errors
+
+Does the graph model predict nutrient levels and catch extraction errors?
 
 All numbers are macro-F1, mean ± SD over seeds 0–2, each next to its baselines: most-frequent
 (the majority class of the training labels) and an MLP that sees the same node features (the
@@ -101,7 +103,7 @@ has a single class, so it has no macro-F1 (accuracy
 for M1, {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Sugars acc.}} for
 most-frequent).
 
-### 7.1 Levels on the 30 measured Arab test dishes (main result)
+#### 7.1.1 Levels on the 30 measured Arab test dishes (main result)
 
 | Model | Fat | Sat. fat | Salt |
 |---|---|---|---|
@@ -131,7 +133,7 @@ most-frequent).
   these two dishes, seed 0's macro-F1 moves by less than 0.03 on fat, saturated fat and salt,
   up on two and down on one, so the leak did not raise the results (numbers in D48).
 
-### 7.2 Cross-validated levels on the 71 Arab training dishes
+#### 7.1.2 Cross-validated levels on the 71 Arab training dishes
 
 | Model | Fat | Sat. fat | Sugars | Salt |
 |---|---|---|---|---|
@@ -143,7 +145,7 @@ On the larger cross-validated set, M1 is best on all four nutrients. Its lead ov
 clear for fat and sugars and small for saturated fat and salt. Note that these labels are
 partly calculated (book fat, computed saturated fat, sugars and salt), not measured.
 
-### 7.3 Levels on 360 held-out FNDDS foods
+#### 7.1.3 Levels on 360 held-out FNDDS foods
 
 | Model | Fat | Sat. fat | Sugars | Salt |
 |---|---|---|---|---|
@@ -157,7 +159,7 @@ high as M1. Its drop came when
 the Arab ingredients were added, so we do not read this gap as a gain from message passing
 alone.
 
-### 7.4 With and without FNDDS (30 test dishes)
+#### 7.1.4 With and without FNDDS (30 test dishes)
 
 | M1 trained on | Fat | Sat. fat | Salt |
 |---|---|---|---|
@@ -169,7 +171,7 @@ difference for salt. Trained on the Arab dishes alone, M1 is unstable: saturated
 from 0.13 to 0.47 across seeds. The MLP without FNDDS is unstable too (one seed stopped at
 epoch 1 and predicts a single class).
 
-### 7.5 M1 against the USDA recipe calculator (20 test dishes with a book recipe, seed 0)
+#### 7.1.5 M1 against the USDA recipe calculator (20 test dishes with a book recipe, seed 0)
 
 | Model | Fat | Sat. fat | Salt |
 |---|---|---|---|
@@ -182,7 +184,7 @@ saturated fat. M1 is better than the calculator only on salt, where most-frequen
 The calculator needs a full recipe with grams, which M1 does not; but where a recipe exists, it
 is the stronger method.
 
-### 7.6 Link prediction (163 held-out Arab ingredient edges, filtered ranking among 1,160 ingredients)
+#### 7.1.6 Link prediction (163 held-out Arab ingredient edges, filtered ranking among 1,160 ingredients)
 
 | Model | MRR | Hits@10 |
 |---|---|---|
@@ -193,7 +195,7 @@ Message passing makes the link head about five times better at ranking a dish's 
 ingredient. The absolute numbers are low: the right ingredient is in the top 10 for only 14% of
 the held-out edges. When M1 finds it, it usually ranks it first (Hits@10 is barely above MRR).
 
-### 7.7 Error detection and repair
+#### 7.1.7 Error detection and repair
 
 - **Injected corruptions (seed 0, out-of-fold):** AUC
   {{rq1_errors|Triples=Injected corruptions, all|Metric=AUC|Value}}
@@ -212,7 +214,7 @@ the held-out edges. When M1 finds it, it usually ranks it first (Hits@10 is bare
   caught facts fixed by the replacement
   {{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Caught triples fixed|Value}}.
 
-### 7.8 What RQ1 shows (summary)
+#### 7.1.8 What RQ1 shows (summary)
 
 - **Where M1 is strongest:** fat on the measured Arab dishes, every nutrient in
   cross-validation and on FNDDS, and link prediction, where message passing clearly helps.
@@ -224,29 +226,3 @@ the held-out edges. When M1 finds it, it usually ranks it first (Hits@10 is bare
 Figures: RQ1-a `results/figures/m1_macro_f1.png` (per-nutrient macro-F1 of each model on the
 three sets, with the most-frequent line); RQ1-b `results/figures/m1_confusion.png` (M1 on the 30
 test dishes, fat and salt, seed 0).
-
----
-
-## Slides 6–7 (speaker notes)
-
-**Slide 6: M1 in one picture.** The graph (dishes – contains → ingredients – has_level →
-levels; ingredients – in_group → allergens). One R-GCN layer, then two heads: levels (4 × 3)
-and DistMult (is this ingredient really in this dish?). Five folds give every extracted fact a
-fair score, and low scores are removed and replaced.
-
-**Slide 7: RQ1 headline numbers.**
-- **Fat on the 30 measured dishes:** M1
-  {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}
-  vs MLP
-  {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=yes|Fat macro-F1}}
-  vs most-frequent {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat macro-F1}}.
-- **Cross-validation:** M1 best on all 4 nutrients.
-- **FNDDS helps:** fat
-  {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Fat macro-F1}}
-  → {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}
-  when FNDDS is added.
-- **Links:** MRR {{rq1_links|Model=M1 (R-GCN)|MRR}} vs {{rq1_links|Model=DistMult alone|MRR}}
-  for DistMult alone.
-- **Honest losses:** salt (below most-frequent), the recipe calculator beats M1 on fat and
-  saturated fat, and similar-name errors are not detected (AUC
-  {{rq1_errors|Triples=Injected corruptions, similar ingredient|Metric=AUC|Value}}).
