@@ -1,0 +1,201 @@
+edge_id,head,tail,mention,evidence,label,error_type,labeler,notes
+e_7d34100c0dde,dish:arab:jazar_mihshi,ing:2047,salt,Salt,correct,,M3,
+e_901d1858fa2a,dish:arab:loubieh_bi_zeit,ing:100255,onion,"white onions, sliced, frozen bag",wrong,wrong_usda_match,M3,recipe uses frozen sliced onions; USDA match is raw onions
+e_93607609c4c8,dish:arab:nammoura,ing:1145,butter,Butter,correct,,M3,
+e_ff168d10d68f,dish:arab:kafta_bi_snobar,ing:11297,parsley,"Parsley, finely chopped",correct,,M3,
+e_1f8b1a3a72b4,dish:arab:tabbouleh,ing:11297,flat leaf parsley,flat leaf parsley,correct,,M3,
+e_cbd9dbb67edc,dish:arab:zalabia,ing:19335,granulated sugar,Granulated sugar,correct,,M3,
+e_14a09779398e,dish:arab:kaak_bi_ajweh,ing:20066,semolina,Semolina (smeed),correct,,M3,
+e_a862618c9555,dish:arab:masbahet_el_darwish,ing:11282,onion,"Onion, chopped",correct,,M3,
+e_38bce13b47af,dish:arab:masbahet_el_darwish,ing:1145,butter,Butter,correct,,M3,
+e_c0fdd96643df,dish:arab:salatet_shmandar,ing:11282,onion,Onion,correct,,M3,
+e_1f08effc6f08,dish:arab:batata_mihshi,ing:2047,salt,salt,correct,,M3,
+e_5287c394af68,dish:arab:yakhnet_bazella,ing:11660,tomato,"Tomato, cubed",wrong,wrong_usda_match,M3,raw tomato in the recipe; linked to stewed cooked tomatoes
+e_1f63fa157c07,dish:arab:riz_aa_djej,ing:2011,cloves,cloves,correct,,M3,USDA has only ground cloves; whole cloves likely in recipe
+e_92b2f750145e,dish:arab:znoud_el_banat_bi_bayd,ing:2047,salt,Salt,correct,,M3,
+e_c55caa126cc1,dish:arab:kibbet_batata,ing:11282,onion,"Onions, chopped",correct,,M3,
+e_d46b54b755e7,dish:arab:ruz_bi_halib,ing:20046,rice,Rice,correct,,M3,generic rice; parboiled long-grain is an approximation
+e_64623f31e45c,dish:arab:malfouf_mihshi,ing:11579,basic vegetables stuffing,basic vegetables stuffing,wrong,other,M3,"sub-recipe (vegetable stuffing), not a USDA food; canned mixed vegetables is wrong"
+e_7575dcb42a0a,dish:arab:falafel,ing:9152,lemon juice,freshly squeezed lemon juice,correct,,M3,
+e_5e3b90378f3b,dish:arab:salatet_fassoulia,ing:2029,parsley,Parsley,wrong,wrong_usda_match,M3,fresh parsley expected; linked to dried parsley spice
+e_48406548dba0,dish:arab:salatet_shmandar,ing:2048,vinegar,Vinegar,correct,,M3,generic vinegar mapped to cider vinegar
+e_880a3d1b3788,dish:arab:fattoush,ing:18025,bread,pitta bread,wrong,wrong_usda_match,M3,pita bread linked to cracked-wheat bread
+e_c78635545ac2,dish:arab:batata_mihshi,ing:31034,pepper,pepper,wrong,wrong_usda_match,M3,black pepper spice expected; linked to hot pickled peppers
+e_4114281a2f75,dish:arab:kharouf_mihshi,ing:12147,pine nuts,Pine Nuts,correct,,M3,
+e_130267a9074f,dish:arab:yakhnet_kousa,ing:11953,squash,"Squash, cubed",correct,,M3,
+e_30d2f9597f6d,dish:arab:bamieh_bi_zeit,ing:4053,olive oil,Olive oil,correct,,M3,
+e_d7b695df8e88,dish:arab:awamat,ing:19335,sugar,Sugar,correct,,M3,
+e_5d058e213d67,dish:arab:ruz_bi_dfeen,ing:14555,water,Water,correct,,M3,
+e_8fec769c3098,dish:arab:kafta,ing:11297,parsley,"Parsley, finely chopped",correct,,M3,
+e_30b2897094e1,dish:arab:kafta,ing:2047,salt,Salt,correct,,M3,
+e_cd456cfdd328,dish:arab:burghul_bi_banadoura,ing:2047,salt,salt,correct,,M3,
+e_50b335c2e458,dish:arab:mfarraket_kousa,ing:11953,squash,Squash,correct,,M3,
+e_ae75ab440f23,dish:arab:kafta_bi_snobar,ing:12147,pine nuts,Pine nuts,correct,,M3,
+e_1a0419356726,dish:arab:shourbat_banadoura,ing:1145,butter,"Butter, melted",correct,,M3,
+e_509e3d89c40b,dish:arab:riz_aa_djej,ing:2010,cinnamon,cinnamon,correct,,M3,
+e_936eda7937e4,dish:arab:yakhnet_bamieh,ing:11165,green coriander,green coriander,correct,,M3,
+e_0f98dcc13bd9,dish:arab:ardishawki_mihshi,ing:20381,flour,Flour,correct,,M3,
+e_c44f22b4d4e7,dish:arab:kaak_bi_ajweh,ing:9087,ground dates,"Dates, ground",correct,,M3,
+e_ee0e4552998c,dish:arab:riz_aa_djej,ing:20046,rice,basmati rice,correct,,M3,basmati mapped to generic long-grain white rice
+e_e1b0e3371714,dish:arab:batata_mihshi,ing:17003,lamb,Lamb ground,wrong,wrong_usda_match,M3,ground lamb expected; linked to lean retail cuts
+e_71399cf5f7ac,dish:arab:maakaroun,ing:9152,lemon juice,Lemon juice,correct,,M3,
+e_b45660595f89,dish:arab:batata_mihshi,ing:1145,butter,butter,correct,,M3,
+e_c885e3c5eed3,dish:arab:salatet_malfouf,ing:11109,cabbage,Cabbage,correct,,M3,
+e_723750e55fb1,dish:arab:yakhnet_bamieh,ing:11215,garlic,garlic cloves minced,correct,,M3,
+e_f76ad31c4f6e,dish:arab:fattoush,ing:11297,parsley,flat-leaf parsley,correct,,M3,
+e_97223ba61d2e,dish:arab:kharouf_mihshi,ing:2030,pepper,Pepper,correct,,M3,
+e_3840ba8c6002,dish:arab:kafta,ing:1123,egg,"Egg, beaten",correct,,M3,
+e_438c2f02a3b4,dish:arab:salatet_shmandar,ing:4053,oil,Oil,correct,,M3,
+e_3b4c324130e9,dish:arab:laban_immo,ing:1145,butter,Butter,correct,,M3,
+e_6c437c3fe248,dish:arab:safarjal_bi_ruz,ing:9296,quince,Quince,correct,,M3,
+e_6d3f9be3c76c,dish:arab:shawarma_djej,ing:5686,chicken,Chicken,wrong,wrong_usda_match,M3,raw chicken meat expected; linked to cooked roasted chicken skin
+e_903ac7960196,dish:arab:yakhnet_bamieh,ing:2047,salt,salt,correct,,M3,
+e_105a10eff41e,dish:arab:riz_bi_lahmeh,ing:11531,tomato,tomato juice,wrong,wrong_usda_match,M3,tomato juice linked to canned whole tomatoes; USDA has tomato juice
+e_494ea0ddd39a,dish:arab:yakhnet_bazella,ing:2047,salt,Salt,correct,,M3,
+e_6e5eb7e515a7,dish:arab:warak_enab,ing:11975,vine leaves,"Vine leaves,",correct,,M3,
+e_fecde84fad9e,dish:arab:ruz_bi_dfeen,ing:2047,salt,Salt,correct,,M3,
+e_66d70724ee35,dish:arab:maqloubeh,ing:14555,water,Water (boiling),correct,,M3,
+e_a5047ed5014b,dish:arab:samak_mishwi_bi_salsa_harra,ing:15004,fish,Fish,correct,,M3,fish species not given; striped bass is a stand-in
+e_d65bb0de01f7,dish:arab:djej_mihshi,ing:2030,pepper,Pepper,correct,,M3,
+e_f88c0f275f53,dish:arab:masbahet_el_darwish,ing:11354,potato,Potato,correct,,M3,
+e_97525df8533a,dish:arab:sambousek_bi_lahmeh,ing:9152,lemon juice,Lemon juice,correct,,M3,
+e_1f8f2ad0a15a,dish:arab:shishbarak,ing:14555,warm water,water,correct,,M3,
+e_4cadd0e1fc1f,dish:arab:shishbarak,ing:11282,onion,onion finely chopped,correct,,M3,
+e_b128c0a4020e,dish:arab:fatteh_hummus,ing:11531,tomatoes,tomatoes,wrong,wrong_usda_match,M3,fresh tomatoes linked to canned tomatoes
+e_7912f2c6327d,dish:arab:salatet_batata_bi_bayd,ing:11362,potato,"Potatoes, cleaned",wrong,wrong_usda_match,M3,whole potatoes linked to potato skin only
+e_6c3ca72bbec9,dish:arab:kafta,ing:11282,onion,"Onion, finely chopped",correct,,M3,
+e_abe071905032,dish:arab:hindbeh_bi_zeit,ing:14555,water,water,correct,,M3,
+e_365d66349df0,dish:arab:salatet_shmandar,ing:11297,parsley,Parsley,correct,,M3,
+e_cd0ec14b65ca,dish:arab:banadoura_bi_bayd,ing:1123,egg,Egg,correct,,M3,
+e_73357f96ac91,dish:arab:falafel,ing:11297,Italian parsley,Italian parsley (chop away the stems),correct,,M3,
+e_36628335409a,dish:arab:flayfleh_mihshi,ing:11527,tomato,"Tomato, cubed",wrong,wrong_usda_match,M3,ripe red tomato expected; linked to green tomatoes
+e_cae75d16b60e,dish:arab:maakaroun,ing:2001,all-spice,All-spice,correct,,M3,
+e_84f3b932f36f,dish:arab:sambousek_bi_jibneh,ing:1026,cheese,White cheese,wrong,wrong_usda_match,M3,Lebanese white cheese (akkawi/baladi) linked to mozzarella
+e_5195d86b4487,dish:arab:jazar_mihshi,ing:14555,water,Water,correct,,M3,
+e_530711df86ae,dish:arab:znoud_el_banat_bi_bayd,ing:11282,"onion, chopped","Onion, chopped",correct,,M3,
+e_264409a3c676,dish:arab:baba_ghanouj,ing:11215,garlic,garlic cloves,correct,,M3,
+e_df86183c650d,dish:arab:awamat,ing:9152,lemon juice,Lemon juice,correct,,M3,
+e_7e4455274979,dish:arab:shishbarak,ing:2047,salt,salt to taste,correct,,M3,
+e_09fddaf2154c,dish:arab:lahm_mishwi,ing:2001,all-spice,All-spice,correct,,M3,
+e_0ed29f965ff1,dish:arab:masbahet_el_darwish,ing:100261,tomato,Tomato,correct,,M3,
+e_f2aa7569fd7a,dish:arab:nammoura,ing:1118,yogurt,Laban,correct,,M3,laban = yogurt; fat level not given
+e_dec78f79e350,dish:arab:kafta,ing:2030,pepper,Pepper,correct,,M3,
+e_c19601806a1a,dish:arab:ruz_bi_shairieh,ing:14555,water,"Water, (boiling)",correct,,M3,
+e_914be7e6216c,dish:arab:salatet_batata_bi_bayd,ing:2047,salt,Salt,correct,,M3,
+e_a74641b4b684,dish:arab:burghul_bi_banadoura,ing:11282,pearl onions,small pearl onions,correct,,M3,
+e_d218a2c2686e,dish:arab:burghul_bi_banadoura,ing:2032,white pepper,mild white pepper,correct,,M3,
+e_c10854537eca,dish:arab:sheikh_el_mihshi,ing:14555,water,Water,correct,,M3,
+e_0297d13eeca5,dish:arab:salatet_malfouf,ing:11215,garlic,"Garlic, minced",correct,,M3,
+e_19754cde3aaa,dish:arab:kafta_bi_batata,ing:11821,red pepper,red pepper,correct,,M3,"assumed fresh red bell pepper; could mean ground red pepper, check recipe"
+e_ea6f07f6decc,dish:arab:laban_immo,ing:6615,broth,Broth,wrong,wrong_usda_match,M3,meat broth from the lamb expected; linked to Swanson vegetable broth
+e_2d7838eaafa0,dish:arab:shourbat_banadoura,ing:2030,pepper,Pepper,correct,,M3,
+e_a0fcc713af68,dish:arab:tabbouleh,ing:11531,tomatoes,Tomatoes,wrong,wrong_usda_match,M3,fresh tomatoes in tabbouleh linked to canned tomatoes
+e_0fe903a34242,dish:arab:mhallabieh,ing:14408,orange flower water,Orange flower water,wrong,wrong_usda_match,M3,orange blossom water linked to orange drink powder
+e_678c5ed0f0f0,dish:arab:yakhnet_fassoulia,ing:11215,garlic cloves,garlic cloves,correct,,M3,
+e_f2fc93dfdb9b,dish:arab:kibbet_batata,ing:11354,potato,Potato,correct,,M3,
+e_00518c69efdf,dish:arab:moghrabieh,ing:2030,black pepper,black pepper,correct,,M3,
+e_623fdaa89dfa,dish:arab:salatet_hindbeh,ing:11152,chicory leaves,"Chicory leaves, shredded",correct,,M3,
+e_e1101985c657,dish:arab:salata_trabolsieh,ing:11080,beet,Beets,correct,,M3,
+e_29013eacae8f,dish:arab:shawarma_djej,ing:9152,lemon juice,lemon juice,correct,,M3,
+e_8c9acdec3c3f,dish:arab:shishbarak,ing:2066,dried mint,dried mint,correct,,M3,
+e_7b4c926d6f8d,dish:arab:kafta,ing:20381,flour,Flour,correct,,M3,
+e_5e57f3750411,dish:arab:shawarma_lahmeh,ing:2030,pepper,pepper,correct,,M3,
+e_4613b8eb9adc,dish:arab:barasia_bi_ruz,ing:4001,fat,Fat,wrong,wrong_usda_match,M3,cooking fat likely samneh/ghee; beef tallow is a guess
+e_905b32586e7b,dish:arab:yakhnet_kousa,ing:1145,butter,Butter,correct,,M3,
+e_0943b9226195,dish:arab:sambousek_bi_jibneh,ing:2030,pepper,Pepper,correct,,M3,
+e_02dab69c15e7,dish:arab:shourbat_banadoura,ing:2011,clove,Clove (one),correct,,M3,USDA has only ground cloves; recipe uses one whole clove
+e_824faf552b13,dish:arab:kousa_mihshi,ing:17004,minced lamb,Minced lamb,wrong,wrong_usda_match,M3,raw minced lamb linked to cooked lamb cuts
+e_b094892a1d6f,dish:arab:falafel,ing:11165,cilantro,green cilantro (chop away the stems),correct,,M3,
+e_e8cda9ac00e3,dish:arab:ruz_bi_halib,ing:19335,sugar,Sugar,correct,,M3,
+e_fe334d702c69,dish:arab:burghul_bi_banadoura,ing:4669,vegetable oil,vegetable oil,correct,,M3,
+e_d4ff2c846b8c,dish:arab:lahm_bi_ajeen,ing:2047,salt,salt,correct,,M3,
+e_bf980fc66f9c,dish:arab:salatet_sabanekh,ing:4053,oil,Oil,correct,,M3,
+e_1cbe37c683c4,dish:arab:yakhnet_mloukhieh,ing:5125,free-range chicken,Free-range chicken,correct,,M3,whole chicken; meat-only entry is close
+e_f154c8892491,dish:arab:kharouf_mihshi,ing:11215,"garlic, cloves","Garlic, cloves",correct,,M3,
+e_07cbc82eed46,dish:arab:shourbat_banadoura,ing:2007,celery,"Celery, seed",correct,,M3,
+e_fc69fee71006,dish:arab:ruz_bi_shairieh,ing:1145,butter,Butter,correct,,M3,
+e_3c63442182f5,dish:arab:znoud_el_banat,ing:13796,beef,"Beef, ground",wrong,wrong_usda_match,M3,raw ground beef linked to cooked beef cuts
+e_54b468c7fe3c,dish:arab:djej_mihshi,ing:9152,lemon juice,Lemon juice,correct,,M3,
+e_8285fbe20c74,dish:arab:ardishawki_bi_zeit,ing:14555,water,Water,correct,,M3,
+e_f91a34412907,dish:arab:yakhnet_bazella,ing:11215,garlic,"Garlic, minced",correct,,M3,
+e_42ddefa63528,dish:arab:fatayer_sabanekh,ing:11457,spinach,Fresh spinach,correct,,M3,
+e_d03a95854501,dish:arab:yakhnet_fassoulia_khadra,ing:11540,tomato juice,Tomato juice,correct,,M3,
+e_8fad59f5b803,dish:arab:salatet_fassoulia,ing:2047,salt,Salt,correct,,M3,
+e_8a00c2e8bec6,dish:arab:kafta_bi_batata,ing:17004,minced lamb,Minced lamb,wrong,wrong_usda_match,M3,raw minced lamb linked to cooked lamb cuts
+e_d365720f76be,dish:arab:yakhnet_sabanekh,ing:4001,fat,Fat,wrong,wrong_usda_match,M3,cooking fat likely samneh/ghee; beef tallow is a guess
+e_cfb419c6c8a7,dish:arab:salatet_fassoulia,ing:11282,onion,"Onion, chopped",correct,,M3,
+e_9547a25ad294,dish:arab:nkhaat_bi_bayd,ing:1145,butter,Butter,correct,,M3,
+e_4fd89d2ef3c4,dish:arab:fatayer_sabanekh,ing:18374,yeast,baker yeast,correct,,M3,
+e_962e4090cb17,dish:arab:yakhnet_bazella,ing:11282,onion,Onions,correct,,M3,
+e_873f69025410,dish:arab:salatet_batata_bi_bayd,ing:11215,garlic,"Garlic, minced",correct,,M3,
+e_70edf209539f,dish:arab:awamat,ing:4053,oil,Oil,wrong,wrong_usda_match,M3,"frying oil for awamat is vegetable oil, not olive oil"
+e_ca2fbcd28d79,dish:arab:ruz_mfalfal,ing:2047,salt,Salt,correct,,M3,
+e_21a0532b2da4,dish:arab:yakhnet_bamieh,ing:14555,water,water,correct,,M3,
+e_25686b76987e,dish:arab:meghli,ing:2005,caraway,Carraway,correct,,M3,
+e_183548d6865b,dish:arab:loubieh_bi_zeit,ing:11531,tomato,Cans of chopped tomatoes,correct,,M3,
+e_cd767651dfd0,dish:arab:djej_mihshi,ing:12147,pine nuts,Pine nuts,correct,,M3,
+e_819350c045b9,dish:arab:lahm_mishwi,ing:11282,onions,"White onions, halved",correct,,M3,
+e_a8252d4ba81b,dish:arab:yakhnet_sabanekh,ing:2047,salt,Salt,correct,,M3,
+e_01ef0a59cf2d,dish:arab:salatet_lsan,ing:2047,salt,Salt,correct,,M3,
+e_8afe0409225b,dish:arab:yakhnet_arnabeet,ing:17060,lamb,"Lamb, cubed",wrong,wrong_usda_match,M3,raw lamb cubes linked to cooked braised lamb
+e_7915434b39ab,dish:arab:safarjal_bi_ruz,ing:2030,pepper,Pepper,correct,,M3,
+e_1a09bed6bbd1,dish:arab:tabbouleh,ing:20012,bulgur wheat,bulgur wheat,correct,,M3,
+e_92b9a0af5c8d,dish:arab:yakhnet_banadoura,ing:11660,tomato,Tomato sliced,wrong,wrong_usda_match,M3,raw tomato linked to stewed cooked tomatoes
+e_ff11a49aa028,dish:arab:mhallabieh,ing:20090,rice powder,Rice powder,wrong,wrong_usda_match,M3,white rice flour expected; linked to brown rice flour
+e_223a973485ca,dish:arab:sheikh_el_mihshi,ing:12147,pine nut,Pine nuts,correct,,M3,
+e_d9574c230731,dish:arab:moghrabieh,ing:1323,caraway butter,caraway butter,wrong,wrong_usda_match,M3,caraway butter is butter seasoned with caraway; ghee is a different form
+e_00b93089a4e2,dish:arab:shishbarak,ing:11297,parsley,bushel of parsley chopped,correct,,M3,
+e_d3cafb9fdd5e,dish:arab:ardishawki_bi_zeit,ing:11702,artichoke hearts,Artichoke Hearts,wrong,wrong_usda_match,M3,raw/frozen artichoke hearts linked to boiled salted artichokes
+e_e7e63d836858,dish:arab:yakhnet_banadoura,ing:11282,onion,"Onion, chopped",correct,,M3,
+e_db31e14b6915,dish:arab:falafel,ing:2047,salt,salt,correct,,M3,
+e_2b12ec569e7e,dish:arab:shourbat_khudra,ing:2047,salt,Salt,correct,,M3,
+e_8074d256a67c,dish:arab:salatet_malfouf,ing:9152,lemon juice,Lemon juice,correct,,M3,
+e_4f761cb51b45,dish:arab:yakhnet_fassoulia_khadra,ing:17060,lamb,"Lamb, cubed",wrong,wrong_usda_match,M3,raw lamb cubes linked to cooked braised lamb
+e_8e6ff0e8681f,dish:arab:maqloubeh,ing:20046,rice,Rice,correct,,M3,
+e_59915cece353,dish:arab:ara_mihshi,ing:11282,onion,"Onion, chopped",correct,,M3,
+e_2316b48c4a48,dish:arab:shourbat_banadoura,ing:19335,sugar,Sugar,correct,,M3,
+e_ab05098aabc2,dish:arab:sambousek_bi_lahmeh,ing:18374,yeast,Compressed Yeast,correct,,M3,
+e_9b181ca84c9d,dish:arab:shishbarak,ing:19335,sugar,sugar,correct,,M3,
+e_4f057e0ca9b9,dish:arab:yakhnet_khudra,ing:2047,salt,Salt,correct,,M3,
+e_ea26449d6047,dish:arab:shourbat_adas_bi_ruz,ing:14555,water,Water,correct,,M3,
+e_edfd221a60b5,dish:arab:shourbat_adas_bi_ruz,ing:11282,onion,"Onions, chopped",correct,,M3,
+e_11df3096387a,dish:arab:yakhnet_khudra,ing:11215,garlic,"Garlic, minced",correct,,M3,
+e_f19781462dae,dish:arab:salatet_malfouf,ing:4053,olive oil,Olive oil,correct,,M3,
+e_0af888aa2406,dish:arab:tabbouleh,ing:2065,mint,mint,correct,,M3,
+e_504dce12b2dd,dish:arab:tarator_bi_tahini,ing:9152,lemon juice,Lemon Juice,correct,,M3,
+e_3867cfdee72d,dish:arab:safarjal_bi_ruz,ing:20046,rice,Rice,correct,,M3,
+e_4871828853f8,dish:arab:masbahet_el_darwish,ing:17059,lamb,"Lamb, cubed",correct,,M3,
+e_1aef755a090d,dish:arab:lahm_mishwi,ing:2047,salt,Salt,correct,,M3,
+e_42772cd887fe,dish:arab:musakaa_batinjan,ing:11530,tomato,low-salt diced tomatoes,wrong,wrong_usda_match,M3,canned diced tomatoes linked to cooked fresh tomatoes
+e_61a6046b126e,dish:arab:djej_mihshi,ing:5686,chicken,Chicken,wrong,wrong_usda_match,M3,whole raw chicken linked to cooked roasted chicken skin
+e_f9e6eb2ee6ce,dish:arab:flayfleh_mihshi,ing:11297,parsley,Parsley,correct,,M3,
+e_a97fbacfe2e2,dish:arab:moghrabieh,ing:18633,dry dough,Dry dough,wrong,wrong_usda_match,M3,dry moghrabieh dough (pasta pearls) linked to Pillsbury biscuit dough
+e_c961af9636d8,dish:arab:salatet_khudra,ing:11297,parsley,"Parsley, chopped",correct,,M3,
+e_750a69a9fc48,dish:arab:hreeseh,ing:20074,blanched wheat,Blanched wheat,correct,,M3,peeled whole wheat grains; hard white wheat is close
+e_c61c518f6440,dish:arab:maqloubeh,ing:11209,eggplant,"Eggplant, sliced",correct,,M3,
+e_3acabd5b65fb,dish:arab:loubieh_bi_zeit,ing:11062,green bean,frozen bag green beans,wrong,wrong_usda_match,M3,frozen unprepared green beans linked to microwaved green beans
+e_7f8fb0294ad7,dish:arab:salatet_sabanekh,ing:12156,walnuts,"Walnuts, chopped",wrong,wrong_usda_match,M3,plain walnuts linked to glazed walnuts
+e_c0e5832294e1,dish:arab:jazar_mihshi,ing:9152,lemon juice,Lemon juice,correct,,M3,
+e_d6c98d5e85c4,dish:arab:fattoush,ing:100261,tomato,cherry tomatoes,wrong,wrong_usda_match,M3,cherry tomatoes linked to roma; plain raw red tomatoes fits better
+e_78672a7af403,dish:arab:yakhnet_fassoulia,ing:4053,olive oil,olive oils,correct,,M3,
+e_42191ef3fd5d,dish:arab:shourbat_banadoura,ing:20381,flour,Flour,correct,,M3,
+e_64d3291a4e28,dish:arab:salatet_hindbeh,ing:4053,olive oil,Olive oil,correct,,M3,
+e_f0360c545a0f,dish:arab:barasia_bi_ruz,ing:14555,water,Water,correct,,M3,
+e_a0f361dc74f6,dish:arab:ruz_bi_shairieh,ing:20046,rice,Rice,correct,,M3,
+e_4c72c8b78791,dish:arab:shishbarak,ing:20046,rice,rice,correct,,M3,
+e_3e1a0d0e6dfc,dish:arab:samak_mishwi_bi_salsa_harra,ing:9152,lemon juice,Lemon juice,correct,,M3,
+e_d7e6bf302b1f,dish:arab:yakhnet_lahm_kharouf,ing:20381,flour,Flour,correct,,M3,
+e_e92e2d13519d,dish:arab:musakaa_batinjan,ing:2047,salt,salt and pepper to taste,correct,,M3,
+e_02c88bea8c15,dish:arab:shishbarak,ing:18374,yeast,yeast,correct,,M3,
+e_3811e3b2564a,dish:arab:maakaroun,ing:14408,orange flower water,Orange flower water,wrong,wrong_usda_match,M3,orange blossom water linked to orange drink powder
+e_f7bdcd79cfff,dish:arab:shishbarak,ing:4053,olive oil,olive oil,correct,,M3,
+e_30090d17a87d,dish:arab:barasia_bi_ruz,ing:20046,rice,Rice,correct,,M3,
+e_0df7888066c4,dish:arab:shawarma_lahmeh,ing:2068,red vinegar,red vinegar,correct,,M3,
+e_a97416826402,dish:arab:nammoura,ing:20066,semolina,Semolina,correct,,M3,
+e_6dcc50119dcc,dish:arab:sheikh_el_mihshi,ing:43217,tomato sauce,Tomato sauce,correct,,M3,
+e_7a122e4b64fd,dish:arab:shourbat_khudra,ing:11215,garlic,"Garlic, minced",correct,,M3,
+e_a27f964ba6c9,dish:arab:safarjal_bi_ruz,ing:23290,fat,Fat,wrong,wrong_usda_match,M3,cooking fat linked to beef top loin roast
+e_5d8c33a62d1d,dish:arab:samak_mishwi_bi_salsa_harra,ing:2030,pepper,Pepper,correct,,M3,
+e_525f279570f3,dish:arab:shourbat_ema,ing:2030,pepper,Pepper,correct,,M3,
+e_538d6175b4be,dish:arab:yakhnet_lahm_kharouf,ing:11124,carrot,Carrot sliced,correct,,M3,
+e_dd42b117a83d,dish:arab:warak_enab,ing:11531,tomatoes,"tomatoes,",wrong,wrong_usda_match,M3,fresh tomatoes linked to canned tomatoes
