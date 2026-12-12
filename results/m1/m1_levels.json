@@ -120,66 +120,6 @@
   }
  },
  {
-  "model": "rgcn",
-  "with_fndds": true,
-  "seed": 0,
-  "eval": "arab_cv",
-  "accuracy": {
-   "fat": 0.6056338028169014,
-   "saturated_fat": 0.5,
-   "sugars": 1.0,
-   "salt": 0.4461538461538462
-  },
-  "macro_f1": {
-   "fat": 0.48957688338493294,
-   "saturated_fat": 0.46720272904483434,
-   "sugars": 1.0,
-   "salt": 0.42597680097680096
-  },
-  "n_labels": {
-   "fat": 71,
-   "saturated_fat": 64,
-   "sugars": 31,
-   "salt": 65
-  },
-  "class_counts": {
-   "fat": {
-    "low": 10,
-    "medium": 51,
-    "high": 10
-   },
-   "saturated_fat": {
-    "low": 31,
-    "medium": 22,
-    "high": 11
-   },
-   "sugars": {
-    "low": 29,
-    "medium": 2,
-    "high": 0
-   },
-   "salt": {
-    "low": 19,
-    "medium": 40,
-    "high": 6
-   }
-  },
-  "most_frequent": {
-   "accuracy": {
-    "fat": 0.7183098591549296,
-    "saturated_fat": 0.484375,
-    "sugars": 0.9354838709677419,
-    "salt": 0.6153846153846154
-   },
-   "macro_f1": {
-    "fat": 0.27868852459016397,
-    "saturated_fat": 0.21754385964912282,
-    "sugars": 0.48333333333333334,
-    "salt": 0.25396825396825395
-   }
-  }
- },
- {
   "model": "calculator",
   "with_fndds": true,
   "seed": 0,
@@ -2239,6 +2179,66 @@
    "saturated_fat": 0.44772727272727275,
    "sugars": 1.0,
    "salt": 0.41312774571453187
+  },
+  "n_labels": {
+   "fat": 71,
+   "saturated_fat": 64,
+   "sugars": 31,
+   "salt": 65
+  },
+  "class_counts": {
+   "fat": {
+    "low": 10,
+    "medium": 51,
+    "high": 10
+   },
+   "saturated_fat": {
+    "low": 31,
+    "medium": 22,
+    "high": 11
+   },
+   "sugars": {
+    "low": 29,
+    "medium": 2,
+    "high": 0
+   },
+   "salt": {
+    "low": 19,
+    "medium": 40,
+    "high": 6
+   }
+  },
+  "most_frequent": {
+   "accuracy": {
+    "fat": 0.7183098591549296,
+    "saturated_fat": 0.484375,
+    "sugars": 0.9354838709677419,
+    "salt": 0.6153846153846154
+   },
+   "macro_f1": {
+    "fat": 0.27868852459016397,
+    "saturated_fat": 0.21754385964912282,
+    "sugars": 0.48333333333333334,
+    "salt": 0.25396825396825395
+   }
+  }
+ },
+ {
+  "model": "rgcn",
+  "with_fndds": true,
+  "seed": 0,
+  "eval": "arab_cv",
+  "accuracy": {
+   "fat": 0.6056338028169014,
+   "saturated_fat": 0.5,
+   "sugars": 1.0,
+   "salt": 0.4461538461538462
+  },
+  "macro_f1": {
+   "fat": 0.48957688338493294,
+   "saturated_fat": 0.46720272904483434,
+   "sugars": 1.0,
+   "salt": 0.42597680097680096
   },
   "n_labels": {
    "fat": 71,
