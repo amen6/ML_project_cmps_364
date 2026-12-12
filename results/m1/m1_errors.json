@@ -29,7 +29,7 @@
   "n_correct": 163,
   "caught": 22,
   "false_alarms": 30,
-  "fixed": null,
+  "fixed": 6,
   "removed_wrong": [
    {
     "edge_id": "e_5287c394af68",

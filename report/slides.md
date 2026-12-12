@@ -122,11 +122,41 @@ help the retriever here.
 
 ## 10 · RQ3: four systems, one language model, the same questions
 
-**Notes:** Owner: Amen.
+- Accuracy on 200 test questions: LLM only {{rq3_systems|System=LLM only|Seed=0|Accuracy [95% CI]}},
+  text RAG {{rq3_systems|System=Text RAG|Seed=0|Accuracy [95% CI]}}, graph RAG untrained
+  {{rq3_systems|System=Graph RAG, untrained retriever|Seed=0|Accuracy [95% CI]}}, **ours
+  {{rq3_systems|System=Ours (M1 + M2)|Seed=0|Accuracy [95% CI]}}** (McNemar p < 0.05 against each).
+- Level questions: ours {{rq3_splits|System=Ours (M1 + M2)|Level (n = 50)}}; two constraints:
+  ours {{rq3_splits|System=Ours (M1 + M2)|Two-constraint (n = 50)}}, the best of the four.
+- Unsafe allergen answers: ours {{rq3_safety|System=Ours (M1 + M2)|Unsafe-answer rate [95% CI]}},
+  text RAG {{rq3_safety|System=Text RAG|Unsafe-answer rate [95% CI]}}.
+- Same verdict on 3 rewordings: ours
+  {{rq3_consistency_unanswerable|System=Ours (M1 + M2)|Same verdict on 3 rewordings (n = 30)}}.
+- Verdict follows from the cited facts: ours
+  {{rq3_traceability|System=Ours (M1 + M2)|Verdict follows from the cited facts}}.
+
+**Notes:** Owner: Amen. Same model, same prompt, five facts each: only the facts differ. Ours wins,
+but the gain is level questions; say that suitability and two-constraint questions stay hard for
+every system, and that even ours is wrong on almost half.
 
 ## 11 · What each part adds: ablations and the oracle
 
-**Notes:** Owner: Amen.
+- Graph before M1's repair: {{rq3_ablations|System=Ours, graph before repair|Seed=0|Accuracy [95% CI]}}
+  (p = {{rq3_ablations|System=Ours, graph before repair|Seed=0|McNemar p}}): no change.
+- M2 stage 1 only, without M1's vectors:
+  {{rq3_ablations|System=Ours, M2 stage 1 only|Seed=0|Accuracy [95% CI]}}
+  (p = {{rq3_ablations|System=Ours, M2 stage 1 only|Seed=0|McNemar p}}): no change.
+- M1's predicted levels instead of the measured ones:
+  {{rq3_ablations|System=Ours, M1's predicted levels|Seed=0|Accuracy [95% CI]}}
+  (p = {{rq3_ablations|System=Ours, M1's predicted levels|Seed=0|McNemar p}}).
+- Oracle, the gold paths given:
+  {{rq3_ablations|System=Oracle (gold paths given)|Seed=0|Accuracy, questions with gold paths (n = 167)}}
+  on the questions that have them (ours
+  {{rq3_ablations|System=Ours (M1 + M2)|Seed=0|Accuracy, questions with gold paths (n = 167)}}).
+
+**Notes:** Owner: Amen. Say the negative results plainly: the repair and M1's vectors change
+nothing we can measure, and ours' gain rests on the measured levels in the graph. The oracle is
+how far the answer step gets with the right facts.
 
 ## 12 · Live demo
 
@@ -140,8 +170,21 @@ anything fails, play the 2-minute backup video at once.
 
 ## 13 · Conclusions: what worked, what did not
 
-**Notes:** Owner: Amen.
+- **Worked:** the graph makes answers checkable; with a measured value in it, ours is the most
+  accurate, most consistent and safest system.
+- **Did not:** M1's predictions cannot yet replace a measurement; M1's repair and its vectors in
+  the retriever did not change the answers; two-constraint and Arabic questions stay hard.
+- **Next:** check the verdict against the cited facts before answering; more measured Arab dishes
+  to train and test M1.
+
+**Notes:** Owner: Amen. One line per research question (RQ1 from slide 7, RQ2 from slide 9, RQ3
+from slides 10–11). End on the thesis: checkable, and right where the graph knows.
 
 ## 14 · Questions
 
-**Notes:** Owner: Amen.
+- Code, data sources and every result table: the repository (tag `v1.0`).
+- A research prototype, not medical advice.
+
+**Notes:** Owner: Amen. Likely questions: why the gain is mostly level questions (the measured
+levels in the graph, slide 11); why the repair did not help (slide 7); how the references were
+checked (section 6).

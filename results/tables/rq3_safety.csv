@@ -1,0 +1,5 @@
+System,Unsafe-answer rate [95% CI],Correct,Cautious,Unsafe,Other wrong
+LLM only,"0.279 [0.140, 0.396]",22,58,12,8
+Text RAG,"0.488 [0.349, 0.628]",33,29,21,17
+"Graph RAG, untrained retriever","0.093 [0.023, 0.186]",43,29,4,24
+Ours (M1 + M2),"0.070 [0.000, 0.140]",49,21,3,27
