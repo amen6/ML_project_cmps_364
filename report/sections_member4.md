@@ -31,10 +31,9 @@ always giving the same answer scores badly. Two smaller sets test robustness: 30
 (consistency), and 20 questions the graph cannot answer, about dishes or nutrients it does not
 have (the right answer is "I don't know").
 
-[Blind check: Jad answered 40 of the questions from the sources without seeing the references;
-his answers agreed with the references on N of 40 before any fix and N after (D-row). Or, if the
-team drops it: there was no blind check of the references (section 9).] [Reference fixes: none, or
-the list in `data/test/README.md`.] For the retrieval scores and the oracle, the facts that decide
+**Blind check.** Jad, who wrote no question and did not see the references, answered 40 of them
+(10 of each type, 10 in Arabic) from the sources alone. His verdicts matched the references on all
+40 (D58), so no reference was changed after the test set was frozen. For the retrieval scores and the oracle, the facts that decide
 each reference (its gold paths) were proposed by code from the graph and checked by hand by one
 person (D53): {{rq3_ablations|System=Ours (M1 + M2)|Seed=0|Accuracy, questions with gold paths (n = 167)}}
 is ours' accuracy on the 167 questions that have them.
