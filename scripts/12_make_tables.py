@@ -6,7 +6,7 @@ Owner: Member 4. Due: Gate 3 (regenerate from a clean session, tag gate3-results
 Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name")):
     m1_levels_json, m1_links_json, m1_errors_json
     run_file (all), test_questions, consistency, unanswerable
-    retrieval_run (all)
+    retrieval_run (all), retrieval_misses (S16)
     ratings, ratings_key (the key is on Drive)
     graph_stats, triples_labeled (extraction quality: foodkg.extraction.quality.summarize)
     rules, aliases (traceability check; linking errors)
@@ -14,6 +14,7 @@ Inputs (names from configs/paths.yaml; get them with foodkg.config.path("name"))
 Outputs (tables_dir, one .md + .csv each):
     rq1_levels, rq1_links, rq1_errors        M1 next to its baselines
     rq2_retrieval                            Recall@5 of the retrievers
+    rq2_splits, rq2_misses                   Recall@5 by type and language; why M2 missed
     rq3_systems, rq3_splits, rq3_ablations   accuracy with CIs and McNemar; the oracle
     rq3_safety                               unsafe-answer rate, allergen split
     rq3_consistency_unanswerable, rq3_traceability
@@ -64,6 +65,15 @@ def load_runs(cfg: dict, test_set: str) -> dict[str, dict[int, list[dict]]]:
             if f.exists():
                 out.setdefault(system, {})[seed] = read_jsonl(f)
     return out
+
+
+def _misses() -> list[dict]:
+    """retrieval_misses (S16), [] while it is not there (or before the path existed)."""
+    try:
+        f = path("retrieval_misses")
+    except KeyError:
+        return []
+    return _csv("retrieval_misses") if f.exists() else []
 
 
 def load_retrieval(cfg: dict) -> dict[str, dict[int, list[dict]]]:
@@ -119,6 +129,13 @@ def main() -> None:
     no_runs = "" if runs else "no run file yet (script 11)"
     test = ("test_questions",)
     questions = read_jsonl(path("test_questions")) if path("test_questions").exists() else []
+    make("rq2_splits", test,
+         lambda: run_tables.retrieval_splits_table(retrieval, questions, cfg["top_k"]),
+         unless="" if retrieval else "no retrieval_run file yet (Moussa, script 10)")
+    misses = _misses()
+    make("rq2_misses", (), lambda: run_tables.retrieval_misses_table(misses),
+         unless="" if misses and all(m["confirmed_reason"] for m in misses)
+         else "retrieval_misses is not there or not confirmed yet (Moussa, script 10 --misses)")
     make("rq3_systems", test, lambda: run_tables.systems_table(runs, questions, cfg), no_runs)
     make("rq3_splits", test, lambda: run_tables.splits_table(runs, questions, cfg), no_runs)
     make("rq3_ablations", test, lambda: run_tables.ablations_table(runs, questions, cfg), no_runs)

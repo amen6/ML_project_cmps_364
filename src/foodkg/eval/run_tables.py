@@ -342,6 +342,64 @@ def retrieval_table(retrieval: Mapping[str, Mapping[int, Sequence[Mapping]]], k:
                  rows, notes)
 
 
+def _split_of(q: Mapping, x: str) -> bool:
+    return q["type"] == x or {"en": "english", "ar": "arabic"}[q["lang"]] == x
+
+
+def retrieval_splits_table(retrieval: Mapping[str, Mapping[int, Sequence[Mapping]]],
+                           questions: Sequence[dict], k: int) -> Table:
+    """RQ2 (S16): Recall@k of each retriever by question type and language, mean ± SD over
+    its seeds; questions without a gold path are left out."""
+    by_qid = {q["qid"]: q for q in questions}
+    rows, sizes = [], Counter()
+    for variant, name in VARIANT_NAMES.items():
+        seeds = retrieval.get(variant, {})
+        if not seeds:
+            rows.append([name, NONE, *(PENDING for _ in score.SPLITS)])
+            continue
+        cells = []
+        for x in score.SPLITS:
+            shares = []
+            for s in sorted(seeds):
+                hits = [int(all(tuple(g) in {tuple(r["edge_ids"]) for r in line["ranked"][:k]}
+                                for g in line["gold_paths"]))
+                        for line in seeds[s]
+                        if line["gold_paths"] and _split_of(by_qid[line["qid"]], x)]
+                shares.append(sum(hits) / len(hits) if hits else None)
+                sizes[x] = len(hits)
+            cells.append(mean_sd(shares))
+        rows.append([name, ", ".join(map(str, sorted(seeds))), *cells])
+    return Table(
+        "rq2_splits", f"RQ2: Recall@{k} by question type and language",
+        ["Retriever", "Seeds", *(SPLIT_NAMES[x] for x in score.SPLITS)], rows,
+        ["Questions with a gold path: "
+         + ", ".join(f"{SPLIT_NAMES[x]} {sizes[x]}" for x in score.SPLITS) + ".",
+         f"A hit needs every gold path of the question in the top {k}. Mean ± SD over the seeds."])
+
+
+# The reasons of retrieval_misses (Member 3's foodkg.m2.metrics.CONFIRMED_REASONS, S16).
+MISS_REASONS = ("linking failed", "gold not among the candidates", "ranked 6-20",
+                "ranked below 20", "graph lacks the fact")
+
+
+def retrieval_misses_table(misses: Sequence[Mapping]) -> Table:
+    """RQ2 (S16): why the sampled misses of M2 missed, by the reason a person confirmed."""
+    bad = [m["qid"] for m in misses if m["confirmed_reason"] not in MISS_REASONS]
+    if bad:
+        raise ValueError(f"retrieval_misses: no valid confirmed_reason for {bad}")
+    variants = [v for v in ("stage1", "stage2") if any(m["variant"] == v for m in misses)]
+    count = Counter((m["variant"], m["confirmed_reason"]) for m in misses)
+    rows = [[r, *(str(count[(v, r)]) for v in variants), str(sum(count[(v, r)] for v in variants))]
+            for r in MISS_REASONS]
+    seeds = sorted({str(m["seed"]) for m in misses})
+    return Table(
+        "rq2_misses", "RQ2: why M2 missed, on a sample of its misses",
+        ["Reason", *(VARIANT_NAMES[v] for v in variants), "All"], rows,
+        [f"{len(misses)} misses of the test questions (seed {', '.join(seeds)}), picked at "
+         "random and shared between the variants; the reason is the first that applies, "
+         "checked by a person."])
+
+
 # --------------------------------------------------------------------------- the graph
 
 
