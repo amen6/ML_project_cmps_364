@@ -314,6 +314,35 @@ def test_retrieval_table_needs_every_gold_path_in_the_top_5():
     assert t.notes[0].startswith("2 of 3 questions")
 
 
+def test_retrieval_splits_by_type_and_language():
+    ranked = [{"edge_ids": [f"e{i}"], "score": -i} for i in range(8)]
+    qs = [{"qid": "q1", "type": "level", "lang": "en"},
+          {"qid": "q2", "type": "level", "lang": "ar"},
+          {"qid": "q3", "type": "allergen", "lang": "en"}]
+    lines = [{"qid": "q1", "ranked": ranked, "gold_paths": [["e0"]]},
+             {"qid": "q2", "ranked": ranked, "gold_paths": [["e7"]]},
+             {"qid": "q3", "ranked": ranked, "gold_paths": []}]
+    t = run_tables.retrieval_splits_table({"stage1": {0: lines, 1: lines}}, qs, 5)
+    row = {r[0]: r for r in t.rows}["M2 stage 1"]
+    cells = dict(zip(t.columns, row, strict=True))
+    assert cells["Level"].startswith("0.500") and cells["English"].startswith("1.000")
+    assert cells["Arabic"].startswith("0.000") and cells["Allergen"] == tables.NONE
+    assert {r[0]: r for r in t.rows}["Keywords (BM25)"][2] == tables.PENDING
+    assert "Level 2" in t.notes[0]
+
+
+def test_retrieval_misses_count_the_confirmed_reason():
+    m = [{"qid": "q1", "variant": "stage1", "seed": "0", "confirmed_reason": "ranked 6-20"},
+         {"qid": "q2", "variant": "stage2", "seed": "0", "confirmed_reason": "ranked 6-20"},
+         {"qid": "q3", "variant": "stage2", "seed": "0", "confirmed_reason": "linking failed"}]
+    t = run_tables.retrieval_misses_table(m)
+    rows = {r[0]: r[1:] for r in t.rows}
+    assert rows["ranked 6-20"] == ["1", "1", "2"] and rows["linking failed"] == ["0", "1", "1"]
+    assert t.columns[1:] == ["M2 stage 1", "M2 stage 1 + 2", "All"]
+    with pytest.raises(ValueError, match="q4"):
+        run_tables.retrieval_misses_table([{**m[0], "qid": "q4", "confirmed_reason": ""}])
+
+
 def test_graph_and_extraction_tables():
     t = run_tables.graph_table({
         "nodes": {"dish": 2, "ing": 3}, "unlinked_mentions": 1,

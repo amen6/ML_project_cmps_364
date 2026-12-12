@@ -1,0 +1,41 @@
+qid,verdict,reason
+q144,does not contain,"no mustard in the LU list (""Meat, olive oil, onions, red vinegar, lemon juice, pepper, cinnamon, nutmeg, salt, cloves of garlic"")"
+q191,fine | does not contain,"diabetes: sugars 1.1 g low, saturated fat 3.4 g medium, no rule fires (r01-r03 need medium/high sugars or high SFA) → fine; gluten: rice is not gluten, no wheat in the LU list (""medium fat meat, basmati rice, carrot, onions, tomato juice, spices, vegetable oils, salt"")"
+q118,contains,"butter is milk (LU list: ""Lamb ground, onions, butter, salt, pepper, pine nuts, potato, tomato juice"")"
+q076,limit,"saturated fat 3.4 g: medium → limit for heart disease (rule r07); salt 0.86 g medium, sugars 1.1 g low fire no other rule"
+q016,low,2.4 g sugars per 100 g; low is up to 5.0 g
+q085,limit,400 mg sodium = 1.0 g salt per 100 g: medium → limit for high blood pressure (rule r05)
+q129,does not contain,"no wheat, barley, rye or oats in the LU list (""Green or coral lentils, short-grain rice, onions, olive oil, salt"")"
+q189,limit | does not contain,"high blood pressure: 416 mg sodium = 1.04 g salt, medium → limit (r05); gluten: no wheat in the LU list (""Vine leaves, tomatoes, onion, parsley, mint, lemon juice, short-grain rice, meat, olive oil, salt"")"
+q155,avoid | contains,"high blood pressure: 710.4 mg sodium = 1.78 g salt, high → avoid (r04); gluten: ""plain white flour"" is wheat (LU list)"
+q062,limit,324 mg sodium = 0.81 g salt per 100 g: medium → limit for high blood pressure (rule r05)
+q046,medium,2.8 g saturated fat per 100 g; medium is 1.5-5.0 g
+q065,fine,"saturated fat 1.4 g low, salt 1.15 g medium (heart rule r08 needs high), sugars 1.0 g low: no heart-disease rule fires"
+q192,limit | contains,"heart disease: saturated fat 3.4 g, medium → limit (r07); gluten: served with ""Pita chips or crusty bread for dipping"" (both wheat)"
+q041,medium,2.6 g saturated fat per 100 g; medium is 1.5-5.0 g
+q132,does not contain,"no milk item in the LU list (""Tomatoes, spring onions, flat leaf parsley, mint, bulgur wheat, lemon juice, olive oil, salt"")"
+q023,medium,324.8 mg sodium = 0.81 g salt per 100 g; medium is 0.3-1.5 g
+q181,fine | contains,"overweight: fat 4.6 g medium, sugars 3.2 g low; r10/r11 need high → fine; gluten: the dough has ""multi-purpose flour"" (wheat)"
+q059,limit,"saturated fat 2.2 g: medium → limit for heart disease (rule r07), not avoid (r06 needs high)"
+q089,limit,"saturated fat 4.3 g: medium → limit for heart disease (rule r07); salt 0.87 g medium, sugars low fire no other rule"
+q190,limit | does not contain,"heart disease: saturated fat 2.2 g, medium → limit (r07); milk: no milk item in the LU list (""Chicken breast, basmati rice, carrot, onions, tomato juice, spices, vegetable oil, salt"")"
+q117,contains,"flour is wheat (LU list: ""... vegetable oil, salt, flour, butter, lemon juice"")"
+q075,fine,fat 5.0 g medium and sugars 1.5 g low; overweight rules r10/r11 fire only on high
+q072,limit,346.4 mg sodium = 0.87 g salt per 100 g: medium → limit for high blood pressure (rule r05)
+q044,low,1.4 g saturated fat per 100 g; low is up to 1.5 g
+q174,limit | does not contain,"high blood pressure: 460.8 mg sodium = 1.15 g salt, medium → limit (r05); milk: no milk item in the LU list (""Minced lamb, small zucchini, short grain rice, olive oil, salt and black pepper"")"
+q027,medium,5.4 g fat per 100 g; medium is 3.0-17.5 g
+q063,limit,saturated fat 2.8 g: medium → limit for heart disease (rule r07)
+q035,low,1.0 g sugars per 100 g; low is up to 5.0 g
+q004,low,1.2 g fat per 100 g; low is up to 3.0 g
+q121,contains,"pitta bread is wheat (LU list: ""... onion, shallots, pitta bread, vinegar ..."")"
+q108,contains,"bulgur wheat is gluten (LU list: ""... mint, bulgur wheat, lemon juice ..."")"
+q104,contains,"flour is wheat (LU list: ""... salt, black pepper, flour, baking soda ..."")"
+q100,fine,fat 3.9 g medium and sugars 0.9 g low; overweight rules r10/r11 fire only on high
+q138,does not contain,"no sesame or tahini in the LU list (""Lettuces, cherry tomatoes, cucumbers, radishes, spring onions, parsley, mint, pitta bread, olive oil, vinegar, sumac, salt"")"
+q162,limit | does not contain,"kidney disease: 477.6 mg sodium = 1.19 g salt, medium → limit (r13); egg: no egg in the LU list (""ground beef or lamb, bulgur, salt, allspice, cumin, onions"")"
+q185,limit | does not contain,"high blood pressure: 444.8 mg sodium = 1.11 g salt, medium → limit (r05); sesame: no sesame or tahini in the LU list (""Chicken, olive oil, onions, red vinegar, lemon juice, pepper, cinnamon, nutmeg, salt, garlic"")"
+q111,contains,"plain white flour is wheat (LU list: ""Plain white flour, caster sugar, baker's yeast ..."")"
+q043,medium,4.2 g fat per 100 g; medium is 3.0-17.5 g
+q026,medium,3.7 g saturated fat per 100 g; medium is 1.5-5.0 g
+q197,limit | does not contain,"high blood pressure: 401.6 mg sodium = 1.0 g salt, medium → limit (r05); milk: no milk item in the LU list (""Chicory greens, water, olive oil, onions, salt, lemon juice"")"
