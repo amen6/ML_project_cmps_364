@@ -221,14 +221,23 @@ the held-out edges. When M1 finds it, it usually ranks it first (Hits@10 is bare
   {{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Correct triples removed|Value}};
   caught facts fixed by the replacement
   {{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Caught triples fixed|Value}}.
+- **What the real errors show:** 36 of the 37 wrong facts are wrong USDA matches: the
+  ingredient was linked to the wrong USDA food (error types in section 3.6). That is the
+  similar-name kind of error, yet on these real errors M1 ranks wrong facts above correct ones
+  clearly better than chance, unlike on the injected similar-name swaps. At the repair threshold,
+  though, it removes **more correct facts than it catches wrong ones**. A removed fact is about
+  twice as likely to be wrong as a random one, but most removed facts are still correct, so the
+  repair is a weak filter. The threshold was set on the injected corruptions, never on these
+  labels (LEAKAGE rule 11), and 37 wrong facts is a small sample.
 
 #### 7.1.8 What RQ1 shows (summary)
 
 - **Where M1 is strongest:** fat on the measured Arab dishes, every nutrient in
   cross-validation and on FNDDS, and link prediction, where message passing clearly helps.
 - **Where it is weak:** salt, where it does worse than guessing the majority class. A recipe
-  calculator beats it on fat and saturated fat wherever a recipe exists, and it cannot tell a
-  correct ingredient from a similar-named wrong one.
+  calculator beats it on fat and saturated fat wherever a recipe exists. It cannot tell a
+  correct ingredient from an injected similar-named wrong one, and on the hand-labelled facts
+  its repair removes more correct facts than wrong ones.
 - **FNDDS:** pre-training on FNDDS foods is what makes M1 work on 61 Arab training dishes
   (fat, saturated fat). It does not help the MLP on fat, only on saturated fat.
 

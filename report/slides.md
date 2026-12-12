@@ -83,6 +83,12 @@ link, the model would read the answer.
 - Where M1 loses: salt (below the most frequent level), the recipe calculator on fat and
   saturated fat, and wrong ingredients with a similar name (AUC
   {{rq1_errors|Triples=Injected corruptions, similar ingredient|Metric=AUC|Value}}, chance).
+- Real extraction errors: AUC
+  {{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=AUC|Value}}, but the
+  repair removes more correct facts
+  ({{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Correct triples removed|Value}})
+  than it catches wrong ones
+  ({{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Wrong triples caught|Value}}).
 
 **Notes:** Owner: Jouni. This is the negative result slide 2 promised: say the losses as clearly as
 the wins. Most test dishes are "medium", so by accuracy the most frequent level is ahead on fat
