@@ -8,6 +8,7 @@ Jad's behalf, [D39](../docs/DECISIONS.md)); the final PDF and slides go in this 
 | `headings.md` | the headings of "P12 report", each with its owner, ready to paste |
 | `slides.md` | the 14 slide titles with their owners (speaker notes); the text of slides 1–5 and 12 |
 | `sections_member1.md` | drafts of the abstract and sections 1, 3, 8 and 9 |
+| `sections_member4.md` | drafts of sections 6, 7.3 (RQ3 and the ablations) and 10 (Amen); slides 10, 11, 13 and 14 are in `slides.md` |
 | `fill.py` | puts the numbers of `results/tables/` into the drafts: `python report/fill.py report/sections_member1.md report/slides.md` writes the copies to paste into `data/local/report/` (git-ignored). A result that does not exist yet shows as **[pending: table]**. Run it again when a table changes |
 
 What each section contains: the owner's playbook, phase 4 ([docs/members/](../docs/members/README.md)).
