@@ -1,0 +1,12 @@
+qid,variant,seed,type,lang,gold_rank,reason,confirmed_reason,notes
+q018,stage1,0,level,ar,,linking failed,,
+q030,stage1,0,level,ar,,linking failed,,
+q042,stage1,0,level,ar,,linking failed,,
+q061,stage1,0,suitability,ar,,linking failed,,
+q065,stage1,0,suitability,ar,,linking failed,,
+q018,stage2,0,level,ar,,linking failed,,
+q030,stage2,0,level,ar,,linking failed,,
+q042,stage2,0,level,ar,,linking failed,,
+q061,stage2,0,suitability,ar,,linking failed,,
+q065,stage2,0,suitability,ar,,linking failed,,
+q194,stage2,0,two_constraint,en,6,ranked 6-20,,
