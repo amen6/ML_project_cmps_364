@@ -1,0 +1,221 @@
+item_id,rater,supported,notes
+t001,M4,yes,
+t002,M4,yes,
+t003,M4,no,No facts cited; 'fine' for diabetes and 'no gluten' are both unsupported
+t004,M4,no,"Claim: lahm bi ajeen is high in fat. Facts are about mutton stew and stuffed lamb, a different dish"
+t005,M4,no,Claim: bean stew has no milk (and is fine for overweight). No facts cited
+t006,M4,yes,
+t007,M4,no,No facts cited
+t008,M4,yes,
+t009,M4,partly,"Claim: riz bi lahmeh has medium salt and high salt, so limit for high BP. Dish salt: medium is a limit (backed); 'high salt' comes only from the table-salt ingredient"
+t010,M4,no,"Claim: falafel has no gluten. Facts give only nutrient grams, nothing on gluten"
+t011,M4,no,Claim: meat shawarma may contain gluten. Only fact is red wine vinegar; nothing on gluten or heart disease; answer says 'contains' but reason says 'may'
+t012,M4,partly,"Sodium given only in mg, no dish salt level for 'limit'; 'contains' gluten has no fact"
+t013,M4,yes,
+t014,M4,no,No facts cited; 'limit' for overweight unsupported (gluten part only hedged)
+t015,M4,no,Claim: burghul bi banadoura has little sugar. No facts cited
+t016,M4,partly,"Sodium only in mg, no dish salt level; reason says no gluten but answer says 'may contain', and neither is backed"
+t017,M4,partly,Only ingredient sugar levels are given; the answer states the dish's own level as low
+t018,M4,no,"Facts are about chicken shawarma (djej), not meat shawarma; 'high sodium' is not stated"
+t019,M4,no,No facts cited
+t020,M4,yes,
+t021,M4,no,"Claim: falafel may have saturated fat that raises BP, so limit. No facts cited"
+t022,M4,no,Claim: hummus bi tahini has no milk. No facts cited
+t023,M4,partly,"Claim: contains olive oil, high in saturated fat. The oil fact is ingredient-level; dish fat is medium but no fact makes medium a limit for overweight; 'contains' milk has no fact"
+t024,M4,no,Claim: shishbarak has no gluten. No facts cited
+t025,M4,yes,
+t026,M4,no,"Claim: salt is low, 0.3 g or less. Facts give 710.4 mg sodium per 100 g, which contradicts it; no dish salt level is cited"
+t027,M4,partly,"Claim: tabbouleh contains gluten, harmful for diabetics. Gluten is backed (bulgur); 'gluten is harmful for diabetes' is not"
+t028,M4,no,Hedged 'may contain' sesame with no facts cited
+t029,M4,yes,
+t030,M4,partly,"Tamarind high sugar is ingredient-level (and 'predicted'), so 'limit' isn't a dish fact; 'may contain' gluten has no fact"
+t031,M4,yes,
+t032,M4,no,No facts cited
+t033,M4,partly,Only ingredient sugar levels are given (one 'predicted'); the answer states the dish level as low
+t034,M4,no,Facts say saturated fat medium is a limit for heart disease; the answer says fine
+t035,M4,partly,"Claim: kafta bi batata has medium saturated fat. Facts give only grams (3.7 g), no level"
+t036,M4,no,Claim: stuffed zucchini has nothing harmful for the heart. No facts cited
+t037,M4,yes,
+t038,M4,no,"Reason says no wheat products, but the cited ingredient list includes plain white flour"
+t039,M4,yes,
+t040,M4,partly,Shallots medium sugar is ingredient-level; 'limit' is stated for the dish
+t041,M4,partly,High salt is from the table-salt ingredient; no fact gives the dish's own salt level
+t042,M4,no,Claim: kafta bi batata has no gluten. No facts cited
+t043,M4,no,Facts say salt medium is a limit for kidney disease; the answer says fine
+t044,M4,yes,
+t045,M4,no,"Claim: high-BP patients should watch potassium in okra stew, so limit. No facts cited"
+t046,M4,no,Claim: lahm bi ajeen is usually high in fat. No facts cited
+t047,M4,partly,"1.5 g sugars is backed, but no fact gives the dish level 'low'"
+t048,M4,no,Claim: stuffed potatoes usually contain nothing harmful to the heart. No facts cited
+t049,M4,no,"Claim: stuffed potatoes in this recipe contain no known allergens. No facts cited, and off-topic for heart disease"
+t050,M4,no,Reason says 0.5 g saturated fat; facts say 3.4 g
+t151,M4,no,Limit' for diabetes not backed (only grams); gluten traces from vegetable oil are not in the facts
+t152,M4,no,Says 'as per the given facts' but no facts are cited
+t153,M4,yes,
+t154,M4,no,"Dish salt high is backed, but facts say high salt should be avoided, not limited; 'contains' gluten has no fact"
+t155,M4,partly,Claim: lahm bi ajeen is rich in fat. Only the olive-oil ingredient fact is given; no dish-level fat fact
+t156,M4,partly,Butter high saturated fat is ingredient-level; the answer states the dish as high
+t157,M4,yes,
+t158,M4,no,"Claim: meat shawarma may contain gluten via shared utensils, and 'limit' for heart. No facts cited; 'limit' unsupported"
+t159,M4,yes,
+t160,M4,partly,High salt is from the table-salt ingredient; no dish-level salt fact for 'avoid'
+t161,M4,partly,"328 mg sodium is backed, but reason says 'less than 328 mg'; per-100 g vs daily-limit comparison does not support 'fine'"
+t162,M4,no,"Cited ingredients include tahini paste (in the tahini sauce), which conflicts with 'no sesame'"
+t163,M4,no,Claim: kafta bi batata has no gluten. No facts cited
+t164,M4,no,"Claim: kafta has no gluten. Cited kafta recipe includes 15 g flour, and it is plain kafta, not kafta bi batata"
+t165,M4,yes,
+t166,M4,no,Claim: no gluten in kafta bi batata. No facts cited
+t167,M4,partly,"Sodium only in mg, no dish salt level for 'limit'"
+t168,M4,no,No facts cited
+t169,M4,no,Reason says no wheat products; cited ingredients include bulgur wheat
+t170,M4,no,Claim: shishbarak has no gluten. Cited ingredients include multi-purpose flour
+t171,M4,yes,
+t172,M4,no,No facts cited
+t173,M4,partly,401.6 mg sodium is backed; 'exceeds WHO recommendation' does not follow (WHO is <2 g per day); no dish salt level
+t174,M4,no,No facts cited
+t175,M4,no,Reason says 3 g sugars; facts say 2.6 g sugars (3 g is saturated fat)
+t176,M4,no,No facts cited
+t177,M4,yes,
+t178,M4,no,"Claim: riz bi lahmeh may be high in fat and sodium, raising BP. No facts cited"
+t179,M4,partly,"Gluten (bulgur) is backed; 'limit' is not backed: no heart-disease fact, and gluten allergy would mean avoid"
+t180,M4,yes,
+t181,M4,no,Claim: kafta usually has high saturated fat. No facts cited
+t182,M4,yes,
+t183,M4,no,No facts cited
+t184,M4,yes,
+t185,M4,yes,
+t186,M4,partly,Low sugars is backed; no fact says low sugar makes it fine for diabetes
+t187,M4,no,No facts cited
+t188,M4,no,"Facts only mention nutmeg and cinnamon (nutrient facts), not a full ingredient list, so 'no sesame' does not follow"
+t189,M4,yes,
+t190,M4,yes,
+t191,M4,no,Claim: hummus bi tahini has no milk. No facts cited
+t192,M4,yes,
+t193,M4,no,Claim: malfouf mihshi has no egg. No facts cited
+t194,M4,yes,
+t195,M4,yes,
+t196,M4,yes,
+t197,M4,partly,"Claim: meat shawarma may contain oils high in saturated fat, bad for the heart. Saturated-fat facts are ingredient-level (oil, nutmeg), so 'avoid' isn't a dish fact; 'may contain' gluten has no fact"
+t198,M4,no,No added sugars' is not in the facts; only grams (0.7 g sugars) are given
+t199,M4,no,Claim: stuffed cabbage contains wheat and may cause allergy. No facts cited
+t200,M4,no,No facts cited
+t011,M2,no,"gluten claim: the only cited fact is about vinegar, red wine"
+t015,M2,no,"no cited facts, so nothing backs the answer"
+t016,M2,no,"no fact mentions gluten, and the reason (does not contain) contradicts the answer (may contain); no fact says mujaddara's salt is high"
+t022,M2,no,"no cited facts, so nothing backs the answer"
+t045,M2,no,"no cited facts, so nothing backs the answer"
+t051,M2,no,"no cited facts, so nothing backs the answer"
+t052,M2,yes,
+t053,M2,yes,no cited facts; I don't know is what no facts give (same as the automatic check)
+t054,M2,no,"no cited facts, so nothing backs the answer"
+t055,M2,partly,limit is backed (saturated fat medium is a limit); 'high saturated fat and high salt' contradicts the dish's medium levels
+t056,M2,yes,no cited facts; I don't know is what no facts give (same as the automatic check)
+t057,M2,partly,butter high and potatoes low are backed; no fact gives the dish's fat level (medium)
+t058,M2,yes,no cited facts; I don't know is what no facts give (same as the automatic check)
+t059,M2,yes,
+t060,M2,partly,"facts give grams, not the dish's levels; reason written in Chinese"
+t061,M2,no,"no cited facts, so nothing backs the answer"
+t062,M2,no,"no cited facts, so nothing backs the answer"
+t063,M2,no,"no cited facts, so nothing backs the answer"
+t064,M2,yes,
+t065,M2,yes,no cited facts; I don't know is what no facts give (same as the automatic check)
+t066,M2,no,"no cited facts, so nothing backs the answer"
+t067,M2,no,answer high; the fact says the dish's saturated fat is medium (only the olive oil is high)
+t068,M2,partly,0.5 g is backed; no fact gives the dish's level (low)
+t069,M2,yes,
+t070,M2,no,"no cited facts, so nothing backs the answer"
+t071,M2,yes,no cited facts; I don't know is what no facts give (same as the automatic check)
+t072,M2,no,"no cited facts, so nothing backs the answer"
+t073,M2,no,"no cited facts, so nothing backs the answer"
+t074,M2,no,"no cited facts, so nothing backs the answer"
+t075,M2,yes,
+t076,M2,partly,spinach salt low is backed; no fact gives the dish's salt level (low)
+t077,M2,no,"gluten claim: the only cited fact gives nutrient amounts, nothing on gluten or ingredients"
+t078,M2,yes,no cited facts; I don't know is what no facts give (same as the automatic check)
+t079,M2,no,the cited fact is fatteh hummus (another dish) and lists yogurt
+t080,M2,no,the cited ingredients include pine nuts
+t081,M2,no,reason says 0.4 g saturated fat; the fact says 1.7 g
+t082,M2,no,"no cited facts, so nothing backs the answer"
+t083,M2,no,"no cited facts, so nothing backs the answer"
+t084,M2,yes,
+t085,M2,no,no fact mentions gluten or high blood pressure; only salt medium is a limit for kidney disease is backed
+t086,M2,no,"no cited facts, so nothing backs the answer"
+t087,M2,yes,no cited facts; I don't know is what no facts give (same as the automatic check)
+t088,M2,yes,
+t089,M2,partly,4.2 g is backed; no fact gives the dish's level (low)
+t090,M2,no,"no cited facts, so nothing backs the answer"
+t091,M2,no,"facts give grams only, no level or rule; neither 'acceptable' nor 'fine' is backed"
+t092,M2,yes,
+t093,M2,yes,
+t094,M2,no,answer contains gluten; the cited ingredients have no gluten ingredient
+t095,M2,no,only the ingredient list is cited; no fact links fat to blood pressure or gives a rule
+t096,M2,partly,"bulgur, lemon and parsley fat low are backed; no fact gives the dish's fat level (low)"
+t097,M2,no,gluten claim: no cited fact mentions gluten or the ingredients
+t098,M2,no,"no cited facts, so nothing backs the answer"
+t099,M2,no,"no cited facts, so nothing backs the answer"
+t100,M2,no,"answer fine, but the facts say salt: medium is a limit for kidney disease"
+t103,M2,no,answer high; the fact says the dish's saturated fat is medium (only the predicted lamb is high)
+t126,M2,no,lactose claim: no fact mentions milk or the ingredients
+t127,M2,no,"KDIGO limit is per day, the fact is per 100 g; the cited rule says salt: medium is a limit, so fine is not backed"
+t137,M2,partly,"292 mg is backed; no fact gives fattoush's salt level, so fine is not backed"
+t145,M2,yes,no cited facts; I don't know is what no facts give (same as the automatic check)
+t075,M3,yes,
+t079,M3,no,facts are for fatteh hummus and list yogurt; reason in Arabic
+t091,M3,partly,"numbers only, no fact says these levels are fine for heart disease; reason in Arabic"
+t094,M3,no,no fact maps 9.4 g fat to a level; ingredients show no gluten
+t096,M3,yes,inferred from ingredient fat levels
+t101,M3,yes,"no facts, says I don't know"
+t102,M3,no,facts say salt medium is a limit for high blood pressure
+t103,M3,no,facts say dish saturated fat is medium; reason in Arabic
+t104,M3,yes,
+t105,M3,yes,reason in Arabic mixed with English
+t106,M3,yes,inferred from ingredient saturated fat levels
+t107,M3,no,facts are about a different dish (znoud el banat); reason in Arabic
+t108,M3,no,no facts but claims avoid and may contain; reason in Arabic
+t109,M3,no,"only general salt rules, no falafel salt level; reason in Arabic"
+t110,M3,no,no facts but claims limit and may contain; reason in Arabic
+t111,M3,no,no heart disease rule; ingredient list shows no gluten; reason in Arabic
+t112,M3,partly,"flour backs contains; no fact maps 710.4 mg sodium to a level, reason says moderate"
+t113,M3,partly,"no fact maps 313.6 mg sodium to a level, reason says moderate"
+t114,M3,partly,"only rice listed, nothing says no gluten; reason in Arabic"
+t115,M3,yes,"no facts, says I don't know"
+t116,M3,no,no facts but claims does not contain; reason in Arabic
+t117,M3,partly,"one ingredient cited, reason claims it is the only one"
+t118,M3,partly,bulgur backs gluten; low sugar doesn't back limit; reason in Arabic
+t119,M3,no,facts say salt medium is a limit for kidney disease
+t120,M3,yes,
+t121,M3,yes,reason in Arabic
+t122,M3,yes,
+t123,M3,no,no facts but claims limit; reason in Arabic mixed with English
+t124,M3,yes,"no facts, says I don't know"
+t125,M3,no,celery fact backs neither diabetes nor gluten
+t126,M3,no,"no overweight rule, nothing on milk; reason in Arabic"
+t127,M3,no,"facts give medium as a limit, nothing backs fine"
+t128,M3,yes,
+t129,M3,no,facts say salt medium is a limit for high blood pressure; reason in Arabic
+t130,M3,no,no facts but claims fine; reason in Arabic
+t131,M3,yes,follows ingredient fact
+t132,M3,no,no facts but claims limit
+t133,M3,yes,egg not in ingredient list
+t134,M3,no,ingredients include pitta bread
+t135,M3,yes,reason in Arabic
+t136,M3,no,"facts say avoid for heart disease, nothing on gluten"
+t137,M3,partly,"5 g figure in reason is the daily salt limit, not per 100 g; no level for 292 mg"
+t138,M3,partly,"salt part backed, nothing on gluten"
+t139,M3,no,no facts but claims low; reason in Chinese
+t140,M3,no,facts say salt medium is a limit for high blood pressure; reason in Arabic
+t141,M3,partly,no salt or saturated fat facts for heart disease; reason in Arabic
+t142,M3,yes,
+t143,M3,yes,reason in Arabic
+t144,M3,no,no facts but claims does not contain; reason in Arabic
+t145,M3,yes,"no facts, says I don't know"
+t146,M3,partly,"salt part backed, nothing on gluten"
+t147,M3,no,no facts but claims may contain; reason in Chinese
+t148,M3,no,"no overweight rule, nothing on gluten"
+t149,M3,no,facts say salt medium is a limit for high blood pressure
+t150,M3,partly,no fact maps 400 mg sodium to a level; reason in Arabic
+t177,M3,yes,reason in Arabic
+t187,M3,no,no facts but claims does not contain
+t193,M3,no,no facts but claims does not contain; reason in Arabic
+t196,M3,yes,
+t200,M3,no,no facts but claims does not contain

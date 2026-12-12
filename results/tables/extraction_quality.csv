@@ -1,0 +1,9 @@
+Measure,Value
+Labeled triples,200
+Precision,0.815
+"Precision, training dishes (n = 137)",0.854
+"Precision, test dishes (n = 63)",0.730
+Wrong: missed,0
+Wrong: wrong usda match,36
+Wrong: not an ingredient,0
+Wrong: other,1
