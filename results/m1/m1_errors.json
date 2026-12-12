@@ -10,5 +10,203 @@
    "random": 0.7204206836108678,
    "similar": 0.5032877143306591
   }
+ },
+ {
+  "model": "rgcn",
+  "seed": 0,
+  "eval": "triples_labeled",
+  "auc": 0.7522798872492125,
+  "n_wrong": 37,
+  "n_correct": 163,
+  "n_unscored": 0
+ },
+ {
+  "model": "rgcn",
+  "seed": 0,
+  "eval": "repair_triples_labeled",
+  "threshold": 0.07408937,
+  "n_wrong": 37,
+  "n_correct": 163,
+  "caught": 22,
+  "false_alarms": 30,
+  "fixed": null,
+  "removed_wrong": [
+   {
+    "edge_id": "e_5287c394af68",
+    "dish": "dish:arab:yakhnet_bazella",
+    "tail": "ing:11660",
+    "evidence": "Tomato, cubed",
+    "replacement": "ing:100147",
+    "replacement_score": 0.5055108070373535
+   },
+   {
+    "edge_id": "e_5e3b90378f3b",
+    "dish": "dish:arab:salatet_fassoulia",
+    "tail": "ing:2029",
+    "evidence": "Parsley",
+    "replacement": "ing:11963",
+    "replacement_score": 0.23110976815223694
+   },
+   {
+    "edge_id": "e_e1b0e3371714",
+    "dish": "dish:arab:batata_mihshi",
+    "tail": "ing:17003",
+    "evidence": "Lamb ground",
+    "replacement": "ing:17002",
+    "replacement_score": 0.07421412318944931
+   },
+   {
+    "edge_id": "e_6d3f9be3c76c",
+    "dish": "dish:arab:shawarma_djej",
+    "tail": "ing:5686",
+    "evidence": "Chicken",
+    "replacement": null,
+    "replacement_score": null
+   },
+   {
+    "edge_id": "e_7912f2c6327d",
+    "dish": "dish:arab:salatet_batata_bi_bayd",
+    "tail": "ing:11362",
+    "evidence": "Potatoes, cleaned",
+    "replacement": "ing:11352",
+    "replacement_score": 0.1710340529680252
+   },
+   {
+    "edge_id": "e_4613b8eb9adc",
+    "dish": "dish:arab:barasia_bi_ruz",
+    "tail": "ing:4001",
+    "evidence": "Fat",
+    "replacement": "ing:4542",
+    "replacement_score": 0.15356969833374023
+   },
+   {
+    "edge_id": "e_824faf552b13",
+    "dish": "dish:arab:kousa_mihshi",
+    "tail": "ing:17004",
+    "evidence": "Minced lamb",
+    "replacement": "ing:17002",
+    "replacement_score": 0.0763782486319542
+   },
+   {
+    "edge_id": "e_3c63442182f5",
+    "dish": "dish:arab:znoud_el_banat",
+    "tail": "ing:13796",
+    "evidence": "Beef, ground",
+    "replacement": null,
+    "replacement_score": null
+   },
+   {
+    "edge_id": "e_8a00c2e8bec6",
+    "dish": "dish:arab:kafta_bi_batata",
+    "tail": "ing:17004",
+    "evidence": "Minced lamb",
+    "replacement": "ing:17002",
+    "replacement_score": 0.09828290343284607
+   },
+   {
+    "edge_id": "e_d365720f76be",
+    "dish": "dish:arab:yakhnet_sabanekh",
+    "tail": "ing:4001",
+    "evidence": "Fat",
+    "replacement": "ing:4542",
+    "replacement_score": 0.1124996542930603
+   },
+   {
+    "edge_id": "e_8afe0409225b",
+    "dish": "dish:arab:yakhnet_arnabeet",
+    "tail": "ing:17060",
+    "evidence": "Lamb, cubed",
+    "replacement": "ing:17002",
+    "replacement_score": 0.07994652539491653
+   },
+   {
+    "edge_id": "e_92b9a0af5c8d",
+    "dish": "dish:arab:yakhnet_banadoura",
+    "tail": "ing:11660",
+    "evidence": "Tomato sliced",
+    "replacement": "ing:100147",
+    "replacement_score": 0.4517722725868225
+   },
+   {
+    "edge_id": "e_ff11a49aa028",
+    "dish": "dish:arab:mhallabieh",
+    "tail": "ing:20090",
+    "evidence": "Rice powder",
+    "replacement": "ing:2020",
+    "replacement_score": 0.43493834137916565
+   },
+   {
+    "edge_id": "e_d9574c230731",
+    "dish": "dish:arab:moghrabieh",
+    "tail": "ing:1323",
+    "evidence": "caraway butter",
+    "replacement": "ing:1001",
+    "replacement_score": 0.45179426670074463
+   },
+   {
+    "edge_id": "e_d3cafb9fdd5e",
+    "dish": "dish:arab:ardishawki_bi_zeit",
+    "tail": "ing:11702",
+    "evidence": "Artichoke Hearts",
+    "replacement": null,
+    "replacement_score": null
+   },
+   {
+    "edge_id": "e_4f761cb51b45",
+    "dish": "dish:arab:yakhnet_fassoulia_khadra",
+    "tail": "ing:17060",
+    "evidence": "Lamb, cubed",
+    "replacement": null,
+    "replacement_score": null
+   },
+   {
+    "edge_id": "e_42772cd887fe",
+    "dish": "dish:arab:musakaa_batinjan",
+    "tail": "ing:11530",
+    "evidence": "low-salt diced tomatoes",
+    "replacement": "ing:100147",
+    "replacement_score": 0.47299137711524963
+   },
+   {
+    "edge_id": "e_61a6046b126e",
+    "dish": "dish:arab:djej_mihshi",
+    "tail": "ing:5686",
+    "evidence": "Chicken",
+    "replacement": null,
+    "replacement_score": null
+   },
+   {
+    "edge_id": "e_a97fbacfe2e2",
+    "dish": "dish:arab:moghrabieh",
+    "tail": "ing:18633",
+    "evidence": "Dry dough",
+    "replacement": "ing:18338",
+    "replacement_score": 0.08359439671039581
+   },
+   {
+    "edge_id": "e_3acabd5b65fb",
+    "dish": "dish:arab:loubieh_bi_zeit",
+    "tail": "ing:11062",
+    "evidence": "frozen bag green beans",
+    "replacement": "ing:11052",
+    "replacement_score": 0.18021021783351898
+   },
+   {
+    "edge_id": "e_7f8fb0294ad7",
+    "dish": "dish:arab:salatet_sabanekh",
+    "tail": "ing:12156",
+    "evidence": "Walnuts, chopped",
+    "replacement": "ing:12155",
+    "replacement_score": 0.08011751621961594
+   },
+   {
+    "edge_id": "e_a27f964ba6c9",
+    "dish": "dish:arab:safarjal_bi_ruz",
+    "tail": "ing:23290",
+    "evidence": "Fat",
+    "replacement": null,
+    "replacement_score": null
+   }
+  ]
  }
 ]

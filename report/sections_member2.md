@@ -129,9 +129,10 @@ most-frequent).
   three levels equal weight.
 - **A leak found late (DECISIONS D48):** three FNDDS training foods are the same dish as two
   test dishes ("Grape leaves stuffed with rice" is warak enab; "Rice, white, with lentils" is
-  mujaddara). The alias filter missed them because the words come in another order. Without
-  these two dishes, seed 0's macro-F1 moves by less than 0.03 on fat, saturated fat and salt,
-  up on two and down on one, so the leak did not raise the results (numbers in D48).
+  mujaddara). The alias filter missed them because the words come in another order. Nothing
+  was re-run. Scoring seed 0 on the other 28 test dishes moves macro-F1 by less than 0.03: up on
+  fat and salt, down on saturated fat. So the leak did not raise fat or salt, but we cannot rule
+  out a small gain on saturated fat (numbers in D48).
 
 #### 7.1.2 Cross-validated levels on the 71 Arab training dishes
 
@@ -161,15 +162,22 @@ alone.
 
 #### 7.1.4 With and without FNDDS (30 test dishes)
 
-| M1 trained on | Fat | Sat. fat | Salt |
+| Model, trained on | Fat | Sat. fat | Salt |
 |---|---|---|---|
-| Arab + FNDDS | **{{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}** | **{{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Sat. fat macro-F1}}** | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Salt macro-F1}} |
-| Arab only (61 dishes) | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Sat. fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Salt macro-F1}} |
+| M1, Arab + FNDDS | **{{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}** | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Sat. fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Salt macro-F1}} |
+| M1, Arab only (61 dishes) | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Sat. fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Salt macro-F1}} |
+| MLP, Arab + FNDDS | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=yes|Fat macro-F1}} | **{{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=yes|Sat. fat macro-F1}}** | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=yes|Salt macro-F1}} |
+| MLP, Arab only (61 dishes) | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=no|Fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=no|Sat. fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=MLP (no graph)|Trained with FNDDS=no|Salt macro-F1}} |
+| Most-frequent | {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat macro-F1}} | {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Sat. fat macro-F1}} | **{{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Salt macro-F1}}** |
 
 Adding the 3,597 FNDDS foods helps M1 on fat (+0.21) and saturated fat (+0.09), and makes no
 difference for salt. Trained on the Arab dishes alone, M1 is unstable: saturated fat ranges
-from 0.13 to 0.47 across seeds. The MLP without FNDDS is unstable too (one seed stopped at
-epoch 1 and predicts a single class).
+from 0.13 to 0.47 across seeds. Without FNDDS, both the MLP and most-frequent beat M1 on fat
+and on salt; M1 stays ahead of both only on saturated fat. For the MLP the picture
+is mixed: FNDDS helps it on saturated fat, but on fat the MLP trained without FNDDS scores higher
+than with it, about as high as M1 with FNDDS. The MLP without FNDDS is unstable too (one seed
+stopped at epoch 1 and predicts a single class), so that fat score rests on few, disagreeing
+seeds. On salt, no model beats most-frequent, with or without FNDDS.
 
 #### 7.1.5 M1 against the USDA recipe calculator (20 test dishes with a book recipe, seed 0)
 
@@ -213,15 +221,25 @@ the held-out edges. When M1 finds it, it usually ranks it first (Hits@10 is bare
   {{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Correct triples removed|Value}};
   caught facts fixed by the replacement
   {{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Caught triples fixed|Value}}.
+- **What the real errors show:** 36 of the 37 wrong facts are wrong USDA matches: the
+  ingredient was linked to the wrong USDA food (error types in section 3.6). That is the
+  similar-name kind of error, yet on these real errors M1 ranks wrong facts above correct ones
+  clearly better than chance, unlike on the injected similar-name swaps. At the repair threshold,
+  though, it removes **more correct facts than it catches wrong ones**. A removed fact is about
+  twice as likely to be wrong as a random one, but most removed facts are still correct, so the
+  repair is a weak filter. The threshold was set on the injected corruptions, never on these
+  labels (LEAKAGE rule 11), and 37 wrong facts is a small sample.
 
 #### 7.1.8 What RQ1 shows (summary)
 
 - **Where M1 is strongest:** fat on the measured Arab dishes, every nutrient in
   cross-validation and on FNDDS, and link prediction, where message passing clearly helps.
 - **Where it is weak:** salt, where it does worse than guessing the majority class. A recipe
-  calculator beats it on fat and saturated fat wherever a recipe exists, and it cannot tell a
-  correct ingredient from a similar-named wrong one.
-- **FNDDS:** pre-training on FNDDS foods is what makes M1 work on 61 Arab training dishes.
+  calculator beats it on fat and saturated fat wherever a recipe exists. It cannot tell a
+  correct ingredient from an injected similar-named wrong one, and on the hand-labelled facts
+  its repair removes more correct facts than wrong ones.
+- **FNDDS:** pre-training on FNDDS foods is what makes M1 work on 61 Arab training dishes
+  (fat, saturated fat). It does not help the MLP on fat, only on saturated fat.
 
 Figures: RQ1-a `results/figures/m1_macro_f1.png` (per-nutrient macro-F1 of each model on the
 three sets, with the most-frequent line); RQ1-b `results/figures/m1_confusion.png` (M1 on the 30

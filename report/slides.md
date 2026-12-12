@@ -74,19 +74,26 @@ link, the model would read the answer.
   most frequent level
   {{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat macro-F1}}.
 - Cross-validation on the training dishes: M1 is best on all 4 nutrients.
-- The USDA foods help: fat
+- The USDA foods help M1: fat
   {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=no|Fat macro-F1}}
-  → {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}.
+  → {{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}
+  (not the MLP on fat: it scores higher without them).
 - Missing ingredients: MRR {{rq1_links|Model=M1 (R-GCN)|MRR}} vs
   {{rq1_links|Model=DistMult alone|MRR}} without the graph.
 - Where M1 loses: salt (below the most frequent level), the recipe calculator on fat and
   saturated fat, and wrong ingredients with a similar name (AUC
   {{rq1_errors|Triples=Injected corruptions, similar ingredient|Metric=AUC|Value}}, chance).
+- Real extraction errors: AUC
+  {{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=AUC|Value}}, but the
+  repair removes more correct facts
+  ({{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Correct triples removed|Value}})
+  than it catches wrong ones
+  ({{rq1_errors|Triples=Real extraction errors (hand-labeled triples)|Metric=Wrong triples caught|Value}}).
 
 **Notes:** Owner: Jouni. This is the negative result slide 2 promised: say the losses as clearly as
 the wins. Most test dishes are "medium", so by accuracy the most frequent level is ahead on fat
 and salt; that is why we lead with macro-F1. If asked about test dishes in training: DECISIONS
-D48 (two dishes, no effect on the results).
+D48 (two dishes; no gain on fat or salt, a small gain on saturated fat can't be ruled out).
 
 ## 8 · M2: a retriever trained to spot the right facts
 
