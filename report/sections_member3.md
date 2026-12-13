@@ -138,23 +138,34 @@ hand (section 9).
 
 {{table:rq2_retrieval}}
 
-[Two sentences from the table: M2 stage 1 against BM25 and the untrained encoder; whether stage 2
-adds anything over stage 1, said plainly if not.]
+Training makes the difference: M2 stage 1 reaches a Recall@5 of
+{{rq2_retrieval|Retriever=M2 stage 1|Recall@5}}, against
+{{rq2_retrieval|Retriever=Keywords (BM25)|Recall@5}} for BM25 and
+{{rq2_retrieval|Retriever=Untrained encoder|Recall@5}} for the same encoder before training. Adding
+M1's vectors did not help: stage 1 + 2 reaches {{rq2_retrieval|Retriever=M2 stage 1 + 2|Recall@5}}
+and is below stage 1 on every seed.
 
 **Table 7.2b.** Recall@5 by question type and language.
 
 {{table:rq2_splits}}
 
-[Two sentences: the hardest question type, and whether Arabic questions fall behind English ones.]
+Level questions are the hardest for every retriever (stage 1:
+{{rq2_splits|Retriever=M2 stage 1|Level}}). Arabic questions fall behind English ones for M2
+(stage 1: {{rq2_splits|Retriever=M2 stage 1|English}} in English,
+{{rq2_splits|Retriever=M2 stage 1|Arabic}} in Arabic), while the two baselines do better in Arabic;
+the misses below show why.
 
-**Why M2 misses.** We took 20 misses of stage 1 and stage 1 + 2 (seed 0) at random and gave each
-one cause, the first that applies: the dish was not linked; a gold path was not among the
-candidates; the gold paths were ranked 6 to 20; they were ranked lower; or the graph lacks the
+**Why M2 misses.** We planned to take 20 misses of stage 1 and stage 1 + 2 (seed 0) at random, but
+the two have only 11 misses together, so we took all of them and gave each one cause, the first
+that applies: the dish was not linked; a gold path was not among the candidates; the gold paths were ranked 6 to 20; they were ranked lower; or the graph lacks the
 fact. The code decides the first four and a person checked each one.
 
-**Table 7.2c.** Why M2 missed, on 20 of its misses.
+**Table 7.2c.** Why M2 missed, on all 11 of its misses (seed 0).
 
 {{table:rq2_misses}}
 
-[Two sentences: the largest cause, and what it says about where to work next: linking, the
-candidates, or the ranker.]
+Linking causes {{rq2_misses|Reason=linking failed|All}} of the 11 misses: the same five Arabic
+questions fail in both variants, four because the Arabic dish name (for example yakhnet bamieh or
+kousa mihshi) was not linked at all and one because chicken shawarma was linked to meat shawarma.
+Only one miss is the ranker's (a two-constraint question of stage 1 + 2 whose saturated-fat path
+came 6th), so the next work is on linking Arabic dish names, not on the candidates or the ranker.
