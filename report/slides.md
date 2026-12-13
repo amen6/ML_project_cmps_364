@@ -7,29 +7,37 @@ then paste from data/local/report/slides.md.
 
 ## 1 · Arab dishes, health questions, and answers nobody can check
 
-- "Is kibbeh OK for someone with diabetes?" A language model answers fluently.
+- "Is hummus OK for someone with heart disease and a sesame allergy?" A language model answers
+  fluently.
 - The answer can be wrong, can change when you ask again, and cites nothing.
 - Few Arab dishes have measured nutrient data to check it against.
 
-**Notes:** Owner: Jad (draft: Amen). Start with the question, not with the method.
+**Notes:** Owner: Jad (draft: Amen). Start with the question, not with the method. Keep this one
+question for slides 3 and 5: the graph answers it as a chain of facts.
 
 ## 2 · Our thesis: a graph, a GNN and a trained retriever make answers checkable
 
 - RQ1: can a GNN predict the levels of dishes it never saw measured, and find wrong facts?
 - RQ2: does a trained retriever bring the right facts more often?
-- RQ3: is the whole system more accurate, consistent, traceable and safe?
+- RQ3: is the whole system more accurate, consistent, traceable and safe than the language model
+  alone, retrieval over text (standard RAG) and graph retrieval without training?
 
 **Notes:** Owner: Jad (draft: Amen). One sentence per question. Say now that we report negative
-results: the audience will see one on slide 7.
+results: the audience will see one on slide 7, and on slide 11 that the gain comes from the measured
+facts in the graph, not from the two models.
 
 ## 3 · The system: the language model may use five facts and must cite them
 
-- Picture: the flowchart of docs/PROJECT.md (question → M2 picks five facts → cited answer), with
+- Picture, two rows. Building: sources → language-model extraction + USDA matching → knowledge
+  graph ← M1 checks and repairs it. Answering: question (English or Arabic) → find the dish →
+  candidate graph paths → M2 ranks them → top 5 facts → language model → verdict + cited facts.
   M1 and M2 in blue.
 - M1 builds and repairs the graph; M2 searches it; the language model only writes the sentence.
 
-**Notes:** Owner: Jad (draft: Amen). Follow one question through the picture. The trained parts are
-the blue boxes.
+**Notes:** Owner: Jad (draft: Amen). Follow the hummus question through the picture. The trained
+parts are the blue boxes. If asked "why not SPARQL": questions come in free English and Arabic, a
+formal query needs exact entity ids; we collect the paths of the known shapes once the dish is found
+(what a query template would do) and add linking and a trained ranker around it.
 
 ## 4 · Train on calculated labels, test on measured ones
 
@@ -43,13 +51,21 @@ a laboratory. Most test dishes are "medium", so we always show the most frequent
 
 ## 5 · One graph: Arab dishes and USDA foods meet at shared ingredients
 
-- {{graph_stats|Part=Nodes|Type=all|Count}} nodes, {{graph_stats|Part=Edges|Type=all|Count}} edges,
-  every fact with its source.
-- {{graph_stats|Type=contains|Source=llm|Count}} ingredient facts read from Arab recipes by a language
-  model; precision on 200 checked by hand: {{extraction_quality|Measure=Precision|Value}}.
+- Every fact is a triple with its source: (hummus, *contains*, tahini) → (tahini, *in group*,
+  sesame); (hummus, *has level*, saturated fat: medium) → (saturated fat: medium, *limit for*,
+  heart disease).
+- 5 node types, 6 relations: *contains*, *has level*, *in group*, *limit for*, *avoid for*, and
+  *may contain* (predicted by M1 only). {{graph_stats|Part=Nodes|Type=all|Count}} nodes,
+  {{graph_stats|Part=Edges|Type=all|Count}} edges.
+- Structured (lab tables, USDA), semi-structured (recipes in grams, through our calculator) and
+  unstructured data (ingredient text, read by a language model:
+  {{graph_stats|Type=contains|Source=llm|Count}} facts, precision on 200 checked by hand
+  {{extraction_quality|Measure=Precision|Value}}) all become triples.
 - We froze the extraction: its errors are M1's task.
 
-**Notes:** Owner: Jad (draft: Amen). Example: tahini in hummus and in a USDA food is one node.
+**Notes:** Owner: Jad (draft: Amen). Example: tahini in hummus and in a USDA food is one node. Why a
+graph and not text: the questions are chains of facts (dish → ingredient → allergen; dish → level →
+rule), and the graph stores the chains; text RAG gets the same information as passages (slide 10).
 
 ## 6 · M1: a graph neural network that reads a dish from its ingredients
 
@@ -164,9 +180,11 @@ how far the answer step gets with the right facts.
 - Verdict, sentence, and the facts behind it with their sources.
 - "This is a research prototype, not medical advice."
 
-**Notes:** Owner: Jad (draft: Amen). Start the Colab cell 10 minutes before. Use the example buttons:
-they are about training dishes. Point at one source and at the "predicted" badge if there is one. If
-anything fails, play the 2-minute backup video at once.
+**Notes:** Owner: Jad (draft: Amen). Start the Colab cell 10 minutes before. Use the first three
+example buttons: they are about training dishes. Do not use the fourth (tarator, Arabic): its verdict
+is right but its reason is wrong, the kind of language-model error of section 8. Point at one source
+and at the "predicted" badge if there is one. If anything fails, play the 2-minute backup video
+(Drive, P12-data/demo_backup.mp4) at once.
 
 ## 13 · Conclusions: what worked, what did not
 

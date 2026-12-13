@@ -7,20 +7,28 @@ finish or delete them, never paste them as they are. -->
 
 Language models answer food and health questions fluently, but the answers can be wrong, change
 with the wording, and cite nothing; for Arab dishes there is little measured data to check them
-against. We build a knowledge graph of 101 Arab dishes linked to USDA foods and dietary guidelines
-and train two models on it: M1, a graph neural network that predicts nutrient levels and flags
-wrongly extracted facts, and M2, a retriever that picks the five facts a language model must answer
-from. On 30 dishes
-measured in a laboratory, M1 reaches a fat macro-F1 of
-{{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}
-(most frequent level:
-{{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat macro-F1}}), but its
-accuracy on fat stays below that baseline. M2 finds all needed facts for
-{{rq2_retrieval|Retriever=M2 stage 1 + 2*|Recall@5}} of the questions (BM25:
-{{rq2_retrieval|Retriever=Keywords (BM25)|Recall@5}}). End to end, our system answers
-{{rq3_systems|System=Ours (M1 + M2)*|Seed=0|Accuracy [95% CI]}} of the test questions correctly,
-the language model alone {{rq3_systems|System=LLM only|Accuracy [95% CI]}}. The main limitation is
-the size of the measured test set: 30 dishes, most of them at the same level.
+against. We build a knowledge graph of 101 Arab dishes, whose facts are triples with a source each,
+linked to USDA foods, allergen groups and dietary guidelines, and train two models on it: M1, a
+graph neural network that predicts nutrient levels and flags wrongly extracted facts, and M2, a
+retriever that picks the five graph facts a language model must answer from. We compare four
+systems that share one language model and one prompt on 200 hand-written questions in English and
+Arabic. The share our system answers correctly is
+{{rq3_systems|System=Ours (M1 + M2)|Seed=0|Accuracy [95% CI]}}, against {{rq3_systems|System=Text RAG|Seed=0|Accuracy [95% CI]}} for retrieval over text passages,
+{{rq3_systems|System=Graph RAG, untrained retriever|Seed=0|Accuracy [95% CI]}} for graph retrieval
+without training and {{rq3_systems|System=LLM only|Seed=0|Accuracy [95% CI]}} for the language model
+alone, and it gives fewer unsafe allergen answers
+({{rq3_safety|System=Ours (M1 + M2)|Unsafe-answer rate [95% CI]}}; text retrieval
+{{rq3_safety|System=Text RAG|Unsafe-answer rate [95% CI]}}). Both models learn: M2 finds all needed
+facts for {{rq2_retrieval|Retriever=M2 stage 1 + 2*|Recall@5}} of the questions (keywords:
+{{rq2_retrieval|Retriever=Keywords (BM25)|Recall@5}}), and M1 beats its baselines on held-out USDA
+foods (fat macro-F1 {{rq1_levels|Test set=FNDDS test foods|Model=M1 (R-GCN)|Fat macro-F1}}, most
+frequent level {{rq1_levels|Test set=FNDDS test foods|Model=Most frequent level|Fat macro-F1}}). But
+the end-to-end gain comes from the measured levels stored in the graph: removing M1's repair or M2's
+second stage changes nothing measurable, and answering from M1's predicted levels instead drops
+accuracy to {{rq3_ablations|System=Ours, M1's predicted levels|Accuracy [95% CI]}}. Most remaining
+errors (a share of {{error_breakdown|Cause=LLM reasoning|Share}}) are the language model misreading facts it
+was given. The main limitation is the size of the measured test set: 30 dishes, most of them at the
+same level.
 
 ## 1 Introduction
 
@@ -41,6 +49,16 @@ published, measured nutrient values, so there is often nothing to compare the an
 3. A language model that writes the final answer **from the five retrieved facts only** and cites
    them. It is a tool in this project; the results we report are about M1, M2 and the whole system.
 
+**Why a knowledge graph.** The questions are chains of facts: an allergy question walks from the
+dish to an ingredient to an allergen group, a health question from the dish to a nutrient level to
+a guideline rule. A graph stores exactly these chains as triples (head, relation, tail), each with
+its source, and joins sources that share nothing else: laboratory tables, a recipe book, USDA
+databases, facts read from recipes by a language model, and guidelines. The same information as
+plain text is what standard retrieval-augmented generation (RAG) searches, so our comparison with
+text RAG shows what the structure adds. Questions arrive in free English and Lebanese Arabic, so
+instead of a formal query language such as SPARQL, which needs exact entity identifiers, the system
+links the question to the graph and ranks the candidate paths with a trained model.
+
 **Thesis.** A graph neural network and a trained retriever make graph-based answers about Arab
 dishes more accurate, more consistent and more traceable than a plain language model or standard
 text retrieval. We test it with three questions:
@@ -51,6 +69,12 @@ text retrieval. We test it with three questions:
   often than keyword search and the untrained encoder?
 - **RQ3.** Does the whole system answer more accurately, consistently, traceably and safely than
   the language model alone, text retrieval, and graph retrieval without training?
+
+**What we find.** The whole system is more accurate, safer and more traceable than the three
+baselines, and M2 retrieves far better than keyword search. M1 learns transferable patterns on USDA
+foods but not reliably on the 30 measured Arab dishes. Neither model changes the final accuracy: the
+gain comes from grounding the answer in measured, structured facts, and the language model's
+reasoning over those facts is now the main source of error (sections 7 and 8).
 
 **Contributions.** (i) A knowledge graph of 101 Arab dishes whose facts each carry a source, joined
 to USDA foods through shared ingredient nodes. (ii) An evaluation of transfer from USDA foods with
@@ -118,6 +142,12 @@ reaches the graph.
 
 ### 3.5 The graph
 
+Every fact is a triple (head, relation, tail), for example (*hummus bi tahini*, *contains*,
+*tahini*), (*tahini*, *in group*, *sesame*), (*hummus bi tahini*, *has level*, *saturated fat:
+medium*), (*saturated fat: medium*, *limit for*, *heart disease*). Each triple also records its
+source, its status (verified, extracted by the language model, or predicted by M1) and whether it
+belongs to a training or a test dish, so every answer can say where its facts came from.
+
 There are five node types (dish, ingredient, nutrient level, allergen group, condition) and six
 relations: a dish *contains* an ingredient and *has* a level; an ingredient *has* a level and *is in*
 an allergen group; a level is a *limit for* or should be *avoided for* a condition; and, predicted by
@@ -148,10 +178,14 @@ We drew 200 of the extracted *contains* facts at random and labeled each one aga
 *correct* if the recipe has this ingredient and the USDA food is that ingredient in the form the
 recipe uses. Precision is {{extraction_quality|Measure=Precision|Value}}
 ({{extraction_quality|Measure=Precision, training dishes*|Value}} on training dishes,
-{{extraction_quality|Measure=Precision, test dishes*|Value}} on test dishes). [One sentence on the
-most common error type, from the table.] [One sentence on the second labeler: 50 facts, share of
-equal labels and kappa, from the table; delete it if the 50 second labels did not arrive.] The
-sample holds facts the graph has, so it measures wrong facts, not missing ones.
+{{extraction_quality|Measure=Precision, test dishes*|Value}} on test dishes). Almost every error is
+a wrong USDA match ({{extraction_quality|Measure=Wrong: wrong usda match|Value}} of the wrong facts;
+{{extraction_quality|Measure=Wrong: not an ingredient|Value}} name an ingredient the recipe does not
+have): the language model reads the ingredients correctly, and the mistakes come in matching them to
+the right USDA food, often a cooked or processed form where the recipe uses the raw one. A second
+member labeled 50 of the facts blind, without the first labels:
+{{note:extraction_quality|50 triples were labeled by a second member, blind}}. The sample holds facts
+the graph has, so it measures wrong facts, not missing ones.
 
 **Table 3.2.** Extraction quality on the labeled *contains* facts.
 
@@ -257,17 +291,25 @@ acids, slightly below total fat.
 hand. M1 finds injected wrong ingredients with an AUC of
 {{rq1_errors|Triples=Injected corruptions, all|Value}}, and
 {{rq1_errors|Triples=Injected corruptions, similar ingredient|Value}} when the wrong ingredient is
-similar to the right one, which is chance.
+similar to the right one, which is chance. On the real errors of the labeled sample it does better
+(AUC {{rq1_errors|Triples=Real extraction errors*|Metric=AUC|Value}}) and catches
+{{rq1_errors|Triples=Real extraction errors*|Metric=Wrong triples caught|Value}} wrong facts, but
+only {{rq1_errors|Triples=Real extraction errors*|Metric=Caught triples fixed|Value}} of them get
+the right replacement, and it also removes
+{{rq1_errors|Triples=Real extraction errors*|Metric=Correct triples removed|Value}} correct facts.
+
+**The language model is the weakest step.** Most wrong answers come from the language model
+misreading facts it was given (section 8), and Arabic dish names are sometimes not linked to the
+graph, so the system gains nothing over text retrieval on Arabic questions.
 
 **How the evaluation was run.** The test questions were written by two members from the sources.
 They were planned to be frozen before any model was trained, but were merged later than that; no
-model was tuned on them. [Blind check, one of two. If Jad's answers are in: "A third member answered
-40 of the questions from the sources without seeing the references: agreement ..., from Amen's
-table." If they are not in by Sunday December 13: "A planned blind check of 40 references by a third
-member was not done, so the references have no independent check."] The link between questions and the
-graph facts that answer them was checked by one person, the same who wrote part of the questions.
-Amen and Moussa took over some tasks of other members at the end; where that removed an independent
-check, the decision log says so.
+model was tuned on them. A third member answered 40 of the questions again from the sources alone,
+with the help of an AI assistant, without seeing the references, the graph or the test files; all
+40 agree with the references (decision log D58), so no reference was changed. The link between
+questions and the graph facts that answer them was checked by one person, the same who wrote part of
+the questions. At the end, Amen, Moussa and Jad took over some tasks of other members; where that
+removed an independent check, the decision log says so.
 
 **Two test dishes slipped into the FNDDS training foods.** A late check found three FNDDS training
 foods that are the test dishes warak enab ("Grape leaves stuffed with rice") and mujaddara ("Rice,
