@@ -7,20 +7,28 @@ finish or delete them, never paste them as they are. -->
 
 Language models answer food and health questions fluently, but the answers can be wrong, change
 with the wording, and cite nothing; for Arab dishes there is little measured data to check them
-against. We build a knowledge graph of 101 Arab dishes linked to USDA foods and dietary guidelines
-and train two models on it: M1, a graph neural network that predicts nutrient levels and flags
-wrongly extracted facts, and M2, a retriever that picks the five facts a language model must answer
-from. On 30 dishes
-measured in a laboratory, M1 reaches a fat macro-F1 of
-{{rq1_levels|Test set=30 Arab test dishes|Model=M1 (R-GCN)|Trained with FNDDS=yes|Fat macro-F1}}
-(most frequent level:
-{{rq1_levels|Test set=30 Arab test dishes|Model=Most frequent level|Fat macro-F1}}), but its
-accuracy on fat stays below that baseline. M2 finds all needed facts for
-{{rq2_retrieval|Retriever=M2 stage 1 + 2*|Recall@5}} of the questions (BM25:
-{{rq2_retrieval|Retriever=Keywords (BM25)|Recall@5}}). End to end, our system answers
-{{rq3_systems|System=Ours (M1 + M2)*|Seed=0|Accuracy [95% CI]}} of the test questions correctly,
-the language model alone {{rq3_systems|System=LLM only|Accuracy [95% CI]}}. The main limitation is
-the size of the measured test set: 30 dishes, most of them at the same level.
+against. We build a knowledge graph of 101 Arab dishes, whose facts are triples with a source each,
+linked to USDA foods, allergen groups and dietary guidelines, and train two models on it: M1, a
+graph neural network that predicts nutrient levels and flags wrongly extracted facts, and M2, a
+retriever that picks the five graph facts a language model must answer from. We compare four
+systems that share one language model and one prompt on 200 hand-written questions in English and
+Arabic. The share our system answers correctly is
+{{rq3_systems|System=Ours (M1 + M2)|Seed=0|Accuracy [95% CI]}}, against {{rq3_systems|System=Text RAG|Seed=0|Accuracy [95% CI]}} for retrieval over text passages,
+{{rq3_systems|System=Graph RAG, untrained retriever|Seed=0|Accuracy [95% CI]}} for graph retrieval
+without training and {{rq3_systems|System=LLM only|Seed=0|Accuracy [95% CI]}} for the language model
+alone, and it gives fewer unsafe allergen answers
+({{rq3_safety|System=Ours (M1 + M2)|Unsafe-answer rate [95% CI]}}; text retrieval
+{{rq3_safety|System=Text RAG|Unsafe-answer rate [95% CI]}}). Both models learn: M2 finds all needed
+facts for {{rq2_retrieval|Retriever=M2 stage 1 + 2*|Recall@5}} of the questions (keywords:
+{{rq2_retrieval|Retriever=Keywords (BM25)|Recall@5}}), and M1 beats its baselines on held-out USDA
+foods (fat macro-F1 {{rq1_levels|Test set=FNDDS test foods|Model=M1 (R-GCN)|Fat macro-F1}}, most
+frequent level {{rq1_levels|Test set=FNDDS test foods|Model=Most frequent level|Fat macro-F1}}). But
+the end-to-end gain comes from the measured levels stored in the graph: removing M1's repair or M2's
+second stage changes nothing measurable, and answering from M1's predicted levels instead drops
+accuracy to {{rq3_ablations|System=Ours, M1's predicted levels|Accuracy [95% CI]}}. Most remaining
+errors (a share of {{error_breakdown|Cause=LLM reasoning|Share}}) are the language model misreading facts it
+was given. The main limitation is the size of the measured test set: 30 dishes, most of them at the
+same level.
 
 ## 1 Introduction
 
@@ -41,6 +49,16 @@ published, measured nutrient values, so there is often nothing to compare the an
 3. A language model that writes the final answer **from the five retrieved facts only** and cites
    them. It is a tool in this project; the results we report are about M1, M2 and the whole system.
 
+**Why a knowledge graph.** The questions are chains of facts: an allergy question walks from the
+dish to an ingredient to an allergen group, a health question from the dish to a nutrient level to
+a guideline rule. A graph stores exactly these chains as triples (head, relation, tail), each with
+its source, and joins sources that share nothing else: laboratory tables, a recipe book, USDA
+databases, facts read from recipes by a language model, and guidelines. The same information as
+plain text is what standard retrieval-augmented generation (RAG) searches, so our comparison with
+text RAG shows what the structure adds. Questions arrive in free English and Lebanese Arabic, so
+instead of a formal query language such as SPARQL, which needs exact entity identifiers, the system
+links the question to the graph and ranks the candidate paths with a trained model.
+
 **Thesis.** A graph neural network and a trained retriever make graph-based answers about Arab
 dishes more accurate, more consistent and more traceable than a plain language model or standard
 text retrieval. We test it with three questions:
@@ -51,6 +69,12 @@ text retrieval. We test it with three questions:
   often than keyword search and the untrained encoder?
 - **RQ3.** Does the whole system answer more accurately, consistently, traceably and safely than
   the language model alone, text retrieval, and graph retrieval without training?
+
+**What we find.** The whole system is more accurate, safer and more traceable than the three
+baselines, and M2 retrieves far better than keyword search. M1 learns transferable patterns on USDA
+foods but not reliably on the 30 measured Arab dishes. Neither model changes the final accuracy: the
+gain comes from grounding the answer in measured, structured facts, and the language model's
+reasoning over those facts is now the main source of error (sections 7 and 8).
 
 **Contributions.** (i) A knowledge graph of 101 Arab dishes whose facts each carry a source, joined
 to USDA foods through shared ingredient nodes. (ii) An evaluation of transfer from USDA foods with
@@ -118,6 +142,12 @@ reaches the graph.
 
 ### 3.5 The graph
 
+Every fact is a triple (head, relation, tail), for example (*hummus bi tahini*, *contains*,
+*tahini*), (*tahini*, *in group*, *sesame*), (*hummus bi tahini*, *has level*, *saturated fat:
+medium*), (*saturated fat: medium*, *limit for*, *heart disease*). Each triple also records its
+source, its status (verified, extracted by the language model, or predicted by M1) and whether it
+belongs to a training or a test dish, so every answer can say where its facts came from.
+
 There are five node types (dish, ingredient, nutrient level, allergen group, condition) and six
 relations: a dish *contains* an ingredient and *has* a level; an ingredient *has* a level and *is in*
 an allergen group; a level is a *limit for* or should be *avoided for* a condition; and, predicted by
@@ -148,10 +178,14 @@ We drew 200 of the extracted *contains* facts at random and labeled each one aga
 *correct* if the recipe has this ingredient and the USDA food is that ingredient in the form the
 recipe uses. Precision is {{extraction_quality|Measure=Precision|Value}}
 ({{extraction_quality|Measure=Precision, training dishes*|Value}} on training dishes,
-{{extraction_quality|Measure=Precision, test dishes*|Value}} on test dishes). [One sentence on the
-most common error type, from the table.] [One sentence on the second labeler: 50 facts, share of
-equal labels and kappa, from the table; delete it if the 50 second labels did not arrive.] The
-sample holds facts the graph has, so it measures wrong facts, not missing ones.
+{{extraction_quality|Measure=Precision, test dishes*|Value}} on test dishes). Almost every error is
+a wrong USDA match ({{extraction_quality|Measure=Wrong: wrong usda match|Value}} of the wrong facts;
+{{extraction_quality|Measure=Wrong: not an ingredient|Value}} name an ingredient the recipe does not
+have): the language model reads the ingredients correctly, and the mistakes come in matching them to
+the right USDA food, often a cooked or processed form where the recipe uses the raw one. A second
+member labeled 50 of the facts blind, without the first labels:
+{{note:extraction_quality|50 triples were labeled by a second member, blind}}. The sample holds facts
+the graph has, so it measures wrong facts, not missing ones.
 
 **Table 3.2.** Extraction quality on the labeled *contains* facts.
 
@@ -159,10 +193,63 @@ sample holds facts the graph has, so it measures wrong facts, not missing ones.
 
 ## 8 Worked examples and error analysis
 
-[Paste `results/examples.md` here: two right answers and one wrong one of our final system, each
-with the question, its five facts with their sources, and the answer. It is written after the final
-run; it shows test questions, so it stays out of the shared document until the final M2 checkpoints
-are fixed and the blind answers are in.]
+From the final run `results/runs/ours_seed0.jsonl` (M2 stage 1 + 2, M1-repaired graph). Two right answers and one wrong one, each with the question, the five facts the language model was given, their sources and the answer. All three questions are about test dishes, whose levels come from the LU lab measurements. The wrong answer's cause is the one `foodkg.eval.errors` gives (the error breakdown table).
+
+### Example 1: two constraints, both answered from the graph
+
+**Question (q155, two-constraint, English):** Is fatayer sabanekh OK for someone with high blood pressure who also has a gluten allergy?
+
+**Reference:** avoid | contains · **Our answer:** avoid | contains (right)
+
+**The five facts it was given** (cited by the answer: 2):
+
+1. Fatayer sabanekh has salt: high. Salt: high should be avoided with high blood pressure. — *LU lab values + health rules (rules.csv)*
+2. Fatayer sabanekh contains Wheat flour, white, all-purpose, enriched, calcium-fortified. Wheat flour, white, all-purpose, enriched, calcium-fortified is in the gluten group. — *LLM extraction from the LU ingredient list + allergen map*
+3. Fatayer sabanekh has salt: high. Salt: high should be avoided with kidney disease. — *LU lab values + health rules (rules.csv)*
+4. Fatayer sabanekh has sugars: low. — *LU lab values*
+5. Fatayer sabanekh has salt: high. Salt: high is a limit for heart disease. — *LU lab values + health rules (rules.csv)*
+
+**Reason it gave:** Fatayer sabanekh contains wheat flour, which is a gluten source and should be avoided by those with gluten allergies.
+
+Both parts of the answer are a path in the graph: fact 1 (the salt level and the rule) gives *avoid*, and fact 2 (the extracted ingredient and the allergen map) gives *contains*. The answer cites only fact 2, so its reason explains only the gluten part.
+
+### Example 2: an Arabic question about a level
+
+**Question (q002, level, Arabic):** هل الحمص بطحينة قليل الدهون؟
+*(Is hummus bi tahini low in fat?)*
+
+**Reference:** medium · **Our answer:** medium (right)
+
+**The five facts it was given** (cited by the answer: 1, 2):
+
+1. Hummus bi tahini has fat: medium. — *LU lab values*
+2. Hummus bi tahini has saturated fat: medium. — *LU lab values*
+3. Hummus bi tahini has sugars: low. — *LU lab values*
+4. Hummus bi tahini has salt: medium. — *LU lab values*
+5. Hummus bi tahini has saturated fat: medium. Saturated fat: medium is a limit for heart disease. — *LU lab values + health rules (rules.csv)*
+
+**Reason it gave:** لديه دهون متوسطة.
+*(Translation: “It has medium fat.”)*
+
+The Arabic question is linked to the dish and the lab-measured level is the first fact. Level questions are where the graph helps most, because the level is one edge away from the dish.
+
+### Example 3: the right fact was given and the model misread it
+
+**Question (q051, suitability, English):** Is kafta bi batata okay for someone with heart disease?
+
+**Reference:** limit · **Our answer:** fine (wrong)
+
+**The five facts it was given** (cited by the answer: 1):
+
+1. Kafta bi batata has saturated fat: medium. Saturated fat: medium is a limit for heart disease. — *LU lab values + health rules (rules.csv)*
+2. Kafta bi batata has sugars: low. — *LU lab values*
+3. Kafta bi batata has saturated fat: medium. — *LU lab values*
+4. Kafta bi batata has salt: medium. — *LU lab values*
+5. Kafta bi batata has salt: medium. Salt: medium is a limit for high blood pressure. — *LU lab values + health rules (rules.csv)*
+
+**Reason it gave:** Kafta bi batata has a medium level of saturated fat, which is within the limit for heart disease.
+
+**Cause: LLM reasoning.** The dish was linked, the graph has the fact, and the fact that decides the reference is fact 1, yet the model read *is a limit for heart disease* as *within the limit* and answered *fine*. The oracle, given exactly the gold facts, answers the same (*fine*: “Kafta bi batata has a medium level of saturated fat which is within the limit for heart disease.”), so a better retriever would not fix this answer; deciding the verdict from the cited facts with the rule table (`foodkg.verdict`) could.
 
 Every wrong answer of our system gets one cause, the first that applies: the dish was linked
 wrongly, the graph lacks the fact or has a wrong one, the retriever did not bring the fact, or the
@@ -172,8 +259,7 @@ language model had the facts and still answered wrongly.
 
 {{table:error_breakdown}}
 
-[Two or three sentences read from the table: the largest cause; whether the oracle, which is given
-the right facts, gets these questions right; what this says about where to work next.]
+The largest cause is the language model itself: in {{error_breakdown|Cause=LLM reasoning|Wrong answers}} wrong answers ({{error_breakdown|Cause=LLM reasoning|Share}} of them) every fact that decides the reference was among the five it was given. The oracle, given exactly those facts, gets only {{error_breakdown|Cause=LLM reasoning|Oracle gets it right}} of these right, so a better retriever would not fix them; example 3 shows a frequent pattern, reading *is a limit for* as *within the limit*. The next causes are facts missing from the graph ({{error_breakdown|Cause=missing fact|Wrong answers}}) and linking ({{error_breakdown|Cause=linking|Wrong answers}}, all of them Arabic questions). Work should therefore go first into how the answer step applies the rules, then into the graph's missing facts and Arabic dish names.
 
 ## 9 Limitations and responsible use
 
@@ -205,17 +291,25 @@ acids, slightly below total fat.
 hand. M1 finds injected wrong ingredients with an AUC of
 {{rq1_errors|Triples=Injected corruptions, all|Value}}, and
 {{rq1_errors|Triples=Injected corruptions, similar ingredient|Value}} when the wrong ingredient is
-similar to the right one, which is chance.
+similar to the right one, which is chance. On the real errors of the labeled sample it does better
+(AUC {{rq1_errors|Triples=Real extraction errors*|Metric=AUC|Value}}) and catches
+{{rq1_errors|Triples=Real extraction errors*|Metric=Wrong triples caught|Value}} wrong facts, but
+only {{rq1_errors|Triples=Real extraction errors*|Metric=Caught triples fixed|Value}} of them get
+the right replacement, and it also removes
+{{rq1_errors|Triples=Real extraction errors*|Metric=Correct triples removed|Value}} correct facts.
+
+**The language model is the weakest step.** Most wrong answers come from the language model
+misreading facts it was given (section 8), and Arabic dish names are sometimes not linked to the
+graph, so the system gains nothing over text retrieval on Arabic questions.
 
 **How the evaluation was run.** The test questions were written by two members from the sources.
 They were planned to be frozen before any model was trained, but were merged later than that; no
-model was tuned on them. [Blind check, one of two. If Jad's answers are in: "A third member answered
-40 of the questions from the sources without seeing the references: agreement ..., from Amen's
-table." If they are not in by Sunday December 13: "A planned blind check of 40 references by a third
-member was not done, so the references have no independent check."] The link between questions and the
-graph facts that answer them was checked by one person, the same who wrote part of the questions.
-Amen and Moussa took over some tasks of other members at the end; where that removed an independent
-check, the decision log says so.
+model was tuned on them. A third member answered 40 of the questions again from the sources alone,
+without seeing the references, the graph or the test files; all
+40 agree with the references (decision log D58), so no reference was changed. The link between
+questions and the graph facts that answer them was checked by one person, the same who wrote part of
+the questions. At the end, Amen, Moussa and Jad took over some tasks of other members; where that
+removed an independent check, the decision log says so.
 
 **Two test dishes slipped into the FNDDS training foods.** A late check found three FNDDS training
 foods that are the test dishes warak enab ("Grape leaves stuffed with rice") and mujaddara ("Rice,
@@ -227,3 +321,22 @@ than three hundredths, up on two nutrients and down on one, so the leak did not 
 values, rules and cutoffs as the graph, but no sentence says which allergen group an ingredient is
 in, and they give sodium while the cutoff is stated for salt. The language model must know both by
 itself there, while the graph states them.
+
+## References (Jad's sources: paste into the shared list)
+
+- Hoteit M, Zoghbi E, Al Iskandarani M, et al. Nutritional value of the Middle Eastern diet: analysis of total sugar, salt, and iron in Lebanese traditional dishes. *F1000Research* 2020, 9:1254 (CC BY 4.0). doi:10.12688/f1000research.26278.1
+- Hoteit M, Zoghbi E, Rady A, Shankiti I, Al-Jawaldeh A. Fatty acids quality in Middle Eastern traditional dishes, Arabic sweets and market foods frequently consumed in Lebanon. *Nutrients* 2021;13(7):2462 (CC BY). doi:10.3390/nu13072462
+- Pellett PL, Shadarevian S. *Food Composition: Tables for Use in the Middle East*. 2nd ed. Beirut: American University of Beirut; 1970.
+- U.S. Department of Agriculture, Agricultural Research Service. *Food and Nutrient Database for Dietary Studies (FNDDS) 2021–2023*. FoodData Central, October 2024 release. https://fdc.nal.usda.gov
+- U.S. Department of Agriculture, Agricultural Research Service. *SR Legacy*, April 2018. FoodData Central. https://fdc.nal.usda.gov
+- Department of Health (UK). *Guide to creating a front of pack (FoP) nutrition label for pre-packed products sold through retail outlets*. https://assets.publishing.service.gov.uk/media/5a80cd03ed915d74e33fc7c5/FoP_Nutrition_labelling_UK_guidance.pdf
+- World Health Organization. *Guideline: Sugars intake for adults and children*. Geneva: WHO; 2015.
+- World Health Organization. *Guideline: Sodium intake for adults and children*. Geneva: WHO; 2012.
+- World Health Organization. *Saturated fatty acid and trans-fatty acid intake for adults and children: WHO guideline*. Geneva: WHO; 2023.
+- World Health Organization. *Total fat intake for the prevention of unhealthy weight gain in adults and children: WHO guideline*. Geneva: WHO; 2023.
+- American Diabetes Association Professional Practice Committee. *Standards of Care in Diabetes 2026*, section 5 (nutrition therapy). *Diabetes Care* 2026. https://pmc.ncbi.nlm.nih.gov/articles/PMC12690188
+- Lichtenstein AH, Appel LJ, Vadiveloo M, et al. 2021 Dietary guidance to improve cardiovascular health: a scientific statement from the American Heart Association. *Circulation* 2021;144:e472–e487.
+- Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. *Kidney International* 2024;105(4S):S117–S314.
+- Regulation (EU) No 1169/2011 of the European Parliament and of the Council of 25 October 2011 on the provision of food information to consumers, Annex II. *Official Journal of the European Union* L 304, 22.11.2011.
+- Qwen Team. Qwen2.5 technical report. arXiv:2412.15115, 2024.
+- Wang L, Yang N, Huang X, Yang L, Majumder R, Wei F. Multilingual E5 text embeddings: a technical report. arXiv:2402.05672, 2024.
