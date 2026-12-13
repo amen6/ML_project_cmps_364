@@ -132,7 +132,8 @@ learns to put the right cards on top. Say that M2 never saw a test question or a
   {{rq2_retrieval|Retriever=M2 stage 1 + 2|Recall@5}}.
 - By language: English {{rq2_splits|Retriever=M2 stage 1 + 2|English}}, Arabic
   {{rq2_splits|Retriever=M2 stage 1 + 2|Arabic}} (M2 stage 1 + 2).
-- Why it misses: Table 7.2c, 20 misses checked by hand.
+- Why it misses: Table 7.2c, all 11 misses checked by hand; 10 are Arabic dish names that were
+  not linked, or linked to the wrong dish.
 
 **Notes:** Owner: Moussa. If stage 2 does not beat stage 1, say it plainly: M1's vectors did not
 help the retriever here.
