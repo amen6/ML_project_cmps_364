@@ -321,3 +321,22 @@ than three hundredths, up on two nutrients and down on one, so the leak did not 
 values, rules and cutoffs as the graph, but no sentence says which allergen group an ingredient is
 in, and they give sodium while the cutoff is stated for salt. The language model must know both by
 itself there, while the graph states them.
+
+## References (Jad's sources: paste into the shared list)
+
+- Hoteit M, Zoghbi E, Al Iskandarani M, et al. Nutritional value of the Middle Eastern diet: analysis of total sugar, salt, and iron in Lebanese traditional dishes. *F1000Research* 2020, 9:1254 (CC BY 4.0). doi:10.12688/f1000research.26278.1
+- Hoteit M, Zoghbi E, Rady A, Shankiti I, Al-Jawaldeh A. Fatty acids quality in Middle Eastern traditional dishes, Arabic sweets and market foods frequently consumed in Lebanon. *Nutrients* 2021;13(7):2462 (CC BY). doi:10.3390/nu13072462
+- Pellett PL, Shadarevian S. *Food Composition: Tables for Use in the Middle East*. 2nd ed. Beirut: American University of Beirut; 1970.
+- U.S. Department of Agriculture, Agricultural Research Service. *Food and Nutrient Database for Dietary Studies (FNDDS) 2021–2023*. FoodData Central, October 2024 release. https://fdc.nal.usda.gov
+- U.S. Department of Agriculture, Agricultural Research Service. *SR Legacy*, April 2018. FoodData Central. https://fdc.nal.usda.gov
+- Department of Health (UK). *Guide to creating a front of pack (FoP) nutrition label for pre-packed products sold through retail outlets*. https://assets.publishing.service.gov.uk/media/5a80cd03ed915d74e33fc7c5/FoP_Nutrition_labelling_UK_guidance.pdf
+- World Health Organization. *Guideline: Sugars intake for adults and children*. Geneva: WHO; 2015.
+- World Health Organization. *Guideline: Sodium intake for adults and children*. Geneva: WHO; 2012.
+- World Health Organization. *Saturated fatty acid and trans-fatty acid intake for adults and children: WHO guideline*. Geneva: WHO; 2023.
+- World Health Organization. *Total fat intake for the prevention of unhealthy weight gain in adults and children: WHO guideline*. Geneva: WHO; 2023.
+- American Diabetes Association Professional Practice Committee. *Standards of Care in Diabetes 2026*, section 5 (nutrition therapy). *Diabetes Care* 2026. https://pmc.ncbi.nlm.nih.gov/articles/PMC12690188
+- Lichtenstein AH, Appel LJ, Vadiveloo M, et al. 2021 Dietary guidance to improve cardiovascular health: a scientific statement from the American Heart Association. *Circulation* 2021;144:e472–e487.
+- Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. *Kidney International* 2024;105(4S):S117–S314.
+- Regulation (EU) No 1169/2011 of the European Parliament and of the Council of 25 October 2011 on the provision of food information to consumers, Annex II. *Official Journal of the European Union* L 304, 22.11.2011.
+- Qwen Team. Qwen2.5 technical report. arXiv:2412.15115, 2024.
+- Wang L, Yang N, Huang X, Yang L, Majumder R, Wei F. Multilingual E5 text embeddings: a technical report. arXiv:2402.05672, 2024.
