@@ -305,7 +305,7 @@ graph, so the system gains nothing over text retrieval on Arabic questions.
 **How the evaluation was run.** The test questions were written by two members from the sources.
 They were planned to be frozen before any model was trained, but were merged later than that; no
 model was tuned on them. A third member answered 40 of the questions again from the sources alone,
-with the help of an AI assistant, without seeing the references, the graph or the test files; all
+without seeing the references, the graph or the test files; all
 40 agree with the references (decision log D58), so no reference was changed. The link between
 questions and the graph facts that answer them was checked by one person, the same who wrote part of
 the questions. At the end, Amen, Moussa and Jad took over some tasks of other members; where that
