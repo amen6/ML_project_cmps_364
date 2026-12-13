@@ -39,6 +39,41 @@ flowchart LR
 Sources, links and licences: [docs/DATASETS.md](docs/DATASETS.md). The final pre-build check
 of every source and decision: [docs/VALIDATION.md](docs/VALIDATION.md).
 
+## Results
+
+All numbers are from [`results/tables/`](results/tables/) (written by `12_make_tables.py`; seed 0
+unless stated; 95% bootstrap CIs; McNemar's exact test against ours).
+
+**RQ3, the four systems on 200 test questions** (`rq3_systems`, `rq3_safety`, `rq3_traceability`):
+
+| System | Accuracy [95% CI] | Unsafe allergen answers | Rated fully supported |
+|---|---|---|---|
+| LLM only | 0.325 [0.265, 0.385] | 0.279 | 0.140 |
+| Text RAG | 0.410 [0.340, 0.480] | 0.488 | 0.100 |
+| Graph RAG, untrained retriever | 0.420 [0.355, 0.490] | 0.093 | 0.420 |
+| **Ours (M1 + M2)** | **0.535 [0.470, 0.610]** (3 seeds: 0.543 ± 0.014) | **0.070** | **0.540** |
+
+Ours beats every baseline (McNemar p < 0.001, 0.019, 0.012). The gain comes from the measured
+levels stored in the graph: on the graph before repair 0.545, with M2 stage 1 only 0.545, and with
+M1's *predicted* levels instead of the measured ones 0.390 (`rq3_ablations`). Of the 93 wrong
+answers, 78 are the language model misreading facts it was given (`error_breakdown`).
+
+**RQ2, retrieval** (`rq2_retrieval`): Recall@5 of M2 stage 1 0.970 ± 0.000, stage 1 + 2
+0.956 ± 0.014 (3 seeds), against keywords (BM25) 0.581 and the untrained encoder 0.479. All 11
+misses but one are Arabic dish names that were not linked (`rq2_misses`).
+
+**RQ1, M1** (`rq1_levels`, `rq1_errors`): on held-out FNDDS foods M1 beats the MLP and the most
+frequent level in macro-F1 on every nutrient (fat 0.663 vs 0.575 vs 0.264); on the 30 lab-measured Arab
+dishes the result is mixed (fat macro-F1 0.545 vs most frequent 0.464, accuracy below it). On the
+200 hand-labeled extracted triples it scores real errors with AUC 0.752, catches 22 of 37 wrong
+triples and fixes 6.
+
+**Data** (`graph_stats`, `extraction_quality`): graph v0 has 4,889 nodes and 54,266 edges; the
+extracted ingredient facts have precision 0.815 (two labelers on 50: agreement 0.960, kappa 0.875).
+
+Worked examples: [`results/examples.md`](results/examples.md). Decisions behind every result:
+[docs/DECISIONS.md](docs/DECISIONS.md).
+
 ---
 
 ## Start here
@@ -198,6 +233,40 @@ token = userdata.get('GH_TOKEN')
 import sys; sys.path.insert(0, "/content/repo/src")   # lets this notebook import foodkg now
 !python scripts/00_check_env.py
 ```
+
+## How to reproduce
+
+Raw data go in the Drive folder `P12-data` ([docs/DATASETS.md](docs/DATASETS.md) has every
+download link); every path comes from `configs/paths.yaml`. The LLM and the trained models run on a
+free Colab T4 ([docs/COLAB.md](docs/COLAB.md)); the notebooks in `notebooks/` hold the same commands
+as cells. Run from the repository root, in order:
+
+```bash
+pip install -r requirements.txt
+python scripts/00_check_env.py
+# data and graph (notebooks/jad_data.ipynb)
+python scripts/01_prepare_usda.py --seed 0
+python scripts/02_prepare_recipes.py --seed 0
+python scripts/03_extract_arab.py --step all --seed 0       # frozen: needs --overwrite to redo
+python scripts/03b_calc_values.py --seed 0
+python scripts/04_build_graph.py --seed 0
+# M1 (notebooks/jouni_m1.ipynb)
+python scripts/05_node_features.py --seed 0
+python scripts/06_train_m1.py --model rgcn --mode main --seed 0          # also seeds 1, 2
+for k in 0 1 2 3 4; do python scripts/06_train_m1.py --mode cv --fold $k --seed 0; done
+python scripts/07_detect_repair.py --seed 0
+# M2
+python scripts/08_gen_m2_data.py --seed 0
+python scripts/09_train_m2.py --stage 1 --seed 0                       # also seeds 1, 2
+python scripts/09_train_m2.py --stage 2 --seed 0
+python scripts/10_eval_retrieval.py --variant stage2 --seed 0 --questions test_questions
+# the four systems, then every table (notebooks/amen_systems_eval.ipynb)
+python scripts/11_run_systems.py --system ours --seed 0                 # and the other systems
+python scripts/12_make_tables.py --seed 0
+```
+
+Each script's docstring lists its options (baselines, ablations, seeds). The committed run files
+in `results/runs/` let `12_make_tables.py` rebuild every table without a GPU.
 
 ## How we work (summary)
 
