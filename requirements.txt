@@ -1,5 +1,35 @@
-# Full environment for Colab / Kaggle (torch is already installed there).
-# Usage, from the repository root:   pip install -r requirements.txt
-# Member 4 pins exact versions on Thu Nov 26 (pip freeze) once the LLM backend is frozen;
-# Member 4 pins them again from the final Colab session before tagging v1.0.
+# Full environment, pinned from the final Colab session (gate 3, Sun Dec 13, Python 3.13.18):
+# 431 tests passed, 1 failed (D63), every table rebuilt identically. Usage, from the repository root:
+#   pip install -r requirements.txt
+# On Colab, torch is preinstalled (there: 2.14.1+cu130). The session's full `pip freeze`
+# (726 packages, many Colab-only) is kept on Drive: P12-data/requirements_freeze.txt.
 -e .[gnn,llm,demo,eval,dev]
+
+# core
+numpy==2.4.6
+pandas==2.2.3
+pyarrow==23.0.1
+networkx==3.7
+rapidfuzz==3.14.7
+pyyaml==6.0.4
+tqdm==4.67.3
+scikit-learn==1.6.1
+openpyxl==3.1.5
+# gnn
+torch==2.14.1
+torch_geometric==2.8.1
+matplotlib==3.10.0
+# llm
+transformers==5.24.1
+accelerate==1.16.0
+bitsandbytes==0.51.0
+sentence-transformers==5.7.0
+rank_bm25==0.2.2
+huggingface-hub==1.33.0
+tokenizers==0.23.3
+safetensors==0.8.0
+# demo, eval, dev
+gradio==6.33.0
+statsmodels==0.15.0
+pytest==9.2.0
+ruff==0.17.7
