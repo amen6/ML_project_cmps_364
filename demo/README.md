@@ -11,7 +11,10 @@ Two tabs.
 - **Ask.** Inputs: a question box (English or Arabic), a condition dropdown
   (`schema.CONDITIONS` + none), an allergy dropdown (`schema.ALLERGENS` + none), **Ask**, and
   **Random tested question**, which picks one of the questions of `demo/examples.json` and asks
-  it. Outputs: the verdict as a coloured badge (green: low / fine / does not contain; orange:
+  it. Outputs: the verdict **computed from the five graph facts by our rule table**
+  (`foodkg.eval.traceability.derive`, the check behind "verdict follows from the cited facts"),
+  with a line saying whether the language model's own verdict agrees (when it does not, the
+  warning names both), as a coloured badge (green: low / fine / does not contain; orange:
   medium / limit / may contain; red: high / avoid / contains), the answer sentence, **the five facts
   the answer was given, drawn as a graph** (dish → ingredient → allergen group, dish → level →
   condition; cited facts orange, M1's predictions dashed), and the cited facts with their source

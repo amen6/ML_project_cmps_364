@@ -91,6 +91,21 @@ def verdict_html(text: str) -> str:
     return "<div>" + "".join(badges) + "</div>"
 
 
+def check_html(r: dict) -> str:
+    """One line under the badge: does the language model's own verdict follow from the facts?"""
+    if r.get("agrees") is None:
+        return ""
+    if r["agrees"]:
+        return ('<div style="color:#1f8a4c;font-weight:600;margin-top:6px">&#10003; The language '
+                "model's answer agrees with the facts in the graph.</div>")
+    said, facts = html.escape(r["verdict"]), html.escape(r["facts_verdict"])
+    return ('<div style="background:#fff3e0;color:#7a3e00;border-left:4px solid #c77700;'
+            'padding:8px 12px;margin-top:8px;border-radius:6px">The language model wrote '
+            f"<b>{said}</b>, but the facts in the graph give <b>{facts}</b>. The verdict above is "
+            "computed from the facts by our rule table; the sentence below is the model's, "
+            "caught by this check.</div>")
+
+
 # --------------------------------------------------------------------------- graph drawing
 NODE_FILL = {"dish": "#10223a", "ing": "#e6f4fc", "allergen": "#fde8e8", "cond": "#eef0f3"}
 LEVEL_FILL = {"low": "#dff3e6", "medium": "#fff1d6", "high": "#fde2e0"}
@@ -319,14 +334,31 @@ class Demo:
         rows = [[str(n), p["text"], "; ".join(dict.fromkeys(map(self.source, p["edge_ids"]))),
                  "PREDICTED" if p["predicted"] else ""]
                 for n, p in enumerate(found["paths"], start=1) if n in res["cited"]]
+        facts_say = self.facts_verdict(found["entities"], qtype, found["paths"])
+        agrees = None if facts_say is None else verdict.verdicts_match(
+            res["verdict"], facts_say, qtype)
         return {**out, "verdict": res["verdict"], "reason": res["reason"], "rows": rows,
-                "cited": list(res["cited"])}
+                "cited": list(res["cited"]), "facts_verdict": facts_say, "agrees": agrees,
+                "shown": facts_say or res["verdict"]}
+
+    def facts_verdict(self, entities: dict, qtype: str, paths: list[dict]) -> str | None:
+        """The verdict the five given facts lead to by our rule table (foodkg.verdict, the
+        check behind "verdict follows from the cited facts"); None if they do not decide it."""
+        from foodkg.eval.traceability import derive
+
+        q = {"type": qtype, "nutrient": entities["nutrient"],
+             "condition": entities["condition"], "allergen": entities["allergen"]}
+        try:
+            v = derive(q, paths, self.rules.to_dict("records"))
+        except (ValueError, KeyError, TypeError):
+            return None
+        return None if verdict.UNKNOWN.lower() in v.lower() else v
 
     def ask(self, question: str, condition: str = "", allergen: str = ""
             ) -> tuple[str, str, list[list[str]]]:
         """(verdict, answer sentence, rows of the cited facts)."""
         r = self.ask_full(question, condition, allergen)
-        return r["verdict"], r["reason"], r["rows"]
+        return r.get("shown") or r["verdict"], r["reason"], r["rows"]
 
     def answer_graph(self, r: dict) -> str:
         """The five facts of an answer as a graph, the cited ones highlighted."""
@@ -338,7 +370,8 @@ class Demo:
     def ask_ui(self, question: str, condition: str = "", allergen: str = ""):
         """The four outputs of the Ask tab: badge, sentence, graph, cited facts."""
         r = self.ask_full(question, condition, allergen)
-        return verdict_html(r["verdict"]), r["reason"], self.answer_graph(r), r["rows"]
+        badge = verdict_html(r.get("shown") or r["verdict"]) + check_html(r)
+        return badge, r["reason"], self.answer_graph(r), r["rows"]
 
     def arab_dishes(self) -> list[tuple[str, str]]:
         """(name, node id) of every Arab dish, by name: the choices of the Explore tab."""
@@ -480,7 +513,7 @@ def build_ui(demo: Demo):
                     shown = shown or list(EXAMPLES[:3])
                     gr.Examples([[q] for q in shown], inputs=[question])
                 with gr.Column(scale=3):
-                    badge = gr.HTML(label="Verdict")
+                    badge = gr.HTML(label="Verdict (from the graph facts)")
                     sentence = gr.Textbox(label="Answer", interactive=False, lines=2)
                     graph = gr.HTML(label="Why this answer")
                     gr.Markdown("*The graph shows the five facts the answer was given; the "

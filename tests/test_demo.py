@@ -190,3 +190,23 @@ def test_explore_marks_what_m1_removed_and_added(demo):
     assert "M1 guess" in svg and "stroke-dasharray" in svg
     relations = [row[0] for row in table]
     assert "contains (removed by M1)" in relations and "contains (added by M1)" in relations
+
+
+def test_the_facts_overrule_a_misread_verdict(demo):
+    """The fake model says "does not contain" while the facts say "contains": the badge shows
+    the facts' verdict and the check says the model disagrees."""
+    llm.set_fake(lambda p: json.dumps({"verdict": "does not contain", "reason": "No sesame.",
+                                       "cited": [1]}))
+    try:
+        r = demo.ask_full("Does hummus contain sesame?")
+        assert r["facts_verdict"] == "contains" and r["agrees"] is False
+        assert r["shown"] == "contains" and r["verdict"] == "does not contain"
+        badge = demo.ask_ui("Does hummus contain sesame?")[0]
+        assert app.RED in badge and "the facts in the graph give" in badge
+    finally:
+        llm.set_fake(None)
+
+
+def test_a_right_answer_gets_the_check_mark(demo, prompts):
+    r = demo.ask_full("Does hummus contain sesame?")
+    assert r["agrees"] is True and "agrees with the facts" in app.check_html(r)
