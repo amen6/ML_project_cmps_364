@@ -1,0 +1,28 @@
+{
+ "config": {
+  "graph": "v0",
+  "ranker": "stage2",
+  "arabic_variants": false,
+  "complete_facts": true
+ },
+ "validation_accuracy": 0.98125,
+ "n_validation": 160,
+ "all": {
+  "repaired/stage2/arabic=off/complete=off": 0.81875,
+  "repaired/stage2/arabic=off/complete=on": 0.9625,
+  "repaired/stage2/arabic=on/complete=off": 0.81875,
+  "repaired/stage2/arabic=on/complete=on": 0.9625,
+  "repaired/stage1/arabic=off/complete=off": 0.8625,
+  "repaired/stage1/arabic=off/complete=on": 0.9625,
+  "repaired/stage1/arabic=on/complete=off": 0.8625,
+  "repaired/stage1/arabic=on/complete=on": 0.9625,
+  "v0/stage2/arabic=off/complete=off": 0.86875,
+  "v0/stage2/arabic=off/complete=on": 0.98125,
+  "v0/stage2/arabic=on/complete=off": 0.86875,
+  "v0/stage2/arabic=on/complete=on": 0.98125,
+  "v0/stage1/arabic=off/complete=off": 0.9125,
+  "v0/stage1/arabic=off/complete=on": 0.98125,
+  "v0/stage1/arabic=on/complete=off": 0.9125,
+  "v0/stage1/arabic=on/complete=on": 0.98125
+ }
+}
