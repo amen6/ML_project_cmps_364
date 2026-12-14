@@ -420,7 +420,11 @@ def build_ui(demo: Demo):
                                 "training dishes that the system answered correctly in a check "
                                 "run before this demo.*" if tested else
                                 "*No tested questions yet: run --make-examples.*")
-                    shown = [q["question"] for q in tested[:6]] or list(EXAMPLES[:3])
+                    shown = [next(q["question"] for q in tested if (q["type"], q["lang"]) == c)
+                             for c in [(t, lang) for t in verdict.QUESTION_TYPES
+                                       for lang in ("en", "ar")]
+                             if any((q["type"], q["lang"]) == c for q in tested)]
+                    shown = shown or list(EXAMPLES[:3])
                     gr.Examples([[q] for q in shown], inputs=[question])
                 with gr.Column(scale=3):
                     badge = gr.HTML(label="Verdict")
