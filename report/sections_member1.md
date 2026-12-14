@@ -27,8 +27,14 @@ the end-to-end gain comes from the measured levels stored in the graph: removing
 second stage changes nothing measurable, and answering from M1's predicted levels instead drops
 accuracy to {{rq3_ablations|System=Ours, M1's predicted levels|Accuracy [95% CI]}}. Most remaining
 errors (a share of {{error_breakdown|Cause=LLM reasoning|Share}}) are the language model misreading facts it
-was given. The main limitation is the size of the measured test set: 30 dishes, most of them at the
-same level.
+was given. A second version (v2) therefore takes the verdict from the retrieved graph facts with our
+rule table; its settings were chosen on validation questions about training dishes, and it was
+evaluated once on a second test set of 160 new questions, made and locked before v2 existed. There
+v2 answers {{test2_systems|System=Ours v2 (rule verdict)|Seed=0|Accuracy [95% CI]}} correctly
+against {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}} for v1 and
+{{test2_systems|System=Text RAG|Accuracy [95% CI]}} for text retrieval; every question it gets wrong
+is one whose answer is "I don't know". The main limitation is the size of the measured test set: 30
+dishes, most of them at the same level.
 
 ## 1 Introduction
 
@@ -74,7 +80,9 @@ text retrieval. We test it with three questions:
 baselines, and M2 retrieves far better than keyword search. M1 learns transferable patterns on USDA
 foods but not reliably on the 30 measured Arab dishes. Neither model changes the final accuracy: the
 gain comes from grounding the answer in measured, structured facts, and the language model's
-reasoning over those facts is now the main source of error (sections 7 and 8).
+reasoning over those facts is the main source of error (sections 7 and 8). Letting the rule table
+read the same facts (v2, section 7.4) removes that error: on a new, locked test set, v2 answers every
+question right except those whose answer is "I don't know".
 
 **Contributions.** (i) A knowledge graph of 101 Arab dishes whose facts each carry a source, joined
 to USDA foods through shared ingredient nodes. (ii) An evaluation of transfer from USDA foods with
@@ -191,6 +199,52 @@ the graph has, so it measures wrong facts, not missing ones.
 
 {{table:extraction_quality}}
 
+## 7.4 v2: the verdict from the rule table (designed after v1's analysis)
+
+*This section goes after Amen's 7.3 in the report.*
+
+Section 8 shows that most of v1's wrong answers come from the language model misreading facts it
+was given, for example reading *is a limit for* as *within the limit*. v2 keeps linking, the graph
+and M2's top five facts, and takes the verdict that those facts give under the phase-1 rule table
+(the function behind the traceability check "verdict follows from the cited facts"); its reason
+quotes the facts used. Text retrieval and the language model alone keep the model's verdict: they
+have no structured facts to apply the rules to. That difference is the point of a knowledge graph.
+
+Because test set 1 informed this design, we chose v2's settings on a **validation set** of 160
+questions about the 71 training dishes only, with references from the sources (the book and
+calculator levels, the rule table, the book recipe text read with the verdict guide's group words),
+and evaluated it on **test set 2**: 160 new questions about the 30 test dishes, drawn at random from
+the combinations test set 1 never asked, with references from the same sources as test set 1 (the
+generator first reproduces all 200 references of test set 1), made and locked before v2 ran
+(decision log D64, D65). Of the four settings, two mattered on validation: letting a condition see
+every level of the dish and an allergen every ingredient of it ("does not contain" needs the whole
+list), and using the graph **without** M1's repair, which had removed correct facts. Arabic spelling
+variants made no difference, and M2 stage 1 and stage 1 + 2 tied; we kept stage 1 + 2.
+
+**Table 7.4.** v2 and the v1 systems on test set 2 (160 new questions).
+
+{{table:test2_systems}}
+
+On test set 2, v1 ranks the baselines as on test set 1, and v2 answers
+{{test2_systems|System=Ours v2 (rule verdict)|Seed=0|Accuracy [95% CI]}} correctly
+(v1: {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}}). By type, v2 gets
+{{test2_systems_by_type|Type=level|Accuracy}} of the level questions,
+{{test2_systems_by_type|Type=suitability|Accuracy}} of the suitability questions,
+{{test2_systems_by_type|Type=two_constraint|Accuracy}} of the two-constraint questions and
+{{test2_systems_by_type|Type=allergen|Accuracy}} of the allergen questions. Every question v2 gets
+wrong on test set 2 has the reference "I don't know": the published ingredient list of those dishes
+names an unspecified part ("basic stuffing"), while the graph stores the parts it does name, so v2
+answers "does not contain". On test set 1, which shaped the design, v2 reaches
+{{v2_test1|System=Ours v2 (rule verdict)|Seed=0|Accuracy [95% CI]}}; that number is post-hoc and
+optimistic.
+
+Two consequences are as important as the gain. **The gain comes from the structured facts and the
+rules, not from the learned models**: the three M2 seeds give the same accuracy, because a verdict
+now uses every level and ingredient fact of the dish, and the chosen graph is the one before M1's
+repair. M1 and M2 remain evaluated on their own tasks (RQ1, RQ2). And the validation accuracy is
+close to its ceiling, because its references come from the same book and calculator levels the
+graph holds: validation chose between settings, test set 2 measures the result.
+
 ## 8 Worked examples and error analysis
 
 From the final run `results/runs/ours_seed0.jsonl` (M2 stage 1 + 2, M1-repaired graph). Two right answers and one wrong one, each with the question, the five facts the language model was given, their sources and the answer. All three questions are about test dishes, whose levels come from the LU lab measurements. The wrong answer's cause is the one `foodkg.eval.errors` gives (the error breakdown table).
@@ -259,7 +313,7 @@ language model had the facts and still answered wrongly.
 
 {{table:error_breakdown}}
 
-The largest cause is the language model itself: in {{error_breakdown|Cause=LLM reasoning|Wrong answers}} wrong answers ({{error_breakdown|Cause=LLM reasoning|Share}} of them) every fact that decides the reference was among the five it was given. The oracle, given exactly those facts, gets only {{error_breakdown|Cause=LLM reasoning|Oracle gets it right}} of these right, so a better retriever would not fix them; example 3 shows a frequent pattern, reading *is a limit for* as *within the limit*. The next causes are facts missing from the graph ({{error_breakdown|Cause=missing fact|Wrong answers}}) and linking ({{error_breakdown|Cause=linking|Wrong answers}}, all of them Arabic questions). Work should therefore go first into how the answer step applies the rules, then into the graph's missing facts and Arabic dish names.
+The largest cause is the language model itself: in {{error_breakdown|Cause=LLM reasoning|Wrong answers}} wrong answers ({{error_breakdown|Cause=LLM reasoning|Share}} of them) every fact that decides the reference was among the five it was given. The oracle, given exactly those facts, gets only {{error_breakdown|Cause=LLM reasoning|Oracle gets it right}} of these right, so a better retriever would not fix them; example 3 shows a frequent pattern, reading *is a limit for* as *within the limit*. The next causes are facts missing from the graph ({{error_breakdown|Cause=missing fact|Wrong answers}}) and linking ({{error_breakdown|Cause=linking|Wrong answers}}, all of them Arabic questions). Work should therefore go first into how the answer step applies the rules, then into the graph's missing facts and Arabic dish names. Section 7.4 does the first: v2 takes the verdict from the facts with the rule table.
 
 ## 9 Limitations and responsible use
 
@@ -310,6 +364,14 @@ without seeing the references, the graph or the test files; all
 questions and the graph facts that answer them was checked by one person, the same who wrote part of
 the questions. At the end, Amen, Moussa and Jad took over some tasks of other members; where that
 removed an independent check, the decision log says so.
+
+**v2 came after the first evaluation.** It was designed from v1's errors on test set 1, so its
+number there is optimistic; its settings were chosen on training-dish questions and its result is
+measured on test set 2, made and locked before it ran. Test set 2 is about the same 30 dishes, its
+questions are worded from templates (simpler than test set 1's), and its references share the
+verdict guide's rules with v2's answer step: it tests whether the right facts are found and read
+correctly, not whether the rules are right. v2 cannot answer "I don't know" for a dish whose
+ingredient list is incomplete, because the graph does not record that a list is incomplete.
 
 **Two test dishes slipped into the FNDDS training foods.** A late check found three FNDDS training
 foods that are the test dishes warak enab ("Grape leaves stuffed with rice") and mujaddara ("Rice,
