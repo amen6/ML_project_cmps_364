@@ -233,6 +233,17 @@ allergen part of every two-constraint reference) comes from it.
 | evidence | the words of the LU list, e.g. `tahini` |
 | notes | |
 
+### `test2_questions`: `data/test2/questions.jsonl` (Member 1, D64) — test set 2
+160 questions about the 30 test dishes, made by `scripts/14_make_test2.py` from combinations test
+set 1 never asked and locked before v2 ran; same fields as `test_questions`, with
+`gold_edge_ids` empty and `missing` null (accuracy only). See data/test2/README.md.
+
+### `val_questions`: `data/val/questions.jsonl` (Member 1, D65) — v2 validation, not a test set
+About 160 questions about the **training** dishes only, made by `scripts/15_v2.py --make-val`
+(`foodkg.eval.valset`) to choose v2's switches: `qid, question, lang, type, dish, nutrient,
+condition, allergen, reference_verdict`. References from the sources (book and calculator
+levels, the rule table, the book recipe text read with the verdict guide's group words).
+
 ### `dev_questions`: `data/dev/questions.jsonl` (Member 4) — not a test set
 20 questions about **training** dishes (5 per type, 5 in Arabic, `qid` `d01`–`d20`), same
 fields as `test_questions`. Not secret: the skeleton, prompt tuning, system development and
