@@ -173,3 +173,20 @@ def test_tested_examples_are_about_training_dishes():
         found = link(q["question"], ALIASES)
         assert found["dish"].removeprefix("dish:arab:") in train, q["question"]
         assert app.question_type(found) == q["type"], q["question"]
+
+
+def test_explore_marks_what_m1_removed_and_added(demo):
+    g = demo.graph
+    e = g.edges
+    first = e.index[(e["head"] == "dish:arab:hummus") & (e["relation"] == "contains")][0]
+    removed = e.loc[[first]].assign(status="removed", tail="ing:900003",
+                                    edge_id="e_removed0001")
+    added = e.loc[[first]].assign(source="m1", status="predicted", tail="ing:900001",
+                                  edge_id="e_added000001")
+    full = app.Graph(g.nodes, pd.concat([e, removed, added], ignore_index=True))
+    d = app.Demo(g, demo.ranker, demo.aliases, demo.rules, full=full)
+    svg, table = d.explore("dish:arab:hummus")
+    assert "removed by M1" in svg and 'text-decoration="line-through"' in svg
+    assert "added by M1" in svg and 'stroke-dasharray' in svg
+    relations = [row[0] for row in table]
+    assert "contains (removed by M1)" in relations and "contains (added by M1)" in relations

@@ -92,76 +92,111 @@ def verdict_html(text: str) -> str:
 
 
 # --------------------------------------------------------------------------- graph drawing
-COLUMN = {"dish": 0, "ing": 1, "level": 2, "allergen": 2, "cond": 3}
 NODE_FILL = {"dish": "#10223a", "ing": "#e6f4fc", "allergen": "#fde8e8", "cond": "#eef0f3"}
 LEVEL_FILL = {"low": "#dff3e6", "medium": "#fff1d6", "high": "#fde2e0"}
-COL_W, BOX_W, BOX_H, ROW_H, TOP = 230, 190, 40, 58, 30
+ORANGE, LINE, REMOVED = "#ff7a1a", "#9aa8b8", "#c62828"
+COL_W, BOX_W, BOX_H, ROW_H, TOP = 300, 240, 38, 52, 44
+# column and group of each node kind: dish | level, ingredient | condition, allergen group
+PLACE = {"dish": (0, 0), "level": (1, 0), "ing": (1, 1), "cond": (2, 0), "allergen": (2, 1)}
+GROUP_TITLE = {(1, 0): "has level", (1, 1): "contains"}
 
 
 def _node_kind(node: str) -> str:
     return node.split(":", 1)[0]
 
 
-def _short(text: str, n: int = 26) -> str:
+def _short(text: str, n: int = 31) -> str:
     return text if len(text) <= n else text[: n - 1] + "…"
 
 
+def edge_style(e) -> str:
+    """ "removed" (M1 took it out), "predicted" (M1 added or guessed it) or "fact"."""
+    if e["status"] == "removed":
+        return "removed"
+    if e["source"] == "m1" or e["status"] == "predicted" or e["relation"] == "may_contain":
+        return "predicted"
+    return "fact"
+
+
 def graph_svg(graph: Graph, edge_ids, cited=(), title: str = "") -> str:
-    """The given edges as a left-to-right graph: dish, ingredient, level or allergen group,
-    condition. Edges in ``cited`` are drawn bold in the accent colour, M1's predictions dashed.
-    Plain SVG: no library, nothing loaded from outside."""
-    edges = graph.edges.set_index("edge_id")
+    """The given edges, left to right: the dish; its levels and its ingredients (two labelled
+    groups); the conditions and allergen groups they lead to. Cited edges are orange, M1's
+    additions dashed, M1's removals red and crossed out. Plain SVG: no library."""
+    edges = graph.edges.drop_duplicates("edge_id").set_index("edge_id")
     ids = [e for e in dict.fromkeys(edge_ids) if e in edges.index]
     if not ids:
         return ""
     cited = set(cited)
     rows = edges.loc[ids]
     nodes = list(dict.fromkeys([*rows["head"], *rows["tail"]]))
-    columns: dict[int, list[str]] = {}
+    groups: dict[tuple[int, int], list[str]] = {}
     for n in nodes:
-        columns.setdefault(COLUMN.get(_node_kind(n), 1), []).append(n)
-    used = sorted(columns)
-    x_of = {c: 20 + i * COL_W for i, c in enumerate(used)}
+        groups.setdefault(PLACE.get(_node_kind(n), (1, 1)), []).append(n)
+    for k in groups:
+        groups[k].sort(key=lambda n: graph.name(n).lower())
+    cols = sorted({c for c, _ in groups})
+    x_of = {c: 20 + i * COL_W for i, c in enumerate(cols)}
+    first = max((len(v) for (c, g), v in groups.items() if g == 0 and c > 0), default=0)
+    y0 = {0: TOP, 1: TOP + (first + 1) * ROW_H if first else TOP}
     pos = {}
-    for c in used:
-        for i, n in enumerate(sorted(columns[c], key=lambda n: graph.name(n))):
-            pos[n] = (x_of[c], TOP + i * ROW_H)
-    width = 20 + len(used) * COL_W
-    height = TOP + max(len(v) for v in columns.values()) * ROW_H + 10
+    for (c, g), members in groups.items():
+        for i, n in enumerate(members):
+            pos[n] = (x_of[c], y0[g] + i * ROW_H)
+    style_of = {eid: edge_style(e) for eid, e in rows.iterrows()}
+    into = {}
+    for eid, e in rows.iterrows():
+        into.setdefault(e["tail"], []).append(style_of[eid])
+    width = 20 + len(cols) * COL_W - (COL_W - BOX_W - 20)
+    height = max(y for _, y in pos.values()) + BOX_H + 16
     out = [f'<svg viewBox="0 0 {width} {height}" width="100%" '
-           f'style="max-width:{width}px;font-family:Inter,Arial,sans-serif" role="img" '
-           f'aria-label="{html.escape(title or "graph")}">']
+           f'style="max-width:{width}px;font-family:Inter,Arial,sans-serif;background:#fff;'
+           f'border-radius:12px" role="img" aria-label="{html.escape(title or "graph")}">']
+    for (c, g), label in GROUP_TITLE.items():
+        if (c, g) in groups and c in x_of:
+            out.append(f'<text x="{x_of[c] + BOX_W / 2}" y="{y0[g] - 12}" text-anchor="middle" '
+                       f'font-size="12" font-weight="700" fill="#5f6b7a">{label}</text>')
     for eid, e in rows.iterrows():          # edges first, under the boxes
         (x1, y1), (x2, y2) = pos[e["head"]], pos[e["tail"]]
         x1, y1, y2 = x1 + BOX_W, y1 + BOX_H / 2, y2 + BOX_H / 2
-        mid = (x1 + x2) / 2
-        on = eid in cited
-        colour = "#ff7a1a" if on else "#9aa8b8"
-        dash = ' stroke-dasharray="6 4"' if e["relation"] == "may_contain" else ""
+        mid, style, on = (x1 + x2) / 2, style_of[eid], eid in cited
+        colour = ORANGE if on else REMOVED if style == "removed" else LINE
+        dash = ' stroke-dasharray="6 4"' if style != "fact" else ""
         out.append(f'<path d="M{x1},{y1} C{mid},{y1} {mid},{y2} {x2},{y2}" fill="none" '
                    f'stroke="{colour}" stroke-width="{3.5 if on else 1.6}"{dash}/>')
-        label = RELATION_NAMES.get(e["relation"], e["relation"])
-        out.append(f'<text x="{mid}" y="{(y1 + y2) / 2 - 5}" text-anchor="middle" '
-                   f'font-size="11" fill="{"#c25400" if on else "#5f6b7a"}" '
-                   f'font-weight="{700 if on else 400}">{html.escape(label)}</text>')
+        if PLACE.get(_node_kind(e["head"]), (1, 1))[0] > 0:     # second hop: say the relation
+            label = RELATION_NAMES.get(e["relation"], e["relation"])
+            out.append(f'<text x="{mid}" y="{(y1 + y2) / 2 - 5}" text-anchor="middle" '
+                       f'font-size="11" fill="{"#c25400" if on else "#5f6b7a"}" '
+                       f'font-weight="{700 if on else 400}">{html.escape(label)}</text>')
+        elif style != "fact":                                    # first hop: only M1's marks
+            text = "removed by M1" if style == "removed" else "added by M1"
+            out.append(f'<text x="{x2 - 6}" y="{y2 - 6}" text-anchor="end" font-size="10" '
+                       f'font-weight="700" fill="{REMOVED if style == "removed" else "#5f6b7a"}"'
+                       f'>{text}</text>')
     for n, (x, y) in pos.items():
         kind, name = _node_kind(n), graph.name(n)
         fill = LEVEL_FILL.get(n.rsplit(":", 1)[-1], "#fff") if kind == "level" else \
             NODE_FILL.get(kind, "#fff")
         ink = "#fff" if kind == "dish" else "#10223a"
+        marks = set(into.get(n, []))
+        gone, guessed = marks == {"removed"}, marks == {"predicted"}
+        stroke = REMOVED if gone else "#10223a"
+        dash = ' stroke-dasharray="5 3"' if guessed or gone else ""
+        deco = ' text-decoration="line-through"' if gone else ""
         out.append(f'<g><title>{html.escape(name)}</title>'
                    f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" rx="9" '
-                   f'fill="{fill}" stroke="#10223a" stroke-width="1"/>'
+                   f'fill="{fill}" stroke="{stroke}" stroke-width="{1.6 if gone else 1}"{dash}/>'
                    f'<text x="{x + BOX_W / 2}" y="{y + BOX_H / 2 + 5}" text-anchor="middle" '
-                   f'font-size="13" font-weight="600" fill="{ink}">'
+                   f'font-size="13" font-weight="600" fill="{REMOVED if gone else ink}"{deco}>'
                    f'{html.escape(_short(name))}</text></g>')
     out.append("</svg>")
     return "".join(out)
 
 
 def dish_edge_ids(graph: Graph, dish: str) -> list[str]:
-    """A dish's neighbourhood: its ingredients (and M1's may-contain guesses), its levels, the
-    allergen groups of those ingredients and the guideline rules of those levels."""
+    """A dish's neighbourhood: its ingredients (and M1's additions, guesses and removals, when
+    the graph keeps them), its levels, the allergen groups of those ingredients and the
+    guideline rules of those levels."""
     out = graph.out(dish)
     own = out[out["relation"].isin(["contains", "may_contain", "has_level"])]
     ings = set(own.loc[own["relation"] != "has_level", "tail"])
@@ -219,9 +254,12 @@ class Demo:
     aliases: pd.DataFrame
     rules: pd.DataFrame
     status: str = ""
+    full: Graph | None = None      # the same graph with M1's removed edges (Explore tab)
 
     def __post_init__(self) -> None:
-        self._edges = self.graph.edges.set_index("edge_id")[["source", "source_ref"]]
+        self.full = self.full or self.graph
+        self._edges = self.full.edges.drop_duplicates("edge_id").set_index("edge_id")[
+            ["source", "source_ref"]]
         self._rules = self.rules.set_index("rule_id")["guideline"].to_dict()
 
     def full_question(self, question: str, condition: str, allergen: str) -> str:
@@ -295,24 +333,30 @@ class Demo:
 
     def arab_dishes(self) -> list[tuple[str, str]]:
         """(name, node id) of every Arab dish, by name: the choices of the Explore tab."""
-        ids = [n for n in self.graph.nodes.index if n.startswith("dish:arab:")]
+        ids = [n for n in self.full.nodes.index if n.startswith("dish:arab:")]
         return sorted(((self.graph.name(n), n) for n in ids), key=lambda x: x[0].lower())
 
     def explore(self, dish: str):
-        """The Explore tab: one dish's neighbourhood as a graph and as a table."""
+        """The Explore tab: one dish's neighbourhood as a graph and as a table, with M1's
+        additions and removals marked."""
         if not dish:
             return "", []
-        ids = dish_edge_ids(self.graph, dish)
-        e = self.graph.edges.set_index("edge_id").loc[ids]
-        table = [[RELATION_NAMES.get(r["relation"], r["relation"]), self.graph.name(r["head"]),
-                  self.graph.name(r["tail"]), self.source(eid)] for eid, r in e.iterrows()]
-        return graph_svg(self.graph, ids, title=self.graph.name(dish)), table
+        g = self.full
+        ids = dish_edge_ids(g, dish)
+        e = g.edges.drop_duplicates("edge_id").set_index("edge_id").loc[ids]
+        mark = {"removed": " (removed by M1)", "predicted": " (added by M1)", "fact": ""}
+        table = [[RELATION_NAMES.get(r["relation"], r["relation"]) + mark[edge_style(r)],
+                  g.name(r["head"]), g.name(r["tail"]), self.source(eid)]
+                 for eid, r in e.iterrows()]
+        return graph_svg(g, ids, title=g.name(dish)), table
 
 
 def load(graph_version: str, ranker: str, seed: int) -> Demo:
-    return Demo(load_graph(graph_version), make_ranker(ranker, seed), default_aliases(),
+    full = load_graph(graph_version, drop_removed=False)
+    graph = Graph(full.nodes, full.edges[full.edges["status"] != "removed"])
+    return Demo(graph, make_ranker(ranker, seed), default_aliases(),
                 pd.read_csv(path("rules"), dtype=str, keep_default_na=False),
-                f"Graph: {graph_version}. Retriever: {RANKER_NAMES[ranker]}.")
+                f"Graph: {graph_version}. Retriever: {RANKER_NAMES[ranker]}.", full)
 
 
 # --------------------------------------------------------------------------- tested examples
