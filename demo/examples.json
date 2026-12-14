@@ -1,12 +1,5 @@
 [
  {
-  "question": "Are there any gluten in Ardishoki b'zeit?",
-  "type": "allergen",
-  "lang": "en",
-  "dish": "dish:arab:ardishawki_bi_zeit",
-  "verdict": "contains"
- },
- {
   "question": "هل المغلي غني بالدهون؟",
   "type": "level",
   "lang": "ar",
@@ -33,13 +26,6 @@
   "lang": "en",
   "dish": "dish:arab:shourbat_ema",
   "verdict": "medium"
- },
- {
-  "question": "هل سلطة بطاطا سورية مناسب للأشخاص الذين الكلى؟",
-  "type": "suitability",
-  "lang": "ar",
-  "dish": "dish:arab:salatet_batata_suriyeh",
-  "verdict": "avoid"
  },
  {
   "question": "هل زنود البنات بالبيض يمكن أن يسبب رد فعل عند الأشخاص الذين لديهم حساسية من البيض؟",
