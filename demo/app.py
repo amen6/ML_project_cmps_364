@@ -84,7 +84,8 @@ def verdict_html(text: str) -> str:
     badges = []
     for part in (p.strip() for p in text.split("|")):
         colour = VERDICT_COLOURS.get(verdict.normalize(part), GREY)
-        badges.append(f'<span style="display:inline-block;background:{colour};color:#fff;'
+        badges.append(f'<span class="fk-pop" style="animation-delay:{0.1 + 0.15 * len(badges)}s;'
+                      f'display:inline-block;background:{colour};color:#fff;'
                       f'font-weight:700;font-size:20px;padding:8px 18px;border-radius:10px;'
                       f'margin:0 8px 4px 0;text-transform:uppercase;letter-spacing:.5px">'
                       f'{html.escape(part)}</span>')
@@ -96,10 +97,12 @@ def check_html(r: dict) -> str:
     if r.get("agrees") is None:
         return ""
     if r["agrees"]:
-        return ('<div style="color:#1f8a4c;font-weight:600;margin-top:6px">&#10003; The language '
+        return ('<div class="fk-slide" style="color:#1f8a4c;font-weight:600;margin-top:6px">'
+                '&#10003; The language '
                 "model's answer agrees with the facts in the graph.</div>")
     said, facts = html.escape(r["verdict"]), html.escape(r["facts_verdict"])
-    return ('<div style="background:#fff3e0;color:#7a3e00;border-left:4px solid #c77700;'
+    return ('<div class="fk-slide" style="background:#fff3e0;color:#7a3e00;'
+            'border-left:4px solid #c77700;'
             'padding:8px 12px;margin-top:8px;border-radius:6px">The language model wrote '
             f"<b>{said}</b>, but the facts in the graph give <b>{facts}</b>. The verdict above is "
             "computed from the facts by our rule table; the sentence below is the model's, "
@@ -134,6 +137,24 @@ RESULT_EMPTY = ('<div class="fk-card fk-empty">Ask a question, or press <b>Rando
                 'question</b>. The verdict, the facts behind it and their graph appear here.</div>')
 
 
+STEPS = ("Finding the dish and what is asked", "Collecting its paths in the graph",
+         "M2 ranking the facts", "The language model writing the answer",
+         "Checking the verdict against our rules")
+
+
+def thinking_html() -> str:
+    """Shown while an answer is being made: the pipeline lighting up step by step."""
+    items = "".join(f'<li class="fk-step" style="animation-delay:{0.15 + i * 0.9:.2f}s">'
+                    f'<span class="fk-dot-step"></span>{html.escape(t)}</li>'
+                    for i, t in enumerate(STEPS))
+    return (f'<div class="fk-card fk-think"><div class="fk-card-title"><span class="fk-spin">'
+            f'</span> Working on it</div><ol class="fk-steplist">{items}</ol></div>')
+
+
+def thinking(*_):
+    return thinking_html(), "", ""
+
+
 def result_html(r: dict) -> str:
     """The result card: verdict badge, the check of the model's verdict, the answer sentence."""
     shown = r.get("shown") or r["verdict"]
@@ -143,7 +164,7 @@ def result_html(r: dict) -> str:
     lang = ' dir="rtl"' if is_arabic(r["reason"]) else ""
     return (f'<div class="fk-card"><div class="fk-card-title">Verdict, from the graph facts</div>'
             f'{verdict_html(shown)}{check_html(r)}'
-            f'<div class="fk-answer"{lang}>{html.escape(r["reason"])}</div></div>')
+            f'<div class="fk-answer fk-fade"{lang}>{html.escape(r["reason"])}</div></div>')
 
 
 # --------------------------------------------------------------------------- graph drawing
@@ -179,6 +200,21 @@ def edge_style(e) -> str:
     return "fact"
 
 
+SVG_MOTION = """<style>
+.fk-n{opacity:0;animation:fkPop .5s ease-out forwards;transform-box:fill-box;
+transform-origin:center}
+.fk-e:not(.fk-d){stroke-dasharray:1;stroke-dashoffset:1;animation:fkDraw .8s ease-out forwards}
+.fk-d{opacity:0;animation:fkFade .6s ease-out forwards}
+.fk-hot{filter:drop-shadow(0 0 3px rgba(255,122,26,.75))}
+.fk-glow{filter:drop-shadow(0 0 4px #ff7a1a)}
+@keyframes fkDraw{to{stroke-dashoffset:0}}
+@keyframes fkPop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fkFade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fk-n,.fk-d{animation:none;opacity:1}
+.fk-e:not(.fk-d){animation:none;stroke-dashoffset:0}.fk-glow{display:none}}
+</style>"""
+
+
 def graph_svg(graph: Graph, edge_ids, cited=(), title: str = "") -> str:
     """The given edges, left to right: the dish; its levels and its ingredients (two labelled
     groups); the conditions and allergen groups they lead to. Cited edges are orange, M1's
@@ -211,7 +247,9 @@ def graph_svg(graph: Graph, edge_ids, cited=(), title: str = "") -> str:
     height = max(y for _, y in pos.values()) + BOX_H + 16
     out = [f'<svg viewBox="0 0 {width} {height}" width="100%" '
            f'style="max-width:{width}px;font-family:Inter,Arial,sans-serif;background:#fff;'
-           f'border-radius:12px" role="img" aria-label="{html.escape(title or "graph")}">']
+           f'border-radius:12px" role="img" aria-label="{html.escape(title or "graph")}">'
+           + SVG_MOTION]
+    col_of = {n: PLACE.get(_node_kind(n), (1, 1))[0] for n in pos}
     for (c, g), label in GROUP_TITLE.items():
         if (c, g) in groups and c in x_of:
             out.append(f'<text x="{x_of[c] + BOX_W / 2}" y="{y0[g] - 12}" text-anchor="middle" '
@@ -222,15 +260,31 @@ def graph_svg(graph: Graph, edge_ids, cited=(), title: str = "") -> str:
         mid, style, on = (x1 + x2) / 2, style_of[eid], eid in cited
         colour = ORANGE if on else REMOVED if style == "removed" else LINE
         dash = ' stroke-dasharray="6 4"' if style != "fact" else ""
-        out.append(f'<path d="M{x1},{y1} C{mid},{y1} {mid},{y2} {x2},{y2}" fill="none" '
-                   f'stroke="{colour}" stroke-width="{3.5 if on else 1.6}"{dash}/>')
-        if PLACE.get(_node_kind(e["head"]), (1, 1))[0] > 0:     # second hop: say the relation
+        d = f"M{x1},{y1} C{mid},{y1} {mid},{y2} {x2},{y2}"
+        delay = 0.25 + col_of[e["head"]] * 0.5
+        motion = (f' pathLength="1" class="fk-e{" fk-hot" if on else ""}"' if not dash
+                  else ' class="fk-e fk-d"')
+        out.append(f'<path d="{d}" fill="none" stroke="{colour}" '
+                   f'stroke-width="{3.5 if on else 1.6}"{dash}{motion} '
+                   f'style="animation-delay:{delay:.2f}s"/>')
+        if on:                                   # a glowing dot flows along each cited fact
+            out.append(f'<circle r="4.5" fill="{ORANGE}" opacity="0" class="fk-glow">'
+                       f'<animate attributeName="opacity" to="1" dur="0.01s" '
+                       f'begin="{delay + 0.7:.2f}s" fill="freeze"/>'
+                       f'<animateMotion dur="2.2s" begin="{delay + 0.7:.2f}s" '
+                       f'repeatCount="indefinite" path="{d}"/></circle>')
+        if col_of[e["head"]] > 0:                # second hop: say the relation
             label = RELATION_NAMES.get(e["relation"], e["relation"])
             out.append(f'<text x="{mid}" y="{(y1 + y2) / 2 - 5}" text-anchor="middle" '
                        f'font-size="11" fill="{"#c25400" if on else "#5f6b7a"}" '
-                       f'font-weight="{700 if on else 400}">{html.escape(label)}</text>')
+                       f'font-weight="{700 if on else 400}" class="fk-n" '
+                       f'style="animation-delay:{delay + 0.4:.2f}s">'
+                       f'{html.escape(label)}</text>')
+    seen_in_col: dict[int, int] = {}
     for n, (x, y) in pos.items():
         kind, name = _node_kind(n), graph.name(n)
+        k = seen_in_col[col_of[n]] = seen_in_col.get(col_of[n], -1) + 1
+        appear = col_of[n] * 0.5 + min(k, 12) * 0.04
         fill = LEVEL_FILL.get(n.rsplit(":", 1)[-1], "#fff") if kind == "level" else \
             NODE_FILL.get(kind, "#fff")
         ink = "#fff" if kind == "dish" else "#10223a"
@@ -242,7 +296,8 @@ def graph_svg(graph: Graph, edge_ids, cited=(), title: str = "") -> str:
         tag = "removed by M1" if gone else "M1 guess" if guessed else ""
         room = 19 if gone else 23 if guessed else 31
         centre = x + (BOX_W - 78) / 2 + 4 if tag else x + BOX_W / 2
-        out.append(f'<g><title>{html.escape(name)}{" (" + tag + ")" if tag else ""}</title>'
+        out.append(f'<g class="fk-n" style="animation-delay:{appear:.2f}s">'
+                   f'<title>{html.escape(name)}{" (" + tag + ")" if tag else ""}</title>'
                    f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" rx="9" '
                    f'fill="{fill}" stroke="{stroke}" stroke-width="{1.6 if gone else 1}"{dash}/>'
                    f'<text x="{centre}" y="{y + BOX_H / 2 + 5}" text-anchor="middle" '
@@ -529,14 +584,47 @@ def make_examples(demo: Demo, n: int, seed: int = 0, max_tries: int = 400) -> li
 CSS = """
 .gradio-container {max-width: 1280px !important; margin: 0 auto !important;}
 footer {display: none !important;}
-.fk-hero {background: #10223a; color: #fff; border-radius: 16px; padding: 26px 30px;}
+.fk-hero {background: linear-gradient(120deg, #10223a, #173a63, #10223a, #23466e);
+           background-size: 300% 300%; animation: fkSky 14s ease infinite; color: #fff;
+           border-radius: 18px; padding: 26px 30px; display: grid;
+           grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: center;}
+@media (max-width: 820px) {.fk-hero {grid-template-columns: minmax(0, 1fr);}}
+.fk-stats {display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px;}
+.fk-stat b {display: block; font-size: 24px; color: #ffb27a;}
+.fk-stat span {font-size: 12px; color: #c9d7e6;}
+@keyframes fkSky {0% {background-position: 0% 50%} 50% {background-position: 100% 50%}
+                  100% {background-position: 0% 50%}}
+@keyframes fkUp {from {opacity: 0; transform: translateY(10px)} to {opacity: 1; transform: none}}
+@keyframes fkBadge {0% {opacity: 0; transform: scale(.6)} 70% {transform: scale(1.08)}
+                    100% {opacity: 1; transform: scale(1)}}
+@keyframes fkIn {from {opacity: 0} to {opacity: 1}}
+@keyframes fkTurn {to {transform: rotate(360deg)}}
+@keyframes fkStep {to {opacity: 1; color: #10223a}}
+@keyframes fkStepDot {to {background: #ff7a1a; box-shadow: 0 0 0 4px rgba(255,122,26,.18)}}
+.fk-card {animation: fkUp .45s ease-out both; transition: transform .2s, box-shadow .2s;}
+.fk-card:hover {transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,34,58,.08);}
+.fk-pop {opacity: 0; animation: fkBadge .5s ease-out forwards;}
+.fk-slide {animation: fkUp .5s ease-out .45s both;}
+.fk-fade {animation: fkIn .8s ease-out .6s both;}
+.fk-spin {display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+          border: 2px solid #ffd2b0; border-top-color: #ff7a1a; vertical-align: -2px;
+          animation: fkTurn .8s linear infinite;}
+.fk-steplist {list-style: none; padding: 0; margin: 6px 0 0;}
+.fk-step {opacity: .35; color: #8a96a6; font-size: 16px; padding: 7px 0;
+          animation: fkStep .4s ease-out forwards;}
+.fk-dot-step {display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+              background: #cfd8e3; margin-right: 12px; animation: inherit;
+              animation-name: fkStepDot;}
+@media (prefers-reduced-motion: reduce) {
+  .fk-hero, .fk-card, .fk-pop, .fk-slide, .fk-fade, .fk-step, .fk-spin {animation: none !important;
+    opacity: 1 !important;}}
 .fk-hero h1 {font-size: 34px; line-height: 1.1; margin: 0 0 8px; color: #fff;}
 .fk-hero p {font-size: 16px; margin: 0; color: #d7e3f0; max-width: 70ch;}
 .fk-chips {margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;}
 .fk-chip {background: rgba(255,255,255,.12); border-radius: 999px; padding: 4px 12px;
           font-size: 13px; color: #fff;}
 .fk-notice {margin-top: 14px; font-size: 13px; color: #ffd8b8;}
-.fk-card {background: #fff; border: 1px solid #e3e8ef; border-radius: 14px; padding: 16px 18px;
+.fk-card {background: #fff; border: 1px solid #e3e8ef; border-radius: 16px; padding: 18px 20px;
           margin-bottom: 14px; color: #10223a;}
 .fk-card-title {font-size: 13px; font-weight: 700; color: #5f6b7a; margin-bottom: 10px;}
 .fk-empty {color: #5f6b7a; font-size: 15px; padding: 28px 18px;}
@@ -557,13 +645,43 @@ JS = """() => { const u = new URL(window.location);
   if (u.searchParams.get('__theme') !== 'light') {
     u.searchParams.set('__theme', 'light'); window.location.replace(u); } }"""
 
-HERO = ('<div class="fk-hero"><h1>Can I eat this dish?</h1><p>Ask about an Arab dish, in English '
-        'or Arabic. The answer comes from a knowledge graph of 101 Arab dishes, and every fact '
-        'behind it is shown, with its source.</p><div class="fk-chips">'
-        '<span class="fk-chip">English · العربية</span>'
-        '<span class="fk-chip">Knowledge graph</span><span class="fk-chip">M1: graph neural '
-        'network</span><span class="fk-chip">M2: trained retriever</span></div>'
-        f'<div class="fk-notice">{NOTICE}</div></div>')
+def _hero_graph() -> str:
+    """The header's small graph: hummus -> tahini -> sesame, hummus -> level -> heart, with
+    glowing dots flowing along the edges (SVG animation, no script)."""
+    paths = ["M100,100 C120,100 120,45 140,45", "M250,45 C275,45 275,45 300,45",
+             "M100,100 C120,100 120,155 140,155", "M250,155 C275,155 275,155 300,155"]
+    boxes = [(10, 84, 90, "#fff", "Hummus"), (140, 29, 110, "#e6f4fc", "tahini"),
+             (300, 29, 95, "#fde8e8", "sesame"), (140, 139, 110, "#fff1d6", "sat. fat medium"),
+             (300, 139, 95, "#eef0f3", "heart disease")]
+    out = ['<svg viewBox="0 0 400 200" width="100%" style="max-width:420px" aria-hidden="true">',
+           '<defs><filter id="fkg"><feGaussianBlur stdDeviation="2.5"/></filter></defs>',
+           '<g stroke="#5b7aa0" stroke-width="2" fill="none">']
+    out += [f'<path id="fkp{i}" d="{d}"/>' for i, d in enumerate(paths)]
+    out.append('</g><g font-family="Inter,Arial" font-size="12" font-weight="700" '
+               'text-anchor="middle">')
+    out += [f'<rect x="{x}" y="{y}" width="{w}" height="32" rx="9" fill="{f}"/>'
+            f'<text x="{x + w / 2}" y="{y + 21}" fill="#10223a">{t}</text>'
+            for x, y, w, f, t in boxes]
+    out.append('</g><g fill="#ff7a1a">')
+    out += [f'<circle r="5" filter="url(#fkg)"><animateMotion dur="2s" begin="{b}s" '
+            f'repeatCount="indefinite"><mpath href="#fkp{i}"/></animateMotion></circle>'
+            for i, b in ((0, 0), (1, 1.0), (2, 0.5), (3, 1.5))]
+    out.append("</g></svg>")
+    return "".join(out)
+
+
+HERO_GRAPH = _hero_graph()
+
+HERO = ('<div class="fk-hero"><div><h1>Can I eat this dish?</h1><p>Ask about an Arab dish, in '
+        'English or Arabic. The answer comes from a knowledge graph, and every fact behind it is '
+        'shown, with its source.</p><div class="fk-stats">'
+        '<div class="fk-stat"><b>101</b><span>Arab dishes</span></div>'
+        '<div class="fk-stat"><b>4,889</b><span>graph nodes</span></div>'
+        '<div class="fk-stat"><b>54,266</b><span>facts (edges)</span></div>'
+        '<div class="fk-stat"><b>2</b><span>trained models: M1, M2</span></div></div>'
+        '<div class="fk-chips"><span class="fk-chip">English · العربية</span>'
+        '<span class="fk-chip">every fact cited</span></div>'
+        f'<div class="fk-notice">{NOTICE}</div></div>{HERO_GRAPH}</div>')
 
 HOW = """<div class="fk-card"><div class="fk-card-title">How an answer is made</div>
 <ol class="fk-steps">
@@ -609,7 +727,7 @@ def build_ui(demo: Demo):
              if any((q["type"], q["lang"]) == c for q in tested)] or list(EXAMPLES[:3])
 
     with gr.Blocks(title="Can I eat this dish?") as ui:
-        gr.HTML(HERO)
+        gr.HTML(f"<style>{CSS}</style>" + HERO)
         with gr.Tab("Ask a question"):
             with gr.Row(equal_height=False):
                 with gr.Column(scale=5):
@@ -635,9 +753,12 @@ def build_ui(demo: Demo):
                     graph = gr.HTML()
                     facts = gr.HTML()
             inputs, outputs = [question, condition, allergen], [result, graph, facts]
-            ask_btn.click(demo.ask_ui, inputs, outputs)
-            question.submit(demo.ask_ui, inputs, outputs)
-            rand_btn.click(pick, None, inputs).then(demo.ask_ui, inputs, outputs)
+            quiet = {"show_progress": "hidden"}
+            for start in (ask_btn.click(thinking, None, outputs, **quiet),
+                          question.submit(thinking, None, outputs, **quiet),
+                          rand_btn.click(pick, None, inputs, **quiet).then(
+                              thinking, None, outputs, **quiet)):
+                start.then(demo.ask_ui, inputs, outputs, **quiet)
         with gr.Tab("Explore a dish"):
             dish = gr.Dropdown(dishes, value=first_dish, label="Pick an Arab dish")
             dish_view = gr.HTML()
