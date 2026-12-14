@@ -106,6 +106,46 @@ def check_html(r: dict) -> str:
             "caught by this check.</div>")
 
 
+def pill(text: str, colour: str = "#5f6b7a") -> str:
+    return (f' <span style="display:inline-block;border:1px solid {colour};color:{colour};'
+            f'border-radius:999px;padding:0 8px;font-size:11px;font-weight:700;'
+            f'white-space:nowrap">{html.escape(text)}</span>')
+
+
+def card(title: str, body: str, note: str = "") -> str:
+    if not body:
+        return ""
+    foot = f'<div class="fk-note">{html.escape(note)}</div>' if note else ""
+    return (f'<div class="fk-card"><div class="fk-card-title">{html.escape(title)}</div>'
+            f'<div style="overflow-x:auto">{body}</div>{foot}</div>')
+
+
+def table_html(headers: list[str], rows: list[list[str]]) -> str:
+    """A clean table; cells are escaped except the pills added by this module."""
+    def cell(v: str) -> str:
+        text, _, extra = str(v).partition(" <span")
+        return html.escape(text) + (" <span" + extra if extra else "")
+    head = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
+    body = "".join("<tr>" + "".join(f"<td>{cell(v)}</td>" for v in r) + "</tr>" for r in rows)
+    return f'<table class="fk-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+RESULT_EMPTY = ('<div class="fk-card fk-empty">Ask a question, or press <b>Random tested '
+                'question</b>. The verdict, the facts behind it and their graph appear here.</div>')
+
+
+def result_html(r: dict) -> str:
+    """The result card: verdict badge, the check of the model's verdict, the answer sentence."""
+    shown = r.get("shown") or r["verdict"]
+    if not shown:
+        return (f'<div class="fk-card fk-empty">{html.escape(r["reason"])}</div>'
+                if r["reason"] else RESULT_EMPTY)
+    lang = ' dir="rtl"' if is_arabic(r["reason"]) else ""
+    return (f'<div class="fk-card"><div class="fk-card-title">Verdict, from the graph facts</div>'
+            f'{verdict_html(shown)}{check_html(r)}'
+            f'<div class="fk-answer"{lang}>{html.escape(r["reason"])}</div></div>')
+
+
 # --------------------------------------------------------------------------- graph drawing
 NODE_FILL = {"dish": "#10223a", "ing": "#e6f4fc", "allergen": "#fde8e8", "cond": "#eef0f3"}
 LEVEL_FILL = {"low": "#dff3e6", "medium": "#fff1d6", "high": "#fde2e0"}
@@ -368,10 +408,17 @@ class Demo:
         return graph_svg(self.graph, ids, cited, "The facts the answer was given")
 
     def ask_ui(self, question: str, condition: str = "", allergen: str = ""):
-        """The four outputs of the Ask tab: badge, sentence, graph, cited facts."""
+        """The three outputs of the Ask tab: the result card, the graph card, the facts."""
         r = self.ask_full(question, condition, allergen)
-        badge = verdict_html(r.get("shown") or r["verdict"]) + check_html(r)
-        return badge, r["reason"], self.answer_graph(r), r["rows"]
+        if not r["paths"]:
+            return result_html(r), "", ""
+        facts = table_html(["No.", "Fact", "Source"],
+                           [[row[0], row[1] + (pill("M1 prediction") if row[3] else ""), row[2]]
+                            for row in r["rows"]])
+        graph = self.answer_graph(r)
+        return result_html(r), card("Why: the five facts the answer was given", graph,
+                                    "Cited facts are orange; M1's predictions are dashed."), \
+            card("The cited facts and their sources", facts)
 
     def arab_dishes(self) -> list[tuple[str, str]]:
         """(name, node id) of every Arab dish, by name: the choices of the Explore tab."""
@@ -379,18 +426,22 @@ class Demo:
         return sorted(((self.graph.name(n), n) for n in ids), key=lambda x: x[0].lower())
 
     def explore(self, dish: str):
-        """The Explore tab: one dish's neighbourhood as a graph and as a table, with M1's
-        additions and removals marked."""
+        """The Explore tab: one dish's neighbourhood as a graph card and a facts table, with
+        M1's additions and removals marked."""
         if not dish:
-            return "", []
+            return ""
         g = self.full
         ids = dish_edge_ids(g, dish)
         e = g.edges.drop_duplicates("edge_id").set_index("edge_id").loc[ids]
-        mark = {"removed": " (removed by M1)", "predicted": " (added by M1)", "fact": ""}
-        table = [[RELATION_NAMES.get(r["relation"], r["relation"]) + mark[edge_style(r)],
-                  g.name(r["head"]), g.name(r["tail"]), self.source(eid)]
-                 for eid, r in e.iterrows()]
-        return graph_svg(g, ids, title=g.name(dish)), table
+        mark = {"removed": pill("removed by M1", REMOVED), "predicted": pill("M1 guess"),
+                "fact": ""}
+        rows = [[RELATION_NAMES.get(r["relation"], r["relation"]) + mark[edge_style(r)],
+                 g.name(r["head"]), g.name(r["tail"]), self.source(eid)]
+                for eid, r in e.iterrows()]
+        return (card(g.name(dish), graph_svg(g, ids, title=g.name(dish)),
+                     "Levels and ingredients in the middle; the conditions and allergen groups "
+                     "they lead to on the right. Dashed: M1's guesses; red: links M1 removed.")
+                + card("Its facts and their sources", table_html(list(DISH_COLUMNS), rows)))
 
 
 def load(graph_version: str, ranker: str, seed: int) -> Demo:
@@ -475,6 +526,72 @@ def make_examples(demo: Demo, n: int, seed: int = 0, max_tries: int = 400) -> li
 
 
 # --------------------------------------------------------------------------- the page
+CSS = """
+.gradio-container {max-width: 1280px !important; margin: 0 auto !important;}
+footer {display: none !important;}
+.fk-hero {background: #10223a; color: #fff; border-radius: 16px; padding: 26px 30px;}
+.fk-hero h1 {font-size: 34px; line-height: 1.1; margin: 0 0 8px; color: #fff;}
+.fk-hero p {font-size: 16px; margin: 0; color: #d7e3f0; max-width: 70ch;}
+.fk-chips {margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;}
+.fk-chip {background: rgba(255,255,255,.12); border-radius: 999px; padding: 4px 12px;
+          font-size: 13px; color: #fff;}
+.fk-notice {margin-top: 14px; font-size: 13px; color: #ffd8b8;}
+.fk-card {background: #fff; border: 1px solid #e3e8ef; border-radius: 14px; padding: 16px 18px;
+          margin-bottom: 14px; color: #10223a;}
+.fk-card-title {font-size: 13px; font-weight: 700; color: #5f6b7a; margin-bottom: 10px;}
+.fk-empty {color: #5f6b7a; font-size: 15px; padding: 28px 18px;}
+.fk-answer {font-size: 16px; margin-top: 12px; line-height: 1.5;}
+.fk-note {font-size: 12px; color: #5f6b7a; margin-top: 8px;}
+.fk-table {border-collapse: collapse; width: 100%; font-size: 14px;}
+.fk-table th {text-align: left; color: #5f6b7a; font-weight: 600; padding: 6px 8px;
+              border-bottom: 2px solid #e3e8ef;}
+.fk-table td {padding: 7px 8px; border-bottom: 1px solid #eef2f6; vertical-align: top;}
+.fk-steps {counter-reset: s; list-style: none; padding: 0;}
+.fk-steps li {margin: 0 0 10px; padding-left: 34px; position: relative;}
+.fk-steps li::before {counter-increment: s; content: counter(s); position: absolute; left: 0;
+                      top: 0; width: 24px; height: 24px; border-radius: 50%; background: #ff7a1a;
+                      color: #fff; font-weight: 700; text-align: center; line-height: 24px;}
+"""
+# Light theme always: the graph and the cards are drawn for a white page.
+JS = """() => { const u = new URL(window.location);
+  if (u.searchParams.get('__theme') !== 'light') {
+    u.searchParams.set('__theme', 'light'); window.location.replace(u); } }"""
+
+HERO = ('<div class="fk-hero"><h1>Can I eat this dish?</h1><p>Ask about an Arab dish, in English '
+        'or Arabic. The answer comes from a knowledge graph of 101 Arab dishes, and every fact '
+        'behind it is shown, with its source.</p><div class="fk-chips">'
+        '<span class="fk-chip">English · العربية</span>'
+        '<span class="fk-chip">Knowledge graph</span><span class="fk-chip">M1: graph neural '
+        'network</span><span class="fk-chip">M2: trained retriever</span></div>'
+        f'<div class="fk-notice">{NOTICE}</div></div>')
+
+HOW = """<div class="fk-card"><div class="fk-card-title">How an answer is made</div>
+<ol class="fk-steps">
+<li><b>Find the dish</b> and what is asked (a nutrient, a condition, an allergy) in the question,
+English or Arabic.</li>
+<li><b>Collect the graph paths</b> about that dish: dish → level → guideline rule → condition, and
+dish → ingredient → allergen group.</li>
+<li><b>M2 ranks them</b> and keeps the five best facts. M1, a graph neural network, checked and
+repaired the graph before.</li>
+<li><b>The language model</b> (Qwen2.5-7B) writes the answer from those five facts and
+cites them.</li>
+<li><b>Our rule table</b> computes the verdict from the same facts and checks the model's answer
+against it.</li></ol></div>
+<div class="fk-card"><div class="fk-card-title">What the colours mean</div>
+<p><span style="color:#1f8a4c;font-weight:700">Green</span>: low, fine, does not contain.
+<span style="color:#c77700;font-weight:700">Orange</span>: medium, limit, may contain.
+<span style="color:#c62828;font-weight:700">Red</span>: high, avoid, contains.</p>
+<p>In the graphs: orange lines are the facts the answer cited; dashed boxes and lines are M1's
+predictions; red crossed-out boxes are links M1 removed as wrong.</p></div>"""
+
+
+def theme():
+    import gradio as gr
+
+    return gr.themes.Soft(primary_hue="orange", neutral_hue="slate",
+                          font=[gr.themes.GoogleFont("Inter"), "Arial", "sans-serif"])
+
+
 def build_ui(demo: Demo):
     import gradio as gr  # the [demo] extra
 
@@ -487,55 +604,58 @@ def build_ui(demo: Demo):
         q = random.choice(tested)["question"] if tested else random.choice(EXAMPLES)
         return q, "", ""
 
+    shown = [next(q["question"] for q in tested if (q["type"], q["lang"]) == c)
+             for c in [(t, lang) for t in verdict.QUESTION_TYPES for lang in ("en", "ar")]
+             if any((q["type"], q["lang"]) == c for q in tested)] or list(EXAMPLES[:3])
+
     with gr.Blocks(title="Can I eat this dish?") as ui:
-        gr.Markdown("# Can I eat this dish?\nAsk about an Arab dish in English or Arabic: the "
-                    "answer comes from a knowledge graph, and every fact it uses is shown.")
-        gr.Markdown(f"**{NOTICE}**")
-        with gr.Tab("Ask"):
-            with gr.Row():
-                with gr.Column(scale=2):
-                    question = gr.Textbox(label="Question", lines=2,
-                                          placeholder="e.g. Is kafta high in fat?")
+        gr.HTML(HERO)
+        with gr.Tab("Ask a question"):
+            with gr.Row(equal_height=False):
+                with gr.Column(scale=5):
+                    question = gr.Textbox(label="Your question", lines=3,
+                                          placeholder="e.g. Is kafta high in fat?  ·  "
+                                                      "هل التبولة مناسبة لمريض السكري؟")
                     with gr.Row():
-                        condition = gr.Dropdown(CONDITION_CHOICES, value="", label="Condition")
-                        allergen = gr.Dropdown(ALLERGEN_CHOICES, value="", label="Allergy")
+                        condition = gr.Dropdown(CONDITION_CHOICES, value="",
+                                                label="Health condition (optional)")
+                        allergen = gr.Dropdown(ALLERGEN_CHOICES, value="",
+                                               label="Allergy (optional)")
                     with gr.Row():
-                        ask_btn = gr.Button("Ask", variant="primary")
-                        rand_btn = gr.Button("Random tested question")
-                    gr.Markdown(f"*The random button picks one of {len(tested)} questions about "
-                                "training dishes that the system answered correctly in a check "
-                                "run before this demo.*" if tested else
-                                "*No tested questions yet: run --make-examples.*")
-                    shown = [next(q["question"] for q in tested if (q["type"], q["lang"]) == c)
-                             for c in [(t, lang) for t in verdict.QUESTION_TYPES
-                                       for lang in ("en", "ar")]
-                             if any((q["type"], q["lang"]) == c for q in tested)]
-                    shown = shown or list(EXAMPLES[:3])
-                    gr.Examples([[q] for q in shown], inputs=[question])
-                with gr.Column(scale=3):
-                    badge = gr.HTML(label="Verdict (from the graph facts)")
-                    sentence = gr.Textbox(label="Answer", interactive=False, lines=2)
-                    graph = gr.HTML(label="Why this answer")
-                    gr.Markdown("*The graph shows the five facts the answer was given; the "
-                                "cited ones are orange, M1's predictions dashed.*")
-                    facts = gr.Dataframe(headers=list(FACT_COLUMNS), label="Cited facts",
-                                         wrap=True, interactive=False)
-            inputs, outputs = [question, condition, allergen], [badge, sentence, graph, facts]
+                        ask_btn = gr.Button("Ask", variant="primary", size="lg")
+                        rand_btn = gr.Button("Random tested question", variant="secondary",
+                                             size="lg")
+                    gr.HTML(f'<div class="fk-note">The random button picks one of {len(tested)} '
+                            "questions about training dishes that the system answered correctly "
+                            "in a check run before this demo.</div>" if tested else "")
+                    gr.Examples([[q] for q in shown], inputs=[question],
+                                label="Or try one of these")
+                with gr.Column(scale=7):
+                    result = gr.HTML(RESULT_EMPTY)
+                    graph = gr.HTML()
+                    facts = gr.HTML()
+            inputs, outputs = [question, condition, allergen], [result, graph, facts]
             ask_btn.click(demo.ask_ui, inputs, outputs)
             question.submit(demo.ask_ui, inputs, outputs)
             rand_btn.click(pick, None, inputs).then(demo.ask_ui, inputs, outputs)
         with gr.Tab("Explore a dish"):
-            gr.Markdown("Pick an Arab dish to see its part of the knowledge graph: what it "
-                        "contains, its nutrient levels, the allergen groups of its ingredients "
-                        "and the guideline rules its levels trigger.")
-            dish = gr.Dropdown(dishes, value=first_dish, label="Dish")
-            dish_graph = gr.HTML()
-            dish_facts = gr.Dataframe(headers=list(DISH_COLUMNS), label="Its facts", wrap=True,
-                                      interactive=False)
-            dish.change(demo.explore, dish, [dish_graph, dish_facts])
-            ui.load(demo.explore, dish, [dish_graph, dish_facts])
-        gr.Markdown(demo.status)
+            dish = gr.Dropdown(dishes, value=first_dish, label="Pick an Arab dish")
+            dish_view = gr.HTML()
+            dish.change(demo.explore, dish, dish_view)
+            ui.load(demo.explore, dish, dish_view)
+        with gr.Tab("How it works"):
+            gr.HTML(HOW)
+        gr.HTML(f'<div class="fk-note" style="text-align:center">{html.escape(demo.status)}'
+                "</div>")
     return ui
+
+
+def launch(ui, share: bool) -> None:
+    """Gradio 6 takes the theme, CSS and JS in launch(); older versions do not."""
+    try:
+        ui.launch(share=share, theme=theme(), css=CSS, js=JS)
+    except TypeError:
+        ui.launch(share=share)
 
 
 def main() -> None:
@@ -562,7 +682,7 @@ def main() -> None:
     for q in [q["question"] for q in load_examples()[:2]] or EXAMPLES[:2]:
         verdict_, sentence, rows = demo.ask(q)   # loads the LLM now, not at the first question
         print(f"{q}\n  {verdict_} | {sentence} | {len(rows)} cited facts")
-    build_ui(demo).launch(share=args.share)
+    launch(build_ui(demo), args.share)
 
 
 if __name__ == "__main__":

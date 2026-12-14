@@ -122,16 +122,16 @@ def test_the_answer_graph_highlights_the_cited_facts(demo, prompts):
     assert svg.startswith("<svg") and svg.endswith("</svg>")
     assert svg.count('stroke="#ff7a1a"') >= 2                  # the two cited paths
     assert "Hummus" in svg or "hummus" in svg
-    badge, sentence, graph, rows = demo.ask_ui("Does hummus contain sesame?")
-    assert app.RED in badge and graph == svg and len(rows) == 2
+    result, graph, facts = demo.ask_ui("Does hummus contain sesame?")
+    assert app.RED in result and "Tahini [1]." in result and svg in graph
+    assert facts.count("<tr>") == 3                              # header + 2 cited facts
 
 
 def test_explore_shows_a_dish_neighbourhood(demo):
-    svg, table = demo.explore("dish:arab:hummus")
-    relations = {row[0] for row in table}
-    assert {"contains", "in group"} <= relations
-    assert svg.count("<rect") >= 3
-    assert demo.explore("") == ("", [])
+    view = demo.explore("dish:arab:hummus")
+    assert "<td>contains</td>" in view and "<td>in group</td>" in view
+    assert view.count("<rect") >= 3
+    assert demo.explore("") == ""
     assert ("dish:arab:hummus" in [n for _, n in demo.arab_dishes()])
 
 
@@ -185,11 +185,9 @@ def test_explore_marks_what_m1_removed_and_added(demo):
                                   edge_id="e_added000001")
     full = app.Graph(g.nodes, pd.concat([e, removed, added], ignore_index=True))
     d = app.Demo(g, demo.ranker, demo.aliases, demo.rules, full=full)
-    svg, table = d.explore("dish:arab:hummus")
-    assert "removed by M1" in svg and 'text-decoration="line-through"' in svg
-    assert "M1 guess" in svg and "stroke-dasharray" in svg
-    relations = [row[0] for row in table]
-    assert "contains (removed by M1)" in relations and "contains (added by M1)" in relations
+    view = d.explore("dish:arab:hummus")
+    assert "removed by M1" in view and 'text-decoration="line-through"' in view
+    assert "M1 guess" in view and "stroke-dasharray" in view
 
 
 def test_the_facts_overrule_a_misread_verdict(demo):
@@ -210,3 +208,10 @@ def test_the_facts_overrule_a_misread_verdict(demo):
 def test_a_right_answer_gets_the_check_mark(demo, prompts):
     r = demo.ask_full("Does hummus contain sesame?")
     assert r["agrees"] is True and "agrees with the facts" in app.check_html(r)
+
+
+def test_cards_escape_text_but_keep_pills():
+    html_ = app.table_html(["A"], [["x < y" + app.pill("M1 guess")]])
+    assert "x &lt; y" in html_ and "<span" in html_
+    assert app.card("t", "") == "" and "fk-card" in app.card("t", "<b>x</b>")
+    assert "Random tested" in app.result_html({"verdict": "", "reason": "", "shown": ""})
