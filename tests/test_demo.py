@@ -187,6 +187,6 @@ def test_explore_marks_what_m1_removed_and_added(demo):
     d = app.Demo(g, demo.ranker, demo.aliases, demo.rules, full=full)
     svg, table = d.explore("dish:arab:hummus")
     assert "removed by M1" in svg and 'text-decoration="line-through"' in svg
-    assert "added by M1" in svg and 'stroke-dasharray' in svg
+    assert "M1 guess" in svg and "stroke-dasharray" in svg
     relations = [row[0] for row in table]
     assert "contains (removed by M1)" in relations and "contains (added by M1)" in relations

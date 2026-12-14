@@ -105,8 +105,14 @@ def _node_kind(node: str) -> str:
     return node.split(":", 1)[0]
 
 
-def _short(text: str, n: int = 31) -> str:
-    return text if len(text) <= n else text[: n - 1] + "…"
+def _short(text: str, room: float = 31) -> str:
+    """Cut a name to fit its box: capitals count as wider than small letters."""
+    width = 0.0
+    for i, ch in enumerate(text):
+        width += 1.35 if ch.isupper() else 1.0
+        if width > room:
+            return text[: max(i - 1, 1)] + "…"
+    return text
 
 
 def edge_style(e) -> str:
@@ -168,11 +174,6 @@ def graph_svg(graph: Graph, edge_ids, cited=(), title: str = "") -> str:
             out.append(f'<text x="{mid}" y="{(y1 + y2) / 2 - 5}" text-anchor="middle" '
                        f'font-size="11" fill="{"#c25400" if on else "#5f6b7a"}" '
                        f'font-weight="{700 if on else 400}">{html.escape(label)}</text>')
-        elif style != "fact":                                    # first hop: only M1's marks
-            text = "removed by M1" if style == "removed" else "added by M1"
-            out.append(f'<text x="{x2 - 6}" y="{y2 - 6}" text-anchor="end" font-size="10" '
-                       f'font-weight="700" fill="{REMOVED if style == "removed" else "#5f6b7a"}"'
-                       f'>{text}</text>')
     for n, (x, y) in pos.items():
         kind, name = _node_kind(n), graph.name(n)
         fill = LEVEL_FILL.get(n.rsplit(":", 1)[-1], "#fff") if kind == "level" else \
@@ -183,12 +184,20 @@ def graph_svg(graph: Graph, edge_ids, cited=(), title: str = "") -> str:
         stroke = REMOVED if gone else "#10223a"
         dash = ' stroke-dasharray="5 3"' if guessed or gone else ""
         deco = ' text-decoration="line-through"' if gone else ""
-        out.append(f'<g><title>{html.escape(name)}</title>'
+        tag = "removed by M1" if gone else "M1 guess" if guessed else ""
+        room = 19 if gone else 23 if guessed else 31
+        centre = x + (BOX_W - 78) / 2 + 4 if tag else x + BOX_W / 2
+        out.append(f'<g><title>{html.escape(name)}{" (" + tag + ")" if tag else ""}</title>'
                    f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" rx="9" '
                    f'fill="{fill}" stroke="{stroke}" stroke-width="{1.6 if gone else 1}"{dash}/>'
-                   f'<text x="{x + BOX_W / 2}" y="{y + BOX_H / 2 + 5}" text-anchor="middle" '
+                   f'<text x="{centre}" y="{y + BOX_H / 2 + 5}" text-anchor="middle" '
                    f'font-size="13" font-weight="600" fill="{REMOVED if gone else ink}"{deco}>'
-                   f'{html.escape(_short(name))}</text></g>')
+                   f'{html.escape(_short(name, room))}</text>')
+        if tag:
+            out.append(f'<text x="{x + BOX_W - 8}" y="{y + BOX_H / 2 + 4}" text-anchor="end" '
+                       f'font-size="10" font-weight="700" '
+                       f'fill="{REMOVED if gone else "#5f6b7a"}">{tag}</text>')
+        out.append("</g>")
     out.append("</svg>")
     return "".join(out)
 
