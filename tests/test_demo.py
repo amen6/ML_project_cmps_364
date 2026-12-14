@@ -24,6 +24,8 @@ TOY_ALIASES = pd.DataFrame(
      ("dish:arab:hummus", "حمص"), ("allergen:sesame", "sesame"), ("allergen:sesame", "سمسم"),
      ("allergen:gluten", "gluten"), ("cond:diabetes", "diabetes"), ("cond:diabetes", "السكري")],
     columns=["node_id", "alias"]).assign(lang="")
+SESAME = {"question": "Does hummus contain sesame?", "type": "allergen", "lang": "en",
+          "dish": "dish:arab:hummus", "verdict": "contains"}
 
 
 class AllergenFirst:
@@ -68,6 +70,8 @@ def test_predicted_facts_get_the_badge(demo, prompts):
     assert all((b == "PREDICTED") == ("(predicted)" in text) for text, b in badge.items())
     assert "PREDICTED" in badge.values()
     assert any("Predicted by M1" in r[2] for r in rows)
+    card = demo.ask_ui("Does hummus contain gluten?")            # M1's fact is marked on screen
+    assert "🤖 M1 prediction" in card and "fk-guess" in card
 
 
 def test_the_dropdowns_fill_in_what_the_question_does_not_name(demo, prompts):
@@ -92,6 +96,12 @@ def test_examples_are_about_training_dishes(question, qtype):
     assert app.question_type(found) == qtype
 
 
+def test_the_placeholders_are_the_examples():
+    """The question box cycles through EXAMPLES only (training dishes, LEAKAGE rule 20)."""
+    assert app.TIPS == list(app.EXAMPLES)
+    assert all(json.dumps(q, ensure_ascii=False) in app.JS for q in app.EXAMPLES)
+
+
 def test_every_dropdown_choice_is_found_by_the_linker():
     """The names the demo adds to a question come from aliases.csv, in both languages."""
     first_ar = ALIASES[ALIASES["lang"] == "ar"].drop_duplicates("node_id").set_index(
@@ -109,36 +119,44 @@ def test_ui_builds(demo):
     assert app.build_ui(demo) is not None
 
 
-def test_verdict_badges_are_coloured_per_part():
-    two = app.verdict_html("Limit | contains")
-    assert two.count("<span") == 2 and app.AMBER in two and app.RED in two
+def test_verdict_stickers_are_coloured_per_part():
+    two = app.verdict_html("Limit | contains", ["🩸 Diabetes", "🥯 Sesame"])
+    assert two.count('class="fk-stk ') == 2 and app.AMBER in two and app.RED in two
+    assert "🩸 Diabetes" in two and "🥯 Sesame" in two
     assert app.GREEN in app.verdict_html("fine") and app.verdict_html("") == ""
     assert app.GREY in app.verdict_html("I don't know")
+    assert "fk-stk-face" in two and app.CONFETTI in app.verdict_html("low")   # good: confetti
+    assert app.CONFETTI not in two
+
+
+def test_topics_name_what_each_part_is_about():
+    ent = {"nutrient": "saturated_fat", "condition": "cond:high_blood_pressure",
+           "allergen": "allergen:tree_nuts"}
+    assert app.topics({"type": "level", "entities": ent}) == ["🥓 Saturated fat"]
+    assert app.topics({"type": "two_constraint", "entities": ent}) == [
+        "💓 High blood pressure", "🌰 Tree nuts"]
+    assert app.topics({"type": None, "entities": {}}) == []
 
 
 def test_the_answer_graph_highlights_the_cited_facts(demo, prompts):
     r = demo.ask_full("Does hummus contain sesame?")
     svg = demo.answer_graph(r)
     assert svg.startswith("<svg") and svg.endswith("</svg>")
-    assert svg.count('stroke="#ff7a1a"') >= 2                  # the two cited paths
+    assert svg.count(f'stroke="{app.HOT}"') >= 2                 # the two cited paths
     assert "Hummus" in svg or "hummus" in svg
-    result, graph, facts = demo.ask_ui("Does hummus contain sesame?")
-    assert app.RED in result and "Tahini [1]." in result and svg in graph
-    assert facts.count("<tr>") == 3                              # header + 2 cited facts
-
-
-def test_explore_shows_a_dish_neighbourhood(demo):
-    view = demo.explore("dish:arab:hummus")
-    assert "<td>contains</td>" in view and "<td>in group</td>" in view
-    assert view.count("<rect") >= 3
-    assert demo.explore("") == ""
-    assert ("dish:arab:hummus" in [n for _, n in demo.arab_dishes()])
+    card = demo.ask_ui("Does hummus contain sesame?")
+    assert app.RED in card and 'Tahini <b class="fk-cite">1</b>.' in card and svg in card
+    assert card.count('<li class="fk-fact') == len(r["paths"])   # the five facts given
+    assert card.count('<li class="fk-fact fk-on"') == 2          # the two cited ones lit
+    assert "🏷️ Allergen map" in card and "📖 Recipe · toy recipe 2" in card
+    assert "🍽️ hummus · <span dir=\"rtl\">حمص</span>" in card    # the dish, both names
 
 
 def test_graph_names_are_escaped(demo):
     g = demo.graph
     g.nodes.loc["dish:arab:hummus", "name"] = "Hummus <b>&</b>"
-    svg = app.graph_svg(g, app.dish_edge_ids(g, "dish:arab:hummus"))
+    ids = g.edges.loc[g.edges["head"] == "dish:arab:hummus", "edge_id"]
+    svg = app.graph_svg(g, ids)
     assert "<b>" not in svg and "&lt;b&gt;" in svg
 
 
@@ -175,7 +193,7 @@ def test_tested_examples_are_about_training_dishes():
         assert app.question_type(found) == q["type"], q["question"]
 
 
-def test_explore_marks_what_m1_removed_and_added(demo):
+def test_the_graph_marks_what_m1_removed_and_added(demo):
     g = demo.graph
     e = g.edges
     first = e.index[(e["head"] == "dish:arab:hummus") & (e["relation"] == "contains")][0]
@@ -184,14 +202,13 @@ def test_explore_marks_what_m1_removed_and_added(demo):
     added = e.loc[[first]].assign(source="m1", status="predicted", tail="ing:900001",
                                   edge_id="e_added000001")
     full = app.Graph(g.nodes, pd.concat([e, removed, added], ignore_index=True))
-    d = app.Demo(g, demo.ranker, demo.aliases, demo.rules, full=full)
-    view = d.explore("dish:arab:hummus")
-    assert "removed by M1" in view and 'text-decoration="line-through"' in view
-    assert "M1 guess" in view and "stroke-dasharray" in view
+    svg = app.graph_svg(full, [e.loc[first, "edge_id"], "e_removed0001", "e_added000001"])
+    assert "removed by M1" in svg and 'text-decoration="line-through"' in svg
+    assert "M1 guess" in svg and "stroke-dasharray" in svg
 
 
 def test_the_facts_overrule_a_misread_verdict(demo):
-    """The fake model says "does not contain" while the facts say "contains": the badge shows
+    """The fake model says "does not contain" while the facts say "contains": the sticker shows
     the facts' verdict and the check says the model disagrees."""
     llm.set_fake(lambda p: json.dumps({"verdict": "does not contain", "reason": "No sesame.",
                                        "cited": [1]}))
@@ -199,19 +216,104 @@ def test_the_facts_overrule_a_misread_verdict(demo):
         r = demo.ask_full("Does hummus contain sesame?")
         assert r["facts_verdict"] == "contains" and r["agrees"] is False
         assert r["shown"] == "contains" and r["verdict"] == "does not contain"
-        badge = demo.ask_ui("Does hummus contain sesame?")[0]
-        assert app.RED in badge and "the facts in the graph give" in badge
+        card = demo.ask_ui("Does hummus contain sesame?")
+        assert app.RED in card and "the graph facts give" in card
     finally:
         llm.set_fake(None)
 
 
 def test_a_right_answer_gets_the_check_mark(demo, prompts):
     r = demo.ask_full("Does hummus contain sesame?")
-    assert r["agrees"] is True and "agrees with the facts" in app.check_html(r)
+    assert r["agrees"] is True and "The graph agrees" in app.check_html(r)
 
 
-def test_cards_escape_text_but_keep_pills():
-    html_ = app.table_html(["A"], [["x < y" + app.pill("M1 guess")]])
-    assert "x &lt; y" in html_ and "<span" in html_
-    assert app.card("t", "") == "" and "fk-card" in app.card("t", "<b>x</b>")
-    assert "Random tested" in app.result_html({"verdict": "", "reason": "", "shown": ""})
+def test_the_card_for_each_kind_of_question(demo, prompts):
+    assert demo.ask_ui("") == demo.result_html(demo.ask_full(""))
+    assert "Type a question first" in demo.ask_ui("   ")
+    assert demo.ask_ui("Tell me about hummus") == app.HINT        # nothing asked: a hint
+    assert prompts == []
+    llm.set_fake(lambda p: json.dumps({"verdict": "I don't know", "reason": "No facts.",
+                                       "cited": []}))
+    card = demo.ask_ui("Is pizza high in fat?")                    # no dish: I don't know
+    assert app.GREY in card and "could not find that dish" in card
+    assert app.EMPTY.count("roll the dice") == 1
+
+
+def test_an_error_shows_a_friendly_card(demo):
+    class Broken:
+        def rank(self, question, paths):
+            raise RuntimeError("GPU fell over")
+
+    broken = app.Demo(demo.graph, Broken(), TOY_ALIASES, demo.rules)
+    assert broken.ask_ui("Does hummus contain sesame?") == app.OOPS
+
+
+def test_answers_are_remembered_and_the_dice_gets_only_right_ones(demo, prompts):
+    demo.warm_up([SESAME, {**SESAME, "question": "Is there sesame in hummus?",
+                           "verdict": "does not contain"}])
+    assert demo.tested == [SESAME]                                 # the wrong one is left out
+    assert len(prompts) == 2
+    demo.ask_ui(SESAME["question"])                                # remembered: no new call
+    assert len(prompts) == 2
+    assert {demo.pick() for _ in range(3)} == {SESAME["question"]}
+
+
+def test_the_dice_shows_every_question_before_repeating(demo):
+    demo.tested = [{"question": f"q{i}"} for i in range(5)]
+    assert sorted(demo.pick() for _ in range(5)) == [f"q{i}" for i in range(5)]
+    assert app.Demo(demo.graph, demo.ranker, TOY_ALIASES, demo.rules).pick() in app.EXAMPLES
+
+
+def test_sentences_get_citation_bubbles_and_stay_escaped():
+    s = app.sentence_html("Salt <high> [1] and [2, 3].")
+    assert "&lt;high&gt;" in s and s.count('class="fk-cite"') == 3
+    assert ' dir=rtl' in app.sentence_html("الكفتة غنية بالملح [1].")
+
+
+# --------------------------------------------------------------------------- the QR code
+def test_reed_solomon_matches_the_textbook_example():
+    """HELLO WORLD, version 1-M: the error-correction codewords of the QR standard tutorial."""
+    data = [32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236, 17, 236, 17]
+    assert app._rs_remainder(data, 10) == [196, 35, 39, 119, 235, 215, 231, 226, 93, 23]
+
+
+def test_qr_data_codewords_follow_the_standard():
+    ver, words = app._qr_codewords(b"a")
+    assert ver == 1 and words[:16] == [64, 22, 16] + [236, 17] * 6 + [236]   # mode, count, data
+    assert len(words) == 26                                        # 16 data + 10 ECC
+    assert app._qr_codewords(b"https://c5b4457b0f6c07328c.gradio.live/")[0] == 3
+    with pytest.raises(ValueError):
+        app._qr_codewords(b"x" * 107)
+
+
+def _format_bits(m):
+    """The 15 format bits around the top-left finder, read back: down column 8 (rows 0-5, 7,
+    8), then along row 8 (columns 7, 5, 4, 3, 2, 1, 0)."""
+    cells = [(y, 8) for y in (0, 1, 2, 3, 4, 5, 7, 8)] + [(8, x) for x in (7, 5, 4, 3, 2, 1, 0)]
+    return sum(m[y][x] << i for i, (y, x) in enumerate(cells))
+
+
+@pytest.mark.parametrize("url", ["http://127.0.0.1:7860/",
+                                 "https://c5b4457b0f6c07328c.gradio.live/"])
+def test_qr_has_finders_timing_and_valid_format_bits(url):
+    m = [[int(v) for v in row] for row in app.qr_matrix(url)]
+    n = len(m)
+    finder = [[1] * 7, [1, 0, 0, 0, 0, 0, 1]] + [[1, 0, 1, 1, 1, 0, 1]] * 3 + [
+        [1, 0, 0, 0, 0, 0, 1], [1] * 7]
+    for x0, y0 in ((0, 0), (n - 7, 0), (0, n - 7)):
+        assert [row[x0:x0 + 7] for row in m[y0:y0 + 7]] == finder
+    assert [m[6][i] for i in range(8, n - 8)] == [(i + 1) % 2 for i in range(8, n - 8)]
+    bits = _format_bits(m) ^ 0x5412
+    data, rem = bits >> 10, bits >> 10
+    for _ in range(10):
+        rem = (rem << 1) ^ ((rem >> 9) * 0x537)
+    assert bits == (data << 10 | rem)                              # BCH check holds
+    assert data >> 3 == 0                                          # error correction level M
+    assert m == [[int(v) for v in row] for row in app.qr_matrix(url, data & 7)]
+
+
+def test_qr_card_only_for_a_link():
+    assert app.qr_card("") == "" and app.qr_card("about:blank") == ""
+    assert app.qr_card("https://" + "x" * 120) == ""               # too long: no card
+    card = app.qr_card("https://c5b4457b0f6c07328c.gradio.live/")
+    assert card.startswith('<div class="fk-qr"><svg') and "Scan me" in card

@@ -6,25 +6,34 @@ live demo fails.
 
 ## What the screen shows
 
-Two tabs.
+One screen, made for a phone (scan the QR code) and a laptop or projector alike: green,
+playful, few words, with motion (floating food, stickers that stamp down, confetti for a good
+verdict, a bubbling pot while the answer is made). Motion is switched off for visitors who ask
+their system for reduced motion.
 
-- **Ask.** Inputs: a question box (English or Arabic), a condition dropdown
-  (`schema.CONDITIONS` + none), an allergy dropdown (`schema.ALLERGENS` + none), **Ask**, and
-  **Random tested question**, which picks one of the questions of `demo/examples.json` and asks
-  it. Outputs: the verdict **computed from the five graph facts by our rule table**
-  (`foodkg.eval.traceability.derive`, the check behind "verdict follows from the cited facts"),
-  with a line saying whether the language model's own verdict agrees (when it does not, the
-  warning names both), as a coloured badge (green: low / fine / does not contain; orange:
-  medium / limit / may contain; red: high / avoid / contains), the answer sentence, **the five facts
-  the answer was given, drawn as a graph** (dish → ingredient → allergen group, dish → level →
-  condition; cited facts orange, M1's predictions dashed), and the cited facts with their source
-  and a **"predicted"** badge for M1 facts.
-- **Explore a dish.** Pick one of the Arab dishes: its neighbourhood in the graph (ingredients,
-  M1's may-contain guesses, nutrient levels, the allergen groups of its ingredients, the guideline
-  rules its levels trigger), as a graph and as a table with sources.
-- Always visible: the not-medical-advice notice, and which graph and retriever are running.
-
-The graph is plain SVG made by `graph_svg()`: no extra library.
+- **Inputs:** a question box (English or Arabic; Enter sends), **Ask ✨**, and **🎲 Surprise
+  me**, which asks a random question of `demo/examples.json` (every one once before any repeats).
+  The empty box cycles through the 4 written example questions as its placeholder.
+- **The answer card:**
+  - the dish (English and Arabic names);
+  - the verdict as one sticker per part, **computed from the five graph facts by our rule table**
+    (`foodkg.eval.traceability.derive`, the check behind "verdict follows from the cited facts"),
+    saying what it is about (🧂 Salt, ❤️ Heart disease, 🥛 Milk ...): green for low / fine / does
+    not contain, amber for medium / limit / may contain, red for high / avoid / contains, grey for
+    "I don't know";
+  - a line saying whether the language model's own verdict agrees (when it does not, it names both);
+  - the model's sentence, its citations as numbered bubbles;
+  - **Why?**: the five facts the answer was given, each a chain (dish → has → salt: high → limit
+    for → high blood pressure), the cited ones lit, each with its source (book, LU lab, USDA,
+    recipe, guideline, allergen map; the whole source on hover), M1's predictions dashed and
+    tagged "🤖 M1 prediction";
+  - **Graph view** (on demand): the same facts drawn as a graph (`graph_svg()`, plain SVG).
+- Friendly cards for an empty box, a question that names no nutrient, condition or allergy, a dish
+  the graph does not have ("I don't know"), and any error (never a stack trace).
+- On a wide screen, a **QR code of the page's own link** (the gradio.live link when shared). The
+  link changes at every launch, so the code is drawn by the page (`qr_svg()`, no extra library)
+  rather than printed on a slide.
+- Always visible: the not-medical-advice notice, and which graph, retriever and LLM are running.
 
 ## The tested questions (`demo/examples.json`)
 
@@ -37,14 +46,15 @@ check run: the verdict equals the reference and follows from the facts it cites
 python demo/app.py --make-examples 50
 ```
 
-The page says how the questions were chosen. `tests/test_demo.py` checks that every one is
-about a training dish.
+At every start-up the demo answers each of them again (quick: the LLM disk cache) and puts on the
+dice only those answered right **in this session**, with the same check; the console says how
+many. `tests/test_demo.py` checks that every one is about a training dish.
 
 ## How it works
 
 It calls the same pipeline as the `ours` system (`foodkg.qa.retrieve` with the M2 ranker on
 `edges_repaired`, then `foodkg.qa.answer`), so the demo shows exactly what we evaluate.
-Load models once at start-up, not per question.
+Models load once at start-up, not per question.
 
 ```bash
 pip install -e ".[llm,demo]"
@@ -52,12 +62,16 @@ python demo/app.py --share                           # Colab: prints a public li
 python demo/app.py --share --graph v0 --ranker bm25  # the J24 skeleton
 ```
 
-- A choice in a dropdown is added to the question, in its language, unless the question already
-  names a condition (or an allergen) itself: what the question says wins.
-- The retriever is M2 once `configs/m2.yaml` has the final checkpoints, BM25 until then; the
-  bottom line of the page says which graph and retriever are running.
+- Start-up, in order: load the graph and the ranker; answer the tested questions (above); load
+  the LLM and run it once (cache hits never load it, and the first typed question would wait
+  minutes); then print the link. Start it about 10 minutes before the demo.
+- An answer is remembered for the session (the pipeline is deterministic, greedy LLM), so a
+  question asked again, and every dice question, shows at once. Questions that use the LLM are
+  answered one at a time (one T4).
+- The retriever is M2 once `configs/m2.yaml` has the final checkpoints, BM25 until then.
 - The 4 example questions (2 English, 2 Arabic) are about training dishes and were written for
-  the demo: never put a test question here (LEAKAGE rule 20). `app.py` answers them once at
-  start-up, which loads the LLM.
+  the demo: never put a test question here (LEAKAGE rule 20).
+- `Demo.ask_full(question, condition, allergen)` still adds a condition or allergy to a question
+  that does not name one (what the question says wins); the page has no dropdowns for it.
 
 Tests: `tests/test_demo.py` (toy graph, fake LLM). Colab cells: `notebooks/jad_data.ipynb`, part 10.
