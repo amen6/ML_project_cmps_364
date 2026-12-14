@@ -130,10 +130,15 @@ def answer(question: Mapping, graph, ranker, rules: Sequence[Mapping], aliases: 
 
 def run_lines(questions: Sequence[Mapping], graph, ranker, rules, aliases, cfg: Config, *,
               system: str, seed: int, k: int = 5) -> list[dict]:
-    """Run-file lines (DATA_CONTRACTS §8), like every other system's."""
+    """Run-file lines (DATA_CONTRACTS §8), like every other system's. Without ranking (every
+    candidate of the dish, up to 300) only the cited facts are kept, renumbered, so the file
+    stays small; the verdict is the same."""
     out = []
     for q in questions:
         a = answer(q, graph, ranker, rules, aliases, cfg, k)
+        if not cfg.ranked:
+            a = {**a, "facts": [a["facts"][n - 1] for n in a["cited"]],
+                 "cited": list(range(1, len(a["cited"]) + 1))}
         given = [{"n": n, "edge_ids": list(f["edge_ids"]), "text": f["text"],
                   "predicted": bool(f.get("predicted", False))}
                  for n, f in enumerate(a["facts"], start=1)]

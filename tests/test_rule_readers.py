@@ -62,3 +62,15 @@ def test_graph_without_ranking_reads_every_candidate():
     a = v2.answer({"question": "Does tabbouleh contain gluten?", "type": "allergen"}, g,
                   Nothing(), [], aliases, v2.Config(ranked=False), k=1)
     assert a["verdict"] == "contains" and len(a["facts"]) > 1
+
+
+def test_without_ranking_only_the_cited_facts_are_saved():
+    g = load_graph("toy")
+    aliases = pd.DataFrame([("dish:arab:tabbouleh", "tabbouleh", "en"),
+                            ("allergen:gluten", "gluten", "en")],
+                           columns=["node_id", "alias", "lang"])
+    line = v2.run_lines([{"qid": "x", "question": "Does tabbouleh contain gluten?",
+                          "type": "allergen"}], g, None, [], aliases, v2.Config(ranked=False),
+                        system="s", seed=0)[0]
+    assert line["verdict"] == "contains"
+    assert line["cited"] == list(range(1, len(line["facts"]) + 1)) and line["facts"]
