@@ -27,13 +27,12 @@ the end-to-end gain comes from the measured levels stored in the graph: removing
 second stage changes nothing measurable, and answering from M1's predicted levels instead drops
 accuracy to {{rq3_ablations|System=Ours, M1's predicted levels|Accuracy [95% CI]}}. Most remaining
 errors (a share of {{error_breakdown|Cause=LLM reasoning|Share}}) are the language model misreading facts it
-was given. A second version (v2) therefore takes the verdict from the retrieved graph facts with our
-rule table; its settings were chosen on validation questions about training dishes, and it was
-evaluated once on a second test set of 160 new questions, made and locked before v2 existed. There
-v2 answers {{test2_systems|System=Ours v2 (rule verdict)|Seed=0|Accuracy [95% CI]}} correctly
-against {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}} for v1 and
-{{test2_systems|System=Text RAG|Accuracy [95% CI]}} for text retrieval; every question it gets wrong
-is one whose answer is "I don't know". The main limitation is the size of the measured test set: 30
+was given. A second version (v2) therefore lets our rule table read the retrieved facts; its settings were
+chosen on validation questions about training dishes, and every system was then evaluated once on
+a new test set of 160 questions, made and locked before v2 existed. There v2 answers {{test2_systems|System=Ours v2 (M2 top 5 + complete facts)|Seed=0|Accuracy [95% CI]}}
+correctly (v1: {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}}). With the same rule reader and five facts each, M2's facts give {{test2_systems|System=Graph + rule reader, M2 top 5|Accuracy [95% CI]}},
+against {{test2_systems|System=Text RAG + rule reader, top 5|Accuracy [95% CI]}} for text retrieval and {{test2_systems|System=Graph + rule reader, untrained retriever top 5|Accuracy [95% CI]}} for the untrained retriever; read in full, text
+generated from the same tables does as well as the graph. The main limitation is the size of the measured test set: 30
 dishes, most of them at the same level.
 
 ## 1 Introduction
@@ -80,9 +79,10 @@ text retrieval. We test it with three questions:
 baselines, and M2 retrieves far better than keyword search. M1 learns transferable patterns on USDA
 foods but not reliably on the 30 measured Arab dishes. Neither model changes the final accuracy: the
 gain comes from grounding the answer in measured, structured facts, and the language model's
-reasoning over those facts is the main source of error (sections 7 and 8). Letting the rule table
-read the same facts (v2, section 7.4) removes that error: on a new, locked test set, v2 answers every
-question right except those whose answer is "I don't know".
+reasoning over those facts is the main source of error (sections 7 and 8). When our rule table reads the facts instead
+(v2, section 7.4), every system improves; with that reader and five facts, M2's retrieval beats
+text retrieval and the untrained retriever clearly, and given every fact of a dish, the graph and
+text generated from the same tables are equal.
 
 **Contributions.** (i) A knowledge graph of 101 Arab dishes whose facts each carry a source, joined
 to USDA foods through shared ingredient nodes. (ii) An evaluation of transfer from USDA foods with
@@ -199,51 +199,63 @@ the graph has, so it measures wrong facts, not missing ones.
 
 {{table:extraction_quality}}
 
-## 7.4 v2: the verdict from the rule table (designed after v1's analysis)
+## 7.4 v2, and a fair comparison with the same reader (after v1's analysis)
 
 *This section goes after Amen's 7.3 in the report.*
 
 Section 8 shows that most of v1's wrong answers come from the language model misreading facts it
 was given, for example reading *is a limit for* as *within the limit*. v2 keeps linking, the graph
-and M2's top five facts, and takes the verdict that those facts give under the phase-1 rule table
-(the function behind the traceability check "verdict follows from the cited facts"); its reason
-quotes the facts used. Text retrieval and the language model alone keep the model's verdict: they
-have no structured facts to apply the rules to. That difference is the point of a knowledge graph.
+and M2, and lets the phase-1 rule table read the facts: the verdict is the one the facts give under
+the rules (the function behind the traceability check "verdict follows from the cited facts"), and
+the reason quotes the facts used.
 
-Because test set 1 informed this design, we chose v2's settings on a **validation set** of 160
-questions about the 71 training dishes only, with references from the sources (the book and
-calculator levels, the rule table, the book recipe text read with the verdict guide's group words),
-and evaluated it on **test set 2**: 160 new questions about the 30 test dishes, drawn at random from
-the combinations test set 1 never asked, with references from the same sources as test set 1 (the
-generator first reproduces all 200 references of test set 1), made and locked before v2 ran
-(decision log D64, D65). Of the four settings, two mattered on validation: letting a condition see
-every level of the dish and an allergen every ingredient of it ("does not contain" needs the whole
-list), and using the graph **without** M1's repair, which had removed correct facts. Arabic spelling
-variants made no difference, and M2 stage 1 and stage 1 + 2 tied; we kept stage 1 + 2.
+**A clean evaluation after looking at test set 1.** v2's settings were chosen on a validation set of
+160 questions about the 71 training dishes only, with references from the sources (the book and
+calculator levels, the rule table, the book recipe text read with the verdict guide's group words).
+Two settings mattered there: letting a condition see every level of the dish and an allergen every
+ingredient ("does not contain" needs the whole list), and the graph **without** M1's repair, which
+had removed correct facts. Every system was then evaluated once on **test set 2**: 160 new questions
+about the 30 test dishes, drawn at random from the combinations test set 1 never asked, with
+references from the same sources (the generator first reproduces all 200 references of test set 1),
+made and locked before v2 ran (decision log D64, D65, D67).
 
-**Table 7.4.** v2 and the v1 systems on test set 2 (160 new questions).
+**One change at a time.** A rule reader cannot be given to the language model alone, so the table has
+two blocks, compared only within themselves: the language model reads the facts (as in section 7.3),
+or the rule table reads them. In the second block, the systems differ only in which facts they get:
+five passages or graph facts chosen by a retriever, or every passage or fact of the dish.
+
+**Table 7.4.** The systems on test set 2, by the reader of the facts.
 
 {{table:test2_systems}}
 
-On test set 2, v1 ranks the baselines as on test set 1, and v2 answers
-{{test2_systems|System=Ours v2 (rule verdict)|Seed=0|Accuracy [95% CI]}} correctly
-(v1: {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}}). By type, v2 gets
-{{test2_systems_by_type|Type=level|Accuracy}} of the level questions,
-{{test2_systems_by_type|Type=suitability|Accuracy}} of the suitability questions,
-{{test2_systems_by_type|Type=two_constraint|Accuracy}} of the two-constraint questions and
-{{test2_systems_by_type|Type=allergen|Accuracy}} of the allergen questions. Every question v2 gets
-wrong on test set 2 has the reference "I don't know": the published ingredient list of those dishes
-names an unspecified part ("basic stuffing"), while the graph stores the parts it does name, so v2
-answers "does not contain". On test set 1, which shaped the design, v2 reaches
-{{v2_test1|System=Ours v2 (rule verdict)|Seed=0|Accuracy [95% CI]}}; that number is post-hoc and
-optimistic.
+**Table 7.5.** Rule-reader systems by question type on test set 2.
 
-Two consequences are as important as the gain. **The gain comes from the structured facts and the
-rules, not from the learned models**: the three M2 seeds give the same accuracy, because a verdict
-now uses every level and ingredient fact of the dish, and the chosen graph is the one before M1's
-repair. M1 and M2 remain evaluated on their own tasks (RQ1, RQ2). And the validation accuracy is
-close to its ceiling, because its references come from the same book and calculator levels the
-graph holds: validation chose between settings, test set 2 measures the result.
+{{table:test2_systems_by_type}}
+
+What the table shows:
+
+- **The reader was the bottleneck for every system.** With the rule table reading its passages, text
+  retrieval goes from {{test2_systems|System=Text RAG|Accuracy [95% CI]}} to {{test2_systems|System=Text RAG + rule reader, top 5|Accuracy [95% CI]}}; M2's five facts, read by the rule table on the graph without M1's repair, give
+  {{test2_systems|System=Graph + rule reader, M2 top 5|Accuracy [95% CI]}}, against {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}} for v1 (language model, repaired graph).
+- **M2's value, measured cleanly.** With the same reader and five facts each, M2's facts give {{test2_systems|System=Graph + rule reader, M2 top 5|Accuracy [95% CI]}},
+  the untrained retriever's {{test2_systems|System=Graph + rule reader, untrained retriever top 5|Accuracy [95% CI]}} and text retrieval's {{test2_systems|System=Text RAG + rule reader, top 5|Accuracy [95% CI]}}; the confidence intervals do not
+  overlap. The language model's errors had hidden most of this.
+- **Given every fact of the dish, the graph and the text are equal**: {{test2_systems|System=Graph + rule reader, every fact of the dish|Accuracy [95% CI]}} and {{test2_systems|System=Text RAG + rule reader, every passage of the dish|Accuracy [95% CI]}}, right on
+  exactly the same questions. Our text passages were generated from the same tables as the graph, in fixed sentences,
+  so this is a best case for text: the graph's advantage is that its structure lets a trained
+  retriever find the right facts within a small budget, not that it holds more information.
+- **v2** reads M2's five facts plus every level and ingredient fact of the dish, and answers {{test2_systems|System=Ours v2 (M2 top 5 + complete facts)|Seed=0|Accuracy [95% CI]}}
+  (v1 on the same questions: {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}}). Every question v2 gets wrong has the reference "I don't know":
+  the published ingredient list of those dishes names an unspecified part ("basic stuffing"), the
+  graph stores the parts it does name, so v2 answers "does not contain".
+
+On test set 1, which shaped v2, it reaches
+{{v2_test1|System=Ours v2 (M2 top 5 + complete facts)|Seed=0|Accuracy [95% CI]}}; that number is
+post-hoc and optimistic. Two consequences matter as much as the gain: once every fact of the dish is
+read, M2's ranking no longer changes the verdict (its three seeds score the same), and v2 does not use
+M1's repair. M1 and M2 remain evaluated on their own tasks (RQ1, RQ2). The validation accuracy is close
+to its ceiling because its references come from the same book and calculator levels the graph holds:
+validation chose between settings, test set 2 measures the result.
 
 ## 8 Worked examples and error analysis
 
@@ -371,7 +383,8 @@ measured on test set 2, made and locked before it ran. Test set 2 is about the s
 questions are worded from templates (simpler than test set 1's), and its references share the
 verdict guide's rules with v2's answer step: it tests whether the right facts are found and read
 correctly, not whether the rules are right. v2 cannot answer "I don't know" for a dish whose
-ingredient list is incomplete, because the graph does not record that a list is incomplete.
+ingredient list is incomplete, because the graph does not record that a list is incomplete. The text passages the rule reader compares with are generated from the same tables in fixed
+sentences, so text equals the graph there only in this best case; real text would be harder to read.
 
 **Two test dishes slipped into the FNDDS training foods.** A late check found three FNDDS training
 foods that are the test dishes warak enab ("Grape leaves stuffed with rice") and mujaddara ("Rice,
