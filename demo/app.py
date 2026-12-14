@@ -1,4 +1,4 @@
-"""Gradio demo: ask in English or Arabic, see the verdict and the cited facts.
+"""Gradio demo: ask in English or Arabic, see the verdict, the facts behind it and their graph.
 
 Owner: Member 1 (J24, J28). What the screen shows: demo/README.md. Tests: tests/test_demo.py.
 
@@ -6,21 +6,35 @@ The same pipeline as the system ``ours``: link -> candidate paths -> ranker -> t
 ``foodkg.qa.answer``. The ranker is M2 once configs/m2.yaml has the final checkpoints, and BM25
 (keywords) until then; the screen always says which one is running.
 
+Two tabs. "Ask": a question (typed, or a random one from ``demo/examples.json``), the verdict as a
+coloured badge, the answer, the facts it was given drawn as a graph (cited ones highlighted) and
+the cited facts with their sources. "Explore a dish": one Arab dish and its neighbourhood in the
+graph (ingredients, levels, allergen groups, guideline rules).
+
+``demo/examples.json`` holds questions about training dishes only (LEAKAGE rule 20), taken from
+M2's generated questions (m2_val, m2_train) and kept only when the demo answered them correctly
+in a check run: the verdict equals the reference and follows from the cited facts
+(``foodkg.eval.traceability.check``). Make it once, in Colab, with ``--make-examples 50``.
+
 Run from the repository root (Colab: T4 GPU, Drive mounted):
     python demo/app.py --share                           # repaired graph, M2 when it is final
+    python demo/app.py --make-examples 50                # writes demo/examples.json, then stops
     python demo/app.py --share --graph v0 --ranker bm25  # the J24 skeleton
 """
 
 from __future__ import annotations
 
 import argparse
+import html
+import json
 import random
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from foodkg import schema
+from foodkg import schema, verdict
 from foodkg.config import load_config, path
 from foodkg.graph.io import Graph, load_graph
 from foodkg.qa.answer import answer
@@ -40,6 +54,7 @@ EXAMPLES = (
     "هل السمبوسك بجبن مناسب لشخص يعاني من زيادة الوزن؟",
     "هل الطرطور مناسب لشخص يعاني من زيادة الوزن وعنده حساسية من السمسم؟",
 )
+EXAMPLES_FILE = Path(__file__).resolve().parent / "examples.json"
 RANKER_NAMES = {"bm25": "keywords (BM25), a stand-in for M2", "untrained": "untrained encoder, "
                 "a stand-in for M2", "stage1": "M2 stage 1", "stage2": "M2 (stage 1 + 2)"}
 SOURCE_NAMES = {
@@ -48,8 +63,116 @@ SOURCE_NAMES = {
     "llm": "Recipe, read by the LLM", "m1": "Predicted by M1",
 }
 FACT_COLUMNS = ("No.", "Fact", "Source", "Predicted?")
+DISH_COLUMNS = ("Relation", "From", "To", "Source")
+RELATION_NAMES = {"contains": "contains", "has_level": "has level", "in_group": "in group",
+                  "limit_for": "limit for", "avoid_for": "avoid for",
+                  "may_contain": "may contain (M1)"}
+
+# --------------------------------------------------------------------------- verdict badge
+GREEN, AMBER, RED, GREY = "#1f8a4c", "#c77700", "#c62828", "#5f6b7a"
+VERDICT_COLOURS = {
+    "low": GREEN, "fine": GREEN, "does not contain": GREEN,
+    "medium": AMBER, "limit": AMBER, "may contain": AMBER,
+    "high": RED, "avoid": RED, "contains": RED,
+}
 
 
+def verdict_html(text: str) -> str:
+    """The verdict as one coloured badge per part ("limit | contains" gives two)."""
+    if not text:
+        return ""
+    badges = []
+    for part in (p.strip() for p in text.split("|")):
+        colour = VERDICT_COLOURS.get(verdict.normalize(part), GREY)
+        badges.append(f'<span style="display:inline-block;background:{colour};color:#fff;'
+                      f'font-weight:700;font-size:20px;padding:8px 18px;border-radius:10px;'
+                      f'margin:0 8px 4px 0;text-transform:uppercase;letter-spacing:.5px">'
+                      f'{html.escape(part)}</span>')
+    return "<div>" + "".join(badges) + "</div>"
+
+
+# --------------------------------------------------------------------------- graph drawing
+COLUMN = {"dish": 0, "ing": 1, "level": 2, "allergen": 2, "cond": 3}
+NODE_FILL = {"dish": "#10223a", "ing": "#e6f4fc", "allergen": "#fde8e8", "cond": "#eef0f3"}
+LEVEL_FILL = {"low": "#dff3e6", "medium": "#fff1d6", "high": "#fde2e0"}
+COL_W, BOX_W, BOX_H, ROW_H, TOP = 230, 190, 40, 58, 30
+
+
+def _node_kind(node: str) -> str:
+    return node.split(":", 1)[0]
+
+
+def _short(text: str, n: int = 26) -> str:
+    return text if len(text) <= n else text[: n - 1] + "…"
+
+
+def graph_svg(graph: Graph, edge_ids, cited=(), title: str = "") -> str:
+    """The given edges as a left-to-right graph: dish, ingredient, level or allergen group,
+    condition. Edges in ``cited`` are drawn bold in the accent colour, M1's predictions dashed.
+    Plain SVG: no library, nothing loaded from outside."""
+    edges = graph.edges.set_index("edge_id")
+    ids = [e for e in dict.fromkeys(edge_ids) if e in edges.index]
+    if not ids:
+        return ""
+    cited = set(cited)
+    rows = edges.loc[ids]
+    nodes = list(dict.fromkeys([*rows["head"], *rows["tail"]]))
+    columns: dict[int, list[str]] = {}
+    for n in nodes:
+        columns.setdefault(COLUMN.get(_node_kind(n), 1), []).append(n)
+    used = sorted(columns)
+    x_of = {c: 20 + i * COL_W for i, c in enumerate(used)}
+    pos = {}
+    for c in used:
+        for i, n in enumerate(sorted(columns[c], key=lambda n: graph.name(n))):
+            pos[n] = (x_of[c], TOP + i * ROW_H)
+    width = 20 + len(used) * COL_W
+    height = TOP + max(len(v) for v in columns.values()) * ROW_H + 10
+    out = [f'<svg viewBox="0 0 {width} {height}" width="100%" '
+           f'style="max-width:{width}px;font-family:Inter,Arial,sans-serif" role="img" '
+           f'aria-label="{html.escape(title or "graph")}">']
+    for eid, e in rows.iterrows():          # edges first, under the boxes
+        (x1, y1), (x2, y2) = pos[e["head"]], pos[e["tail"]]
+        x1, y1, y2 = x1 + BOX_W, y1 + BOX_H / 2, y2 + BOX_H / 2
+        mid = (x1 + x2) / 2
+        on = eid in cited
+        colour = "#ff7a1a" if on else "#9aa8b8"
+        dash = ' stroke-dasharray="6 4"' if e["relation"] == "may_contain" else ""
+        out.append(f'<path d="M{x1},{y1} C{mid},{y1} {mid},{y2} {x2},{y2}" fill="none" '
+                   f'stroke="{colour}" stroke-width="{3.5 if on else 1.6}"{dash}/>')
+        label = RELATION_NAMES.get(e["relation"], e["relation"])
+        out.append(f'<text x="{mid}" y="{(y1 + y2) / 2 - 5}" text-anchor="middle" '
+                   f'font-size="11" fill="{"#c25400" if on else "#5f6b7a"}" '
+                   f'font-weight="{700 if on else 400}">{html.escape(label)}</text>')
+    for n, (x, y) in pos.items():
+        kind, name = _node_kind(n), graph.name(n)
+        fill = LEVEL_FILL.get(n.rsplit(":", 1)[-1], "#fff") if kind == "level" else \
+            NODE_FILL.get(kind, "#fff")
+        ink = "#fff" if kind == "dish" else "#10223a"
+        out.append(f'<g><title>{html.escape(name)}</title>'
+                   f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" rx="9" '
+                   f'fill="{fill}" stroke="#10223a" stroke-width="1"/>'
+                   f'<text x="{x + BOX_W / 2}" y="{y + BOX_H / 2 + 5}" text-anchor="middle" '
+                   f'font-size="13" font-weight="600" fill="{ink}">'
+                   f'{html.escape(_short(name))}</text></g>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def dish_edge_ids(graph: Graph, dish: str) -> list[str]:
+    """A dish's neighbourhood: its ingredients (and M1's may-contain guesses), its levels, the
+    allergen groups of those ingredients and the guideline rules of those levels."""
+    out = graph.out(dish)
+    own = out[out["relation"].isin(["contains", "may_contain", "has_level"])]
+    ings = set(own.loc[own["relation"] != "has_level", "tail"])
+    levels = set(own.loc[own["relation"] == "has_level", "tail"])
+    e = graph.edges
+    groups = e[(e["relation"] == "in_group") & e["head"].isin(ings)]
+    rules = e[e["relation"].isin(["limit_for", "avoid_for"]) & e["head"].isin(levels)]
+    return [*own["edge_id"], *groups["edge_id"], *rules["edge_id"]]
+
+
+# --------------------------------------------------------------------------- the pipeline
 def is_arabic(text: str) -> bool:
     return any("؀" <= c <= "ۿ" for c in text)
 
@@ -78,6 +201,13 @@ def question_type(entities: dict) -> str | None:
 def default_ranker() -> str:
     """M2 stage 2 when its final checkpoints are in configs/m2.yaml, else BM25."""
     return "stage2" if (load_config("m2").get("checkpoints") or {}).get("final") else "bm25"
+
+
+def load_examples(file: Path = EXAMPLES_FILE) -> list[dict]:
+    """The tested questions of demo/examples.json ([] when it does not exist yet)."""
+    if not file.exists():
+        return []
+    return json.loads(file.read_text(encoding="utf-8"))
 
 
 @dataclass
@@ -119,25 +249,64 @@ class Demo:
         name = SOURCE_NAMES[row["source"]]
         return name if row["source"] == "calc" else f"{name}: {ref}"
 
-    def ask(self, question: str, condition: str = "", allergen: str = ""
-            ) -> tuple[str, str, list[list[str]]]:
-        """(verdict, answer sentence, rows of the cited facts)."""
+    def ask_full(self, question: str, condition: str = "", allergen: str = "") -> dict:
+        """Everything about one answer: verdict, reason, the rows of the cited facts, the five
+        facts given (``paths``), the cited numbers, and the raw LLM output."""
+        out = {"verdict": "", "reason": "", "rows": [], "paths": [], "cited": [],
+               "parse_ok": False, "raw_output": "", "type": None}
         if not question.strip():
-            return "", "Type a question first.", []
+            return {**out, "reason": "Type a question first."}
         asked = self.full_question(question, condition, allergen)
         found = retrieve(asked, self.graph, self.ranker, k=load_config("eval")["top_k"],
                          aliases=self.aliases)
         qtype = question_type(found["entities"])
         if qtype is None:
-            return "", ("Name a nutrient (fat, saturated fat, sugars, salt), a condition or an "
-                        "allergy, in the question or in the lists."), []
-        out = answer(asked, qtype, found["paths"], "ar" if is_arabic(asked) else "en")
-        if not out["parse_ok"]:
-            return "(no readable answer)", "The LLM's answer could not be read. Try again.", []
+            return {**out, "reason": "Name a nutrient (fat, saturated fat, sugars, salt), a "
+                    "condition or an allergy, in the question or in the lists."}
+        res = answer(asked, qtype, found["paths"], "ar" if is_arabic(asked) else "en")
+        out.update(type=qtype, paths=found["paths"], parse_ok=res["parse_ok"],
+                   raw_output=res.get("raw_output", ""))
+        if not res["parse_ok"]:
+            return {**out, "verdict": "(no readable answer)",
+                    "reason": "The LLM's answer could not be read. Try again."}
         rows = [[str(n), p["text"], "; ".join(dict.fromkeys(map(self.source, p["edge_ids"]))),
                  "PREDICTED" if p["predicted"] else ""]
-                for n, p in enumerate(found["paths"], start=1) if n in out["cited"]]
-        return out["verdict"], out["reason"], rows
+                for n, p in enumerate(found["paths"], start=1) if n in res["cited"]]
+        return {**out, "verdict": res["verdict"], "reason": res["reason"], "rows": rows,
+                "cited": list(res["cited"])}
+
+    def ask(self, question: str, condition: str = "", allergen: str = ""
+            ) -> tuple[str, str, list[list[str]]]:
+        """(verdict, answer sentence, rows of the cited facts)."""
+        r = self.ask_full(question, condition, allergen)
+        return r["verdict"], r["reason"], r["rows"]
+
+    def answer_graph(self, r: dict) -> str:
+        """The five facts of an answer as a graph, the cited ones highlighted."""
+        ids = [e for p in r["paths"] for e in p["edge_ids"]]
+        cited = [e for n, p in enumerate(r["paths"], start=1) if n in r["cited"]
+                 for e in p["edge_ids"]]
+        return graph_svg(self.graph, ids, cited, "The facts the answer was given")
+
+    def ask_ui(self, question: str, condition: str = "", allergen: str = ""):
+        """The four outputs of the Ask tab: badge, sentence, graph, cited facts."""
+        r = self.ask_full(question, condition, allergen)
+        return verdict_html(r["verdict"]), r["reason"], self.answer_graph(r), r["rows"]
+
+    def arab_dishes(self) -> list[tuple[str, str]]:
+        """(name, node id) of every Arab dish, by name: the choices of the Explore tab."""
+        ids = [n for n in self.graph.nodes.index if n.startswith("dish:arab:")]
+        return sorted(((self.graph.name(n), n) for n in ids), key=lambda x: x[0].lower())
+
+    def explore(self, dish: str):
+        """The Explore tab: one dish's neighbourhood as a graph and as a table."""
+        if not dish:
+            return "", []
+        ids = dish_edge_ids(self.graph, dish)
+        e = self.graph.edges.set_index("edge_id").loc[ids]
+        table = [[RELATION_NAMES.get(r["relation"], r["relation"]), self.graph.name(r["head"]),
+                  self.graph.name(r["tail"]), self.source(eid)] for eid, r in e.iterrows()]
+        return graph_svg(self.graph, ids, title=self.graph.name(dish)), table
 
 
 def load(graph_version: str, ranker: str, seed: int) -> Demo:
@@ -146,26 +315,124 @@ def load(graph_version: str, ranker: str, seed: int) -> Demo:
                 f"Graph: {graph_version}. Retriever: {RANKER_NAMES[ranker]}.")
 
 
+# --------------------------------------------------------------------------- tested examples
+def pick_candidates(pool: list[dict], n: int, seed: int = 0) -> list[dict]:
+    """Up to ``n`` questions spread evenly over the 4 types and 2 languages, one dish at a time
+    so the dishes vary; the order is the order to try them in."""
+    rng = random.Random(seed)
+    pool = list(pool)
+    rng.shuffle(pool)
+    cells: dict[tuple[str, str], list[dict]] = {}
+    for q in pool:
+        cells.setdefault((q["type"], q["lang"]), []).append(q)
+    out, seen = [], set()
+    while len(out) < n and any(cells.values()):
+        for key in sorted(cells):
+            bucket = cells[key]
+            if not bucket:
+                continue
+            fresh = next((q for q in bucket if q["dish"] not in seen), bucket[0])
+            bucket.remove(fresh)
+            seen.add(fresh["dish"])
+            out.append(fresh)
+            if len(out) == n:
+                break
+    return out
+
+
+def answered_right(r: dict, q: dict, rules) -> bool:
+    """The demo's answer equals the reference and follows from the facts it cited."""
+    from foodkg.eval.traceability import check
+
+    if not r["parse_ok"] or not verdict.verdicts_match(r["verdict"], q["verdict"], q["type"]):
+        return False
+    facts = [{"n": n, **p} for n, p in enumerate(r["paths"], start=1)]
+    line = {"parse_ok": True, "verdict": r["verdict"], "cited": r["cited"], "facts": facts,
+            "raw_output": r["raw_output"]}
+    return bool(check(line, q, rules)["supported"])
+
+
+def make_examples(demo: Demo, n: int, seed: int = 0) -> list[dict]:
+    """Run the demo on M2's generated questions about training dishes and keep ``n`` that it
+    answers right, spread over types and languages (tried 4 x n at most)."""
+    train = set(json.loads(path("split").read_text(encoding="utf-8"))["train"])
+    pool = []
+    for name in ("m2_val", "m2_train"):
+        with open(path(name), encoding="utf-8") as f:
+            pool += [json.loads(line) for line in f if line.strip()]
+    pool = [q for q in pool if q["dish"].removeprefix("dish:arab:") in train]
+    rules = demo.rules.to_dict("records")
+    kept, tried = [], 0
+    for q in pick_candidates(pool, 4 * n, seed):
+        tried += 1
+        r = demo.ask_full(q["question"])
+        if r["type"] == q["type"] and answered_right(r, q, rules):
+            kept.append({"question": q["question"], "type": q["type"], "lang": q["lang"],
+                         "dish": q["dish"], "verdict": q["verdict"]})
+            print(f"  kept {len(kept)}: {q['question']} -> {r['verdict']}")
+        if len(kept) == n:
+            break
+    print(f"kept {len(kept)} of {tried} tried")
+    return kept
+
+
+# --------------------------------------------------------------------------- the page
 def build_ui(demo: Demo):
     import gradio as gr  # the [demo] extra
 
-    with gr.Blocks(title="Arab dishes and health") as ui:
-        gr.Markdown("# Can I eat this dish?\nAsk about an Arab dish in English or Arabic.")
+    tested = load_examples()
+    dishes = demo.arab_dishes()
+    first_dish = next((n for _, n in dishes if n.endswith(":kafta")), dishes[0][1] if dishes
+                      else None)
+
+    def pick():
+        q = random.choice(tested)["question"] if tested else random.choice(EXAMPLES)
+        return q, "", ""
+
+    with gr.Blocks(title="Can I eat this dish?") as ui:
+        gr.Markdown("# Can I eat this dish?\nAsk about an Arab dish in English or Arabic: the "
+                    "answer comes from a knowledge graph, and every fact it uses is shown.")
         gr.Markdown(f"**{NOTICE}**")
-        question = gr.Textbox(label="Question", placeholder=EXAMPLES[0], lines=2)
-        with gr.Row():
-            condition = gr.Dropdown(CONDITION_CHOICES, value="", label="Condition")
-            allergen = gr.Dropdown(ALLERGEN_CHOICES, value="", label="Allergy")
-        button = gr.Button("Ask", variant="primary")
-        verdict = gr.Textbox(label="Verdict", interactive=False)
-        sentence = gr.Textbox(label="Answer", interactive=False, lines=2)
-        facts = gr.Dataframe(headers=list(FACT_COLUMNS), label="Cited facts", wrap=True,
-                             interactive=False)
-        gr.Examples([[q] for q in EXAMPLES], inputs=[question])
+        with gr.Tab("Ask"):
+            with gr.Row():
+                with gr.Column(scale=2):
+                    question = gr.Textbox(label="Question", lines=2,
+                                          placeholder="e.g. Is kafta high in fat?")
+                    with gr.Row():
+                        condition = gr.Dropdown(CONDITION_CHOICES, value="", label="Condition")
+                        allergen = gr.Dropdown(ALLERGEN_CHOICES, value="", label="Allergy")
+                    with gr.Row():
+                        ask_btn = gr.Button("Ask", variant="primary")
+                        rand_btn = gr.Button("Random tested question")
+                    gr.Markdown(f"*The random button picks one of {len(tested)} questions about "
+                                "training dishes that the system answered correctly in a check "
+                                "run before this demo.*" if tested else
+                                "*No tested questions yet: run --make-examples.*")
+                    shown = [q["question"] for q in tested[:6]] or list(EXAMPLES[:3])
+                    gr.Examples([[q] for q in shown], inputs=[question])
+                with gr.Column(scale=3):
+                    badge = gr.HTML(label="Verdict")
+                    sentence = gr.Textbox(label="Answer", interactive=False, lines=2)
+                    graph = gr.HTML(label="Why this answer")
+                    gr.Markdown("*The graph shows the five facts the answer was given; the "
+                                "cited ones are orange, M1's predictions dashed.*")
+                    facts = gr.Dataframe(headers=list(FACT_COLUMNS), label="Cited facts",
+                                         wrap=True, interactive=False)
+            inputs, outputs = [question, condition, allergen], [badge, sentence, graph, facts]
+            ask_btn.click(demo.ask_ui, inputs, outputs)
+            question.submit(demo.ask_ui, inputs, outputs)
+            rand_btn.click(pick, None, inputs).then(demo.ask_ui, inputs, outputs)
+        with gr.Tab("Explore a dish"):
+            gr.Markdown("Pick an Arab dish to see its part of the knowledge graph: what it "
+                        "contains, its nutrient levels, the allergen groups of its ingredients "
+                        "and the guideline rules its levels trigger.")
+            dish = gr.Dropdown(dishes, value=first_dish, label="Dish")
+            dish_graph = gr.HTML()
+            dish_facts = gr.Dataframe(headers=list(DISH_COLUMNS), label="Its facts", wrap=True,
+                                      interactive=False)
+            dish.change(demo.explore, dish, [dish_graph, dish_facts])
+            ui.load(demo.explore, dish, [dish_graph, dish_facts])
         gr.Markdown(demo.status)
-        inputs, outputs = [question, condition, allergen], [verdict, sentence, facts]
-        button.click(demo.ask, inputs, outputs)
-        question.submit(demo.ask, inputs, outputs)
     return ui
 
 
@@ -176,14 +443,22 @@ def main() -> None:
     parser.add_argument("--ranker", choices=list(RANKER_NAMES), default=None,
                         help="default: M2 when configs/m2.yaml has final checkpoints, else bm25")
     parser.add_argument("--share", action="store_true", help="print a public link (Colab)")
+    parser.add_argument("--make-examples", type=int, metavar="N", default=None,
+                        help="write N tested questions to demo/examples.json and stop")
     args = parser.parse_args()
     random.seed(args.seed)
     np.random.seed(args.seed)
     demo = load(args.graph, args.ranker or default_ranker(), args.seed)
     print(demo.status)
-    for q in EXAMPLES:                       # loads the LLM now, not at the first question
-        verdict, sentence, rows = demo.ask(q)
-        print(f"{q}\n  {verdict} | {sentence} | {len(rows)} cited facts")
+    if args.make_examples:
+        kept = make_examples(demo, args.make_examples, args.seed)
+        EXAMPLES_FILE.write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n",
+                                 encoding="utf-8")
+        print(f"wrote {EXAMPLES_FILE}: {len(kept)} questions")
+        return
+    for q in [q["question"] for q in load_examples()[:2]] or EXAMPLES[:2]:
+        verdict_, sentence, rows = demo.ask(q)   # loads the LLM now, not at the first question
+        print(f"{q}\n  {verdict_} | {sentence} | {len(rows)} cited facts")
     build_ui(demo).launch(share=args.share)
 
 

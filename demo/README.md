@@ -6,11 +6,36 @@ live demo fails.
 
 ## What the screen shows
 
-- **Inputs:** a question box (English or Arabic); a condition dropdown (`schema.CONDITIONS`
-  + none); an allergy dropdown (`schema.ALLERGENS` + none).
-- **Outputs:** the verdict; the answer sentence; a table of the cited facts with their source
-  (page, recipe, USDA id, guideline) and a **"predicted"** badge for M1 facts; the
-  not-medical-advice notice (added by code, always visible).
+Two tabs.
+
+- **Ask.** Inputs: a question box (English or Arabic), a condition dropdown
+  (`schema.CONDITIONS` + none), an allergy dropdown (`schema.ALLERGENS` + none), **Ask**, and
+  **Random tested question**, which picks one of the questions of `demo/examples.json` and asks
+  it. Outputs: the verdict as a coloured badge (green: low / fine / does not contain; orange:
+  medium / limit / may contain; red: high / avoid / contains), the answer sentence, **the five facts
+  the answer was given, drawn as a graph** (dish → ingredient → allergen group, dish → level →
+  condition; cited facts orange, M1's predictions dashed), and the cited facts with their source
+  and a **"predicted"** badge for M1 facts.
+- **Explore a dish.** Pick one of the Arab dishes: its neighbourhood in the graph (ingredients,
+  M1's may-contain guesses, nutrient levels, the allergen groups of its ingredients, the guideline
+  rules its levels trigger), as a graph and as a table with sources.
+- Always visible: the not-medical-advice notice, and which graph and retriever are running.
+
+The graph is plain SVG made by `graph_svg()`: no extra library.
+
+## The tested questions (`demo/examples.json`)
+
+Questions about **training dishes only**, from M2's generated questions (`m2_val`, `m2_train`),
+spread over the 4 types and both languages, each kept only if the demo answered it right in a
+check run: the verdict equals the reference and follows from the facts it cites
+(`foodkg.eval.traceability.check`). Make it once in Colab (T4), then commit it:
+
+```bash
+python demo/app.py --make-examples 50
+```
+
+The page says how the questions were chosen. `tests/test_demo.py` checks that every one is
+about a training dish.
 
 ## How it works
 

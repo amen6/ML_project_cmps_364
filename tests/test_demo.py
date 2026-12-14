@@ -107,3 +107,69 @@ def test_every_dropdown_choice_is_found_by_the_linker():
 def test_ui_builds(demo):
     pytest.importorskip("gradio")
     assert app.build_ui(demo) is not None
+
+
+def test_verdict_badges_are_coloured_per_part():
+    two = app.verdict_html("Limit | contains")
+    assert two.count("<span") == 2 and app.AMBER in two and app.RED in two
+    assert app.GREEN in app.verdict_html("fine") and app.verdict_html("") == ""
+    assert app.GREY in app.verdict_html("I don't know")
+
+
+def test_the_answer_graph_highlights_the_cited_facts(demo, prompts):
+    r = demo.ask_full("Does hummus contain sesame?")
+    svg = demo.answer_graph(r)
+    assert svg.startswith("<svg") and svg.endswith("</svg>")
+    assert svg.count('stroke="#ff7a1a"') >= 2                  # the two cited paths
+    assert "Hummus" in svg or "hummus" in svg
+    badge, sentence, graph, rows = demo.ask_ui("Does hummus contain sesame?")
+    assert app.RED in badge and graph == svg and len(rows) == 2
+
+
+def test_explore_shows_a_dish_neighbourhood(demo):
+    svg, table = demo.explore("dish:arab:hummus")
+    relations = {row[0] for row in table}
+    assert {"contains", "in group"} <= relations
+    assert svg.count("<rect") >= 3
+    assert demo.explore("") == ("", [])
+    assert ("dish:arab:hummus" in [n for _, n in demo.arab_dishes()])
+
+
+def test_graph_names_are_escaped(demo):
+    g = demo.graph
+    g.nodes.loc["dish:arab:hummus", "name"] = "Hummus <b>&</b>"
+    svg = app.graph_svg(g, app.dish_edge_ids(g, "dish:arab:hummus"))
+    assert "<b>" not in svg and "&lt;b&gt;" in svg
+
+
+def test_candidates_spread_over_types_languages_and_dishes():
+    pool = [{"question": f"q{i}", "type": t, "lang": lang, "dish": f"d{i % 7}"}
+            for i, (t, lang) in enumerate([(t, lang) for t in ("level", "allergen",
+                                           "suitability", "two_constraint")
+                                           for lang in ("en", "ar")] * 5)]
+    got = app.pick_candidates(pool, 16, seed=1)
+    assert len(got) == 16
+    cells = {(q["type"], q["lang"]) for q in got}
+    assert len(cells) == 8
+    assert len({q["dish"] for q in got[:7]}) == 7                # new dishes first
+
+
+def test_answered_right_needs_the_reference_and_its_cited_facts(demo, prompts):
+    rules = demo.rules.assign(condition="", nutrient="", level="", relation="").to_dict("records")
+    q = {"type": "allergen", "dish": "dish:arab:hummus", "nutrient": None, "condition": None,
+         "allergen": "allergen:sesame", "verdict": "contains"}
+    assert app.answered_right(demo.ask_full("Does hummus contain sesame?"), q, rules)
+    assert not app.answered_right(demo.ask_full("Does hummus contain sesame?"),
+                                  {**q, "verdict": "does not contain"}, rules)
+
+
+def test_tested_examples_are_about_training_dishes():
+    """demo/examples.json (made in Colab with --make-examples): training dishes only."""
+    tested = app.load_examples()
+    if not tested:
+        pytest.skip("demo/examples.json not made yet")
+    train = set(arab.split()["train"])
+    for q in tested:
+        found = link(q["question"], ALIASES)
+        assert found["dish"].removeprefix("dish:arab:") in train, q["question"]
+        assert app.question_type(found) == q["type"], q["question"]
