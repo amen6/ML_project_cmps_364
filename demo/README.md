@@ -22,14 +22,18 @@ their system for reduced motion.
     not contain, amber for medium / limit / may contain, red for high / avoid / contains, grey for
     "I don't know";
   - a line saying whether the language model's own verdict agrees (when it does not, it names both);
-  - the model's sentence, its citations as numbered bubbles;
+  - the model's sentence, its citations as numbered bubbles (not shown if it drifted into
+    Chinese, which Qwen now and then does);
   - **Why?**: the five facts the answer was given, each a chain (dish → has → salt: high → limit
     for → high blood pressure), the cited ones lit, each with its source (book, LU lab, USDA,
     recipe, guideline, allergen map; the whole source on hover), M1's predictions dashed and
     tagged "🤖 M1 prediction";
   - **Graph view** (on demand): the same facts drawn as a graph (`graph_svg()`, plain SVG).
 - Friendly cards for an empty box, a question that names no nutrient, condition or allergy, a dish
-  the graph does not have ("I don't know"), and any error (never a stack trace).
+  the graph does not have, and any error (never a stack trace). A dish the graph does not have
+  (or a question with no graph facts) gets the grey "I don't know" at once: with no facts there is
+  nothing to answer from, so the LLM is not asked (it would answer from its own knowledge).
+- While an answer is made: a bubbling pot, the pipeline steps lighting up, and a seconds counter.
 - On a wide screen, a **QR code of the page's own link** (the gradio.live link when shared). The
   link changes at every launch, so the code is drawn by the page (`qr_svg()`, no extra library)
   rather than printed on a slide.
@@ -66,8 +70,9 @@ python demo/app.py --share --graph v0 --ranker bm25  # the J24 skeleton
   the LLM and run it once (cache hits never load it, and the first typed question would wait
   minutes); then print the link. Start it about 10 minutes before the demo.
 - An answer is remembered for the session (the pipeline is deterministic, greedy LLM), so a
-  question asked again, and every dice question, shows at once. Questions that use the LLM are
-  answered one at a time (one T4).
+  question asked again, and every dice question, shows at once. The pipeline runs one question at
+  a time (one T4, `Demo._lock`); a remembered answer never waits for it, so a phone rolling the dice
+  is not held up by a new question being written on the laptop.
 - The retriever is M2 once `configs/m2.yaml` has the final checkpoints, BM25 until then.
 - The 4 example questions (2 English, 2 Arabic) are about training dishes and were written for
   the demo: never put a test question here (LEAKAGE rule 20).

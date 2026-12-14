@@ -33,6 +33,7 @@ import html
 import json
 import random
 import re
+import threading
 import time
 import traceback
 from dataclasses import dataclass, field
@@ -156,6 +157,8 @@ def sentence_html(text: str) -> str:
     def bubbles(m: re.Match) -> str:
         return "".join(f'<b class="fk-cite">{n.strip()}</b>' for n in m.group(1).split(","))
 
+    if FOREIGN.search(text):         # Qwen now and then drifts into Chinese: not shown
+        return ""
     body = re.sub(r"\[(\d+(?:\s*,\s*\d+)*)\]", bubbles, html.escape(text))
     return f'<p class="fk-say"{" dir=rtl" if is_arabic(text) else ""}>{body}</p>'
 
@@ -170,6 +173,9 @@ def _short(text: str, room: float = 31) -> str:
     return text
 
 
+FOREIGN = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]")
+
+
 def card(body: str, extra: str = "") -> str:
     return f'<div class="fk-card {extra}">{body}</div>'
 
@@ -180,7 +186,10 @@ OOPS = card('<div class="fk-plate">😵</div><div>Oops, something went wrong. Tr
 HINT = card('<div class="fk-plate">🤔</div><div>Ask about a dish and its<br><b>🧈 fat · 🥓 '
             'saturated fat · 🍬 sugars · 🧂 salt</b><br>a <b>🩺 condition</b> or an <b>🥜 '
             'allergy</b></div>', "fk-empty")
-STEPS = ("🔎 Dish", "🕸️ Graph", "🏅 M2 ranks", "✍️ LLM writes", "✅ Check")
+NOT_FOUND = card(f'<div class="fk-verdict">{verdict_html(verdict.UNKNOWN)}'
+                 '<div class="fk-check fk-warn">🔍 That dish is not in our graph. '
+                 'Try the dice 🎲</div></div>', "fk-res")
+STEPS =("🔎 Dish", "🕸️ Graph", "🏅 M2 ranks", "✍️ LLM writes", "✅ Check")
 
 
 def thinking_html() -> str:
@@ -188,7 +197,8 @@ def thinking_html() -> str:
     steps = "".join(f'<span style="--d:{0.15 + i * 0.75:.2f}s">{s}</span>'
                     for i, s in enumerate(STEPS))
     return card('<div class="fk-pot">🍲<i></i><i></i><i></i></div>'
-                f'<div class="fk-steps">{steps}</div>', "fk-think")
+                f'<div class="fk-steps">{steps}</div><div class="fk-timer">⏱️ 0 s</div>',
+                "fk-think")
 
 
 # --------------------------------------------------------------------------- graph drawing
@@ -555,6 +565,7 @@ class Demo:
         self._edges = self._rows[["source", "source_ref"]]
         self._rules = self.rules.set_index("rule_id")["guideline"].to_dict()
         self._bag: list[str] = []
+        self._lock = threading.Lock()   # one pipeline run at a time (one T4)
 
     def full_question(self, question: str, condition: str, allergen: str) -> str:
         """The question plus the condition and allergy choices it does not name itself, in its
@@ -598,6 +609,10 @@ class Demo:
         if qtype is None:
             return {**out, "reason": "Name a nutrient (fat, saturated fat, sugars, salt), a "
                     "condition or an allergy."}
+        if not found["entities"].get("dish") or not found["paths"]:
+            # no graph facts to answer from: "I don't know" at once, the LLM is not asked
+            return {**out, "type": qtype, "verdict": verdict.UNKNOWN, "shown": verdict.UNKNOWN,
+                    "reason": "That dish is not in the graph."}
         res = answer(asked, qtype, found["paths"], "ar" if is_arabic(asked) else "en")
         out.update(type=qtype, paths=found["paths"], parse_ok=res["parse_ok"],
                    raw_output=res.get("raw_output", ""))
@@ -637,9 +652,12 @@ class Demo:
         """``ask_full``, remembered for this session: the pipeline is deterministic (greedy
         LLM), so the second time a question is asked its answer is shown at once."""
         q = question.strip()
-        if q in self.memo:
+        if q in self.memo:              # never waits for the lock
             return self.memo[q]
-        r = self.ask_full(q)
+        with self._lock:
+            if q in self.memo:
+                return self.memo[q]
+            r = self.ask_full(q)
         if r["parse_ok"]:
             if len(self.memo) >= MEMO_SIZE:
                 self.memo.pop(next(iter(self.memo)))
@@ -738,21 +756,18 @@ class Demo:
                 '<div class="fk-plate">✏️</div><div>Type a question first</div>', "fk-empty")
         if r["type"] is None:
             return HINT
+        dish = r["entities"].get("dish")
+        if not dish or not r["paths"]:
+            return NOT_FOUND
         if not r["parse_ok"]:
             return OOPS
-        dish = r["entities"].get("dish")
-        head = ""
-        if dish:
-            en, ar = self.graph.name(dish), self.graph.name(dish, "ar")
-            names = html.escape(en) + (f' · <span dir="rtl">{html.escape(ar)}</span>'
-                                       if ar and ar != en else "")
-            head = f'<div class="fk-dish">🍽️ {names}</div>'
+        en, ar = self.graph.name(dish), self.graph.name(dish, "ar")
+        names = html.escape(en) + (f' · <span dir="rtl">{html.escape(ar)}</span>'
+                                   if ar and ar != en else "")
+        head = f'<div class="fk-dish">🍽️ {names}</div>'
         shown = r.get("shown") or r["verdict"]
         body = [f'<div class="fk-verdict">{head}{verdict_html(shown, topics(r))}'
                 f"{check_html(r)}</div>", sentence_html(r["reason"])]
-        if not dish:
-            body.append('<div class="fk-check fk-warn">🔍 I could not find that dish. '
-                        "Try the dice 🎲</div>")
         if r["paths"]:
             facts = "".join(self.fact_html(n, p, n in r["cited"])
                             for n, p in enumerate(r["paths"], start=1))
@@ -972,6 +987,7 @@ footer{display:none !important}
 .fk-empty b{color:var(--ink)}
 .fk-plate{font-size:52px;display:inline-block;animation:fkBob 2.4s ease-in-out infinite}
 .fk-think{text-align:center;padding:20px 14px}
+.fk-timer{margin-top:10px;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums}
 .fk-pot{font-size:58px;display:inline-block;position:relative;
   animation:fkBob 1s ease-in-out infinite}
 .fk-pot i{position:absolute;bottom:80%;width:12px;height:12px;border-radius:50%;
@@ -1102,7 +1118,12 @@ JS = """() => {
     const out = document.getElementById('fk-out'); if (!out) return;
     const top = out.getBoundingClientRect().top;
     if (top > window.innerHeight * 0.6 || top < 0)
-      setTimeout(() => out.scrollIntoView({behavior: 'smooth', block: 'start'}), 60); };
+      setTimeout(() => out.scrollIntoView({behavior: 'smooth', block: 'start'}), 60);
+    clearInterval(window.fkT); const t0 = Date.now(); let seen = false;
+    window.fkT = setInterval(() => {
+      const t = document.querySelector('#fk-out .fk-timer'), s = (Date.now() - t0) / 1000;
+      if (!t) { if (seen || s > 20) clearInterval(window.fkT); return; }
+      seen = true; t.textContent = '⏱️ ' + Math.floor(s) + ' s'; }, 250); };
   const tips = TIPS; let i = 0;
   setInterval(() => {
     const b = document.querySelector('#fk-q textarea, #fk-q input'); if (!b) return;
@@ -1147,7 +1168,9 @@ def build_ui(demo: Demo):
 
         think = {"fn": None, "inputs": None, "outputs": out, "js": THINK_JS, "queue": False,
                  "show_progress": "hidden"}
-        llm = {"show_progress": "hidden", "concurrency_id": "llm", "concurrency_limit": 1}
+        # many at once: remembered answers never queue behind one the LLM is writing; the
+        # pipeline itself runs one at a time (Demo._lock)
+        llm = {"show_progress": "hidden", "concurrency_id": "ask", "concurrency_limit": 16}
         for start in (ask_btn.click(**think), question.submit(**think)):
             start.then(demo.ask_ui, question, out, **llm)
         dice_btn.click(**think).then(demo.pick, None, question, show_progress="hidden").then(

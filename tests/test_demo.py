@@ -240,11 +240,10 @@ def test_the_card_for_each_kind_of_question(demo, prompts):
     assert demo.ask_ui("") == demo.result_html(demo.ask_full(""))
     assert "Type a question first" in demo.ask_ui("   ")
     assert demo.ask_ui("Tell me about hummus") == app.HINT        # nothing asked: a hint
-    assert prompts == []
-    llm.set_fake(lambda p: json.dumps({"verdict": "I don't know", "reason": "No facts.",
-                                       "cited": []}))
     card = demo.ask_ui("Is pizza high in fat?")                    # no dish: I don't know
-    assert app.GREY in card and "could not find that dish" in card
+    assert card == app.NOT_FOUND and app.GREY in card and "not in our graph" in card
+    assert prompts == []                       # no graph facts: the LLM is not even asked
+    assert demo.ask_full("Is pizza high in fat?")["shown"] == "I don't know"
     assert app.EMPTY.count("roll the dice") == 1
 
 
@@ -277,6 +276,18 @@ def test_sentences_get_citation_bubbles_and_stay_escaped():
     s = app.sentence_html("Salt <high> [1] and [2, 3].")
     assert "&lt;high&gt;" in s and s.count('class="fk-cite"') == 3
     assert ' dir=rtl' in app.sentence_html("الكفتة غنية بالملح [1].")
+    assert app.sentence_html("肾功能问题可能影响乳制品的处理能力。") == ""   # Qwen's drift
+
+
+def test_a_remembered_answer_never_waits_for_the_pipeline(demo, prompts):
+    first = demo.ask_ui(SESAME["question"])
+    with demo._lock:                                   # as if the LLM were writing another
+        assert demo.ask_ui(SESAME["question"]) == first
+    assert len(prompts) == 1
+
+
+def test_the_thinking_card_counts_seconds():
+    assert 'class="fk-timer"' in app.thinking_html() and "fkT" in app.JS
 
 
 # --------------------------------------------------------------------------- the QR code
