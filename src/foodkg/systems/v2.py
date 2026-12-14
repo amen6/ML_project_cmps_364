@@ -41,10 +41,12 @@ class Config:
     ranker: str = "stage2"
     arabic_variants: bool = False
     complete_facts: bool = False
+    ranked: bool = True        # False: every candidate fact, no retriever (comparison, D67)
 
     def name(self) -> str:
         return (f"{self.graph}/{self.ranker}/arabic={'on' if self.arabic_variants else 'off'}"
-                f"/complete={'on' if self.complete_facts else 'off'}")
+                f"/complete={'on' if self.complete_facts else 'off'}"
+                + ("" if self.ranked else "/no ranking"))
 
 
 def _toggle(word: str, with_article: bool) -> str:
@@ -94,8 +96,11 @@ def answer(question: Mapping, graph, ranker, rules: Sequence[Mapping], aliases: 
     """One question -> {verdict, reason, cited, facts}. ``question`` needs "question" and
     "type" (every system is told the type); the rest comes from linking the text."""
     entities, candidates = link_and_candidates(question["question"], graph, aliases)
-    ranked = ranker.rank(question["question"], candidates) if candidates else []
-    facts = [p for p, _ in ranked[:k]]
+    if cfg.ranked:
+        ranked = ranker.rank(question["question"], candidates) if candidates else []
+        facts = [p for p, _ in ranked[:k]]
+    else:
+        facts = list(candidates)
     qtype = question["type"]
     if cfg.complete_facts:
         want = set()
