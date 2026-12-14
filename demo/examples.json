@@ -70,20 +70,6 @@
   "verdict": "high"
  },
  {
-  "question": "Is Mhallabieh (milk pudding) almost free from sugars?",
-  "type": "level",
-  "lang": "en",
-  "dish": "dish:arab:mhallabieh",
-  "verdict": "I don't know"
- },
- {
-  "question": "Does Sambousek bi jibneh (cheese pastries) cater to on a diet?",
-  "type": "suitability",
-  "lang": "en",
-  "dish": "dish:arab:sambousek_bi_jibneh",
-  "verdict": "limit"
- },
- {
   "question": "هل يخنه بازيلا مصنوع من ألبان؟",
   "type": "allergen",
   "lang": "ar",
@@ -154,13 +140,6 @@
   "verdict": "contains"
  },
  {
-  "question": "Is Ardishawki mihshi prepared in a way that avoids gluten to keep me safe?",
-  "type": "allergen",
-  "lang": "en",
-  "dish": "dish:arab:ardishawki_mihshi",
-  "verdict": "contains"
- },
- {
   "question": "Is Green bean salad rich in fat?",
   "type": "level",
   "lang": "en",
@@ -210,13 +189,6 @@
   "verdict": "avoid"
  },
  {
-  "question": "How often can a person with heart patient safely consume Salatat il khudra?",
-  "type": "suitability",
-  "lang": "en",
-  "dish": "dish:arab:salatet_khudra",
-  "verdict": "fine"
- },
- {
   "question": "من الأفضل أن أعرف إذا كان يخنه فاصوليا خضراء يحتوي على حليب؟",
   "type": "allergen",
   "lang": "ar",
@@ -236,20 +208,6 @@
   "lang": "ar",
   "dish": "dish:arab:ghraybeh",
   "verdict": "low"
- },
- {
-  "question": "How would you categorize the sugar content in Sambousek bi jibneh (cheese pastries)?",
-  "type": "level",
-  "lang": "en",
-  "dish": "dish:arab:sambousek_bi_jibneh",
-  "verdict": "I don't know"
- },
- {
-  "question": "أنا حساس لالغلوتين وأعاني منأمراض القلب. هل شوربه بندوره قد يسبب لي تسمم؟",
-  "type": "two_constraint",
-  "lang": "ar",
-  "dish": "dish:arab:shourbat_banadoura",
-  "verdict": "limit | contains"
  },
  {
   "question": "ما هي نسبة الملح في وصفة يخنة كوسا؟",
@@ -287,13 +245,6 @@
   "verdict": "low"
  },
  {
-  "question": "Would you classify Shourbat banadoura as being full of sugar?",
-  "type": "level",
-  "lang": "en",
-  "dish": "dish:arab:shourbat_banadoura",
-  "verdict": "I don't know"
- },
- {
   "question": "هل خضرة مشكلة يحتوي على كرفس بالتأكيد؟",
   "type": "allergen",
   "lang": "ar",
@@ -308,25 +259,11 @@
   "verdict": "low"
  },
  {
-  "question": "What kind of sugar content does Yakhnet arnabeet (cauliflower stew) have?",
-  "type": "level",
-  "lang": "en",
-  "dish": "dish:arab:yakhnet_arnabeet",
-  "verdict": "I don't know"
- },
- {
   "question": "هل مكونات معكرون تحتوي على قمح؟",
   "type": "allergen",
   "lang": "ar",
   "dish": "dish:arab:maakaroun",
   "verdict": "contains"
- },
- {
-  "question": "كم نسبة السكر في مهلبيه مرتفعة؟",
-  "type": "level",
-  "lang": "ar",
-  "dish": "dish:arab:mhallabieh",
-  "verdict": "I don't know"
  },
  {
   "question": "How much of saturated fat should I be aware of in Hreeseh?",

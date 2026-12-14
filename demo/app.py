@@ -352,27 +352,39 @@ def answered_right(r: dict, q: dict, rules) -> bool:
     return bool(check(line, q, rules)["supported"])
 
 
-def make_examples(demo: Demo, n: int, seed: int = 0) -> list[dict]:
-    """Run the demo on M2's generated questions about training dishes and keep ``n`` that it
-    answers right, spread over types and languages (tried 4 x n at most)."""
+def make_examples(demo: Demo, n: int, seed: int = 0, max_tries: int = 400) -> list[dict]:
+    """Run the demo on M2's generated questions about training dishes and keep the ones it
+    answers right, up to n / 4 per type, spread over languages and dishes. The questions already
+    in demo/examples.json stay and count; references of "I don't know" are skipped (a poor
+    thing to show)."""
     train = set(json.loads(path("split").read_text(encoding="utf-8"))["train"])
     pool = []
     for name in ("m2_val", "m2_train"):
         with open(path(name), encoding="utf-8") as f:
             pool += [json.loads(line) for line in f if line.strip()]
-    pool = [q for q in pool if q["dish"].removeprefix("dish:arab:") in train]
+    kept = load_examples()
+    have = {q["question"] for q in kept}
+    quota = {t: max(1, n // 4) for t in verdict.QUESTION_TYPES}
+    for q in kept:
+        quota[q["type"]] -= 1
+    pool = [q for q in pool if q["dish"].removeprefix("dish:arab:") in train
+            and q["question"] not in have and quota[q["type"]] > 0
+            and verdict.UNKNOWN.lower() not in q["verdict"].lower()]
     rules = demo.rules.to_dict("records")
-    kept, tried = [], 0
-    for q in pick_candidates(pool, 4 * n, seed):
+    tried = 0
+    for q in pick_candidates(pool, len(pool), seed):
+        if all(v <= 0 for v in quota.values()) or tried >= max_tries:
+            break
+        if quota[q["type"]] <= 0:
+            continue
         tried += 1
         r = demo.ask_full(q["question"])
         if r["type"] == q["type"] and answered_right(r, q, rules):
+            quota[q["type"]] -= 1
             kept.append({"question": q["question"], "type": q["type"], "lang": q["lang"],
                          "dish": q["dish"], "verdict": q["verdict"]})
-            print(f"  kept {len(kept)}: {q['question']} -> {r['verdict']}")
-        if len(kept) == n:
-            break
-    print(f"kept {len(kept)} of {tried} tried")
+            print(f"  kept {len(kept)} ({q['type']}): {q['question']} -> {r['verdict']}")
+    print(f"tried {tried}; now {len(kept)} questions; still missing per type: {quota}")
     return kept
 
 
@@ -444,7 +456,8 @@ def main() -> None:
                         help="default: M2 when configs/m2.yaml has final checkpoints, else bm25")
     parser.add_argument("--share", action="store_true", help="print a public link (Colab)")
     parser.add_argument("--make-examples", type=int, metavar="N", default=None,
-                        help="write N tested questions to demo/examples.json and stop")
+                        help="fill demo/examples.json up to N / 4 tested questions per "
+                        "type; then stop")
     args = parser.parse_args()
     random.seed(args.seed)
     np.random.seed(args.seed)
