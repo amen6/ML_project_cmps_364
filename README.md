@@ -198,7 +198,7 @@ ML_project_cmps_364/
 ├── configs/                settings: paths (where every file lives), m1, m2, llm, eval
 ├── data/
 │   ├── manual/             hand-made CSVs: dishes, book dishes, nutrients, allergen map, aliases, rules, split
-│   ├── test/               test set 1, hand-made (frozen at tag gate1-data)
+│   ├── test/               test set 1, hand-made; questions and references unchanged since fa977cc (Dec 10), before any system ran
 │   ├── test2/              test set 2: 160 generated questions, locked before v2 ran (D64)
 │   ├── val/                v2's validation set: 160 questions about training dishes (D65)
 │   └── dev/                20 development questions about training dishes (not secret)
