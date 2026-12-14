@@ -294,20 +294,6 @@
   "verdict": "avoid | may contain"
  },
  {
-  "question": "Is Laban imoo appropriate for someone with cardiac to eat?",
-  "type": "suitability",
-  "lang": "en",
-  "dish": "dish:arab:laban_immo",
-  "verdict": "avoid"
- },
- {
-  "question": "هل يمكنني تضمين العوامات في نظامي الغذائي إذا كان لدي الكلى؟",
-  "type": "suitability",
-  "lang": "ar",
-  "dish": "dish:arab:awamat",
-  "verdict": "fine"
- },
- {
   "question": "Is it advisable to serve Green bean stew to my father who has chronic kidney disease?",
   "type": "suitability",
   "lang": "en",
@@ -320,20 +306,6 @@
   "lang": "en",
   "dish": "dish:arab:znoud_el_banat_bi_bayd",
   "verdict": "limit"
- },
- {
-  "question": "Does basbousa pose any lactose risk for someone with blood pressure?",
-  "type": "two_constraint",
-  "lang": "en",
-  "dish": "dish:arab:nammoura",
-  "verdict": "limit | contains"
- },
- {
-  "question": "How often can a person with heart patient safely consume Salatat il khudra?",
-  "type": "suitability",
-  "lang": "en",
-  "dish": "dish:arab:salatet_khudra",
-  "verdict": "fine"
  },
  {
   "question": "هل يمكنني أكل شوربه الأما إذا كان لدي زيادة الوزن؟",
@@ -357,20 +329,6 @@
   "verdict": "avoid"
  },
  {
-  "question": "هل سلطة اللسانات مناسب للأشخاص الذين تعاني منهم حالة القلب؟",
-  "type": "suitability",
-  "lang": "ar",
-  "dish": "dish:arab:salatet_lsan",
-  "verdict": "limit"
- },
- {
-  "question": "كيف يكون سمبوسك بالجبنة بالنسبة للأفراد الذين السمنة؟",
-  "type": "suitability",
-  "lang": "ar",
-  "dish": "dish:arab:sambousek_bi_jibneh",
-  "verdict": "limit"
- },
- {
   "question": "Could a doctor recommend avoiding Salatet batata suriyeh for someone with CKD?",
   "type": "suitability",
   "lang": "en",
@@ -378,38 +336,10 @@
   "verdict": "avoid"
  },
  {
-  "question": "أنا حساس لالغلوتين وأعاني منأمراض القلب. هل شوربه بندوره قد يسبب لي تسمم؟",
-  "type": "two_constraint",
-  "lang": "ar",
-  "dish": "dish:arab:shourbat_banadoura",
-  "verdict": "limit | contains"
- },
- {
-  "question": "هل قرع محشي آمن للمصابين بضغط الدم المرتفع، ومتضمنة الكرفس؟",
-  "type": "two_constraint",
-  "lang": "ar",
-  "dish": "dish:arab:ara_mihshi",
-  "verdict": "limit | may contain"
- },
- {
   "question": "هل براصيا مع الرز مناسب للأشخاص الذين يعانون من ضغط الدم المرتفع وحساسية غلوتين؟",
   "type": "two_constraint",
   "lang": "ar",
   "dish": "dish:arab:barasia_bi_ruz",
-  "verdict": "limit | contains"
- },
- {
-  "question": "هل من الأفضل تجنب براصيا بالرز إذا كان لدي الضغط وأنا حساس لغلوتين؟",
-  "type": "two_constraint",
-  "lang": "ar",
-  "dish": "dish:arab:barasia_bi_ruz",
-  "verdict": "limit | contains"
- },
- {
-  "question": "Can someone with kidney disease or an allergy to lactose safely enjoy Wheatmeal cookies?",
-  "type": "two_constraint",
-  "lang": "en",
-  "dish": "dish:arab:nammoura",
   "verdict": "limit | contains"
  },
  {
