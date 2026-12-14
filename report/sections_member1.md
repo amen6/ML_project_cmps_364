@@ -27,8 +27,13 @@ the end-to-end gain comes from the measured levels stored in the graph: removing
 second stage changes nothing measurable, and answering from M1's predicted levels instead drops
 accuracy to {{rq3_ablations|System=Ours, M1's predicted levels|Accuracy [95% CI]}}. Most remaining
 errors (a share of {{error_breakdown|Cause=LLM reasoning|Share}}) are the language model misreading facts it
-was given. The main limitation is the size of the measured test set: 30 dishes, most of them at the
-same level.
+was given. A second version (v2) therefore lets our rule table read the retrieved facts; its settings were
+chosen on validation questions about training dishes, and every system was then evaluated once on
+a new test set of 160 questions, made and locked before v2 existed. There v2 answers {{test2_systems|System=Ours v2 (M2 top 5 + complete facts)|Seed=0|Accuracy [95% CI]}}
+correctly (v1: {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}}). With the same rule reader and five facts each, M2's facts give {{test2_systems|System=Graph + rule reader, M2 top 5|Accuracy [95% CI]}},
+against {{test2_systems|System=Text RAG + rule reader, top 5|Accuracy [95% CI]}} for text retrieval and {{test2_systems|System=Graph + rule reader, untrained retriever top 5|Accuracy [95% CI]}} for the untrained retriever; read in full, text
+generated from the same tables does as well as the graph. The main limitation is the size of the measured test set: 30
+dishes, most of them at the same level.
 
 ## 1 Introduction
 
@@ -74,7 +79,10 @@ text retrieval. We test it with three questions:
 baselines, and M2 retrieves far better than keyword search. M1 learns transferable patterns on USDA
 foods but not reliably on the 30 measured Arab dishes. Neither model changes the final accuracy: the
 gain comes from grounding the answer in measured, structured facts, and the language model's
-reasoning over those facts is now the main source of error (sections 7 and 8).
+reasoning over those facts is the main source of error (sections 7 and 8). When our rule table reads the facts instead
+(v2, section 7.4), every system improves; with that reader and five facts, M2's retrieval beats
+text retrieval and the untrained retriever clearly, and given every fact of a dish, the graph and
+text generated from the same tables are equal.
 
 **Contributions.** (i) A knowledge graph of 101 Arab dishes whose facts each carry a source, joined
 to USDA foods through shared ingredient nodes. (ii) An evaluation of transfer from USDA foods with
@@ -191,6 +199,64 @@ the graph has, so it measures wrong facts, not missing ones.
 
 {{table:extraction_quality}}
 
+## 7.4 v2, and a fair comparison with the same reader (after v1's analysis)
+
+*This section goes after Amen's 7.3 in the report.*
+
+Section 8 shows that most of v1's wrong answers come from the language model misreading facts it
+was given, for example reading *is a limit for* as *within the limit*. v2 keeps linking, the graph
+and M2, and lets the phase-1 rule table read the facts: the verdict is the one the facts give under
+the rules (the function behind the traceability check "verdict follows from the cited facts"), and
+the reason quotes the facts used.
+
+**A clean evaluation after looking at test set 1.** v2's settings were chosen on a validation set of
+160 questions about the 71 training dishes only, with references from the sources (the book and
+calculator levels, the rule table, the book recipe text read with the verdict guide's group words).
+Two settings mattered there: letting a condition see every level of the dish and an allergen every
+ingredient ("does not contain" needs the whole list), and the graph **without** M1's repair, which
+had removed correct facts. Every system was then evaluated once on **test set 2**: 160 new questions
+about the 30 test dishes, drawn at random from the combinations test set 1 never asked, with
+references from the same sources (the generator first reproduces all 200 references of test set 1),
+made and locked before v2 ran (decision log D64, D65, D67).
+
+**One change at a time.** A rule reader cannot be given to the language model alone, so the table has
+two blocks, compared only within themselves: the language model reads the facts (as in section 7.3),
+or the rule table reads them. In the second block, the systems differ only in which facts they get:
+five passages or graph facts chosen by a retriever, or every passage or fact of the dish.
+
+**Table 7.4.** The systems on test set 2, by the reader of the facts.
+
+{{table:test2_systems}}
+
+**Table 7.5.** Rule-reader systems by question type on test set 2.
+
+{{table:test2_systems_by_type}}
+
+What the table shows:
+
+- **The reader was the bottleneck for every system.** With the rule table reading its passages, text
+  retrieval goes from {{test2_systems|System=Text RAG|Accuracy [95% CI]}} to {{test2_systems|System=Text RAG + rule reader, top 5|Accuracy [95% CI]}}; M2's five facts, read by the rule table on the graph without M1's repair, give
+  {{test2_systems|System=Graph + rule reader, M2 top 5|Accuracy [95% CI]}}, against {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}} for v1 (language model, repaired graph).
+- **M2's value, measured cleanly.** With the same reader and five facts each, M2's facts give {{test2_systems|System=Graph + rule reader, M2 top 5|Accuracy [95% CI]}},
+  the untrained retriever's {{test2_systems|System=Graph + rule reader, untrained retriever top 5|Accuracy [95% CI]}} and text retrieval's {{test2_systems|System=Text RAG + rule reader, top 5|Accuracy [95% CI]}}; the confidence intervals do not
+  overlap. The language model's errors had hidden most of this.
+- **Given every fact of the dish, the graph and the text are equal**: {{test2_systems|System=Graph + rule reader, every fact of the dish|Accuracy [95% CI]}} and {{test2_systems|System=Text RAG + rule reader, every passage of the dish|Accuracy [95% CI]}}, right on
+  exactly the same questions. Our text passages were generated from the same tables as the graph, in fixed sentences,
+  so this is a best case for text: the graph's advantage is that its structure lets a trained
+  retriever find the right facts within a small budget, not that it holds more information.
+- **v2** reads M2's five facts plus every level and ingredient fact of the dish, and answers {{test2_systems|System=Ours v2 (M2 top 5 + complete facts)|Seed=0|Accuracy [95% CI]}}
+  (v1 on the same questions: {{test2_systems|System=Ours v1 (M1 + M2)|Accuracy [95% CI]}}). Every question v2 gets wrong has the reference "I don't know":
+  the published ingredient list of those dishes names an unspecified part ("basic stuffing"), the
+  graph stores the parts it does name, so v2 answers "does not contain".
+
+On test set 1, which shaped v2, it reaches
+{{v2_test1|System=Ours v2 (M2 top 5 + complete facts)|Seed=0|Accuracy [95% CI]}}; that number is
+post-hoc and optimistic. Two consequences matter as much as the gain: once every fact of the dish is
+read, M2's ranking no longer changes the verdict (its three seeds score the same), and v2 does not use
+M1's repair. M1 and M2 remain evaluated on their own tasks (RQ1, RQ2). The validation accuracy is close
+to its ceiling because its references come from the same book and calculator levels the graph holds:
+validation chose between settings, test set 2 measures the result.
+
 ## 8 Worked examples and error analysis
 
 From the final run `results/runs/ours_seed0.jsonl` (M2 stage 1 + 2, M1-repaired graph). Two right answers and one wrong one, each with the question, the five facts the language model was given, their sources and the answer. All three questions are about test dishes, whose levels come from the LU lab measurements. The wrong answer's cause is the one `foodkg.eval.errors` gives (the error breakdown table).
@@ -259,7 +325,7 @@ language model had the facts and still answered wrongly.
 
 {{table:error_breakdown}}
 
-The largest cause is the language model itself: in {{error_breakdown|Cause=LLM reasoning|Wrong answers}} wrong answers ({{error_breakdown|Cause=LLM reasoning|Share}} of them) every fact that decides the reference was among the five it was given. The oracle, given exactly those facts, gets only {{error_breakdown|Cause=LLM reasoning|Oracle gets it right}} of these right, so a better retriever would not fix them; example 3 shows a frequent pattern, reading *is a limit for* as *within the limit*. The next causes are facts missing from the graph ({{error_breakdown|Cause=missing fact|Wrong answers}}) and linking ({{error_breakdown|Cause=linking|Wrong answers}}, all of them Arabic questions). Work should therefore go first into how the answer step applies the rules, then into the graph's missing facts and Arabic dish names.
+The largest cause is the language model itself: in {{error_breakdown|Cause=LLM reasoning|Wrong answers}} wrong answers ({{error_breakdown|Cause=LLM reasoning|Share}} of them) every fact that decides the reference was among the five it was given. The oracle, given exactly those facts, gets only {{error_breakdown|Cause=LLM reasoning|Oracle gets it right}} of these right, so a better retriever would not fix them; example 3 shows a frequent pattern, reading *is a limit for* as *within the limit*. The next causes are facts missing from the graph ({{error_breakdown|Cause=missing fact|Wrong answers}}) and linking ({{error_breakdown|Cause=linking|Wrong answers}}, all of them Arabic questions). Work should therefore go first into how the answer step applies the rules, then into the graph's missing facts and Arabic dish names. Section 7.4 does the first: v2 takes the verdict from the facts with the rule table.
 
 ## 9 Limitations and responsible use
 
@@ -310,6 +376,17 @@ without seeing the references, the graph or the test files; all
 questions and the graph facts that answer them was checked by one person, the same who wrote part of
 the questions. At the end, Amen, Moussa and Jad took over some tasks of other members; where that
 removed an independent check, the decision log says so.
+
+**v2 came after the first evaluation.** It was designed from v1's errors on test set 1, so its
+number there is optimistic; its settings were chosen on training-dish questions and its result is
+measured on test set 2, made and locked before it ran. Test set 2 is about the same 30 dishes, its
+questions are worded from templates (simpler than test set 1's), and its references share the
+verdict guide's rules with v2's answer step: it tests whether the right facts are found and read
+correctly, not whether the rules are right. v2 cannot answer "I don't know" for a dish whose
+ingredient list is incomplete, because the graph does not record that a list is incomplete. The text passages the rule reader compares with are generated from the same tables in fixed
+sentences, so text equals the graph there only in this best case; real text would be harder to read. A first version of the text
+reader was tried once on the test sets while the comparison was designed; the final one only adds the
+guide's other six allergen groups and reads each number separately (decision log D67).
 
 **Two test dishes slipped into the FNDDS training foods.** A late check found three FNDDS training
 foods that are the test dishes warak enab ("Grape leaves stuffed with rice") and mujaddara ("Rice,

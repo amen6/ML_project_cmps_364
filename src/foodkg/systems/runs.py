@@ -20,7 +20,7 @@ from foodkg.config import path
 from foodkg.qa.answer import answer_many
 
 TEST_SETS = {"dev": "dev_questions", "test": "test_questions", "consistency": "consistency",
-             "unanswerable": "unanswerable"}
+             "unanswerable": "unanswerable", "test2": "test2_questions", "val": "val_questions"}
 
 
 def read_jsonl(file: Path) -> list[dict]:

@@ -1,0 +1,359 @@
+[
+ {
+  "question": "هل المغلي غني بالدهون؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:meghli",
+  "verdict": "low"
+ },
+ {
+  "question": "Could you consider the saturated fat in Bamieh bi zeit to be minimal?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:bamieh_bi_zeit",
+  "verdict": "low"
+ },
+ {
+  "question": "هل سلطة طرابلسية يحتوي على كمية كبيرة من الدهون المشبعة؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:salata_trabolsieh",
+  "verdict": "medium"
+ },
+ {
+  "question": "How does Ema soup measure up in terms of fat?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:shourbat_ema",
+  "verdict": "medium"
+ },
+ {
+  "question": "هل زنود البنات بالبيض يمكن أن يسبب رد فعل عند الأشخاص الذين لديهم حساسية من البيض؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:znoud_el_banat_bi_bayd",
+  "verdict": "contains"
+ },
+ {
+  "question": "كيف يتم قياس محتوى الدهون المشبعة في وصفة مقلوبه؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:maqloubeh",
+  "verdict": "medium"
+ },
+ {
+  "question": "Does Yakhnet arnabeet have a high content of saturated fat?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:yakhnet_arnabeet",
+  "verdict": "medium"
+ },
+ {
+  "question": "كيف يمكن تصنيف الدهون المشبعة في سمبوسك باللحمه؟ هل هو منخفض، متوسط، أم عالي؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:sambousek_bi_lahmeh",
+  "verdict": "high"
+ },
+ {
+  "question": "هل يخنه بازيلا مصنوع من ألبان؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:yakhnet_bazella",
+  "verdict": "does not contain"
+ },
+ {
+  "question": "كيف يتم تقييم نسبة الدهون المشبعة في كبة البطاطا؟ هل هي منخفضة، متوسطة، أم عالية؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:kibbet_batata",
+  "verdict": "medium"
+ },
+ {
+  "question": "Is Salatet sabanekh (spinach salad) full of saturated fat?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:salatet_sabanekh",
+  "verdict": "low"
+ },
+ {
+  "question": "Is Ruz bi dfeen safe for individuals with dairy allergies?",
+  "type": "allergen",
+  "lang": "en",
+  "dish": "dish:arab:ruz_bi_dfeen",
+  "verdict": "contains"
+ },
+ {
+  "question": "هل لبن أمو تحتوي على نسبة قليلة من الملح؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:laban_immo",
+  "verdict": "medium"
+ },
+ {
+  "question": "Is Salatet malfouf marked by its low fat levels?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:salatet_malfouf",
+  "verdict": "medium"
+ },
+ {
+  "question": "هل عوامات قد يؤدي إلى رد فعل سلبي عند الأشخاص الحساسين لالقمح؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:awamat",
+  "verdict": "contains"
+ },
+ {
+  "question": "كيف يمكن وصف نسبة الملح في قرع محشي؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:ara_mihshi",
+  "verdict": "medium"
+ },
+ {
+  "question": "How does kofta rank in terms of salt content?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:kafta",
+  "verdict": "high"
+ },
+ {
+  "question": "هل زنود البنات يحتوي على القمح كمادة خام؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:znoud_el_banat",
+  "verdict": "contains"
+ },
+ {
+  "question": "Is Green bean salad rich in fat?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:salatet_loubieh",
+  "verdict": "medium"
+ },
+ {
+  "question": "كيف يمكن تحديد نسبة الملح في رز مفلفل؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:ruz_mfalfal",
+  "verdict": "medium"
+ },
+ {
+  "question": "How rich is Barasia ma'ruz in salt?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:barasia_bi_ruz",
+  "verdict": "medium"
+ },
+ {
+  "question": "هل مسبحه الدرويش خالٍ من المواد التي قد تسبب حساسية كرفس؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:masbahet_el_darwish",
+  "verdict": "may contain"
+ },
+ {
+  "question": "هل نستطيع القول إن مغلي غني بـ الدهون؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:meghli",
+  "verdict": "low"
+ },
+ {
+  "question": "How much saturated fat is available in Omelet with squash?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:mfarraket_kousa",
+  "verdict": "medium"
+ },
+ {
+  "question": "هل من الجيد تناول سمبوسك بالجبنة إذا كان لدي مرض الكلى المزمن؟",
+  "type": "suitability",
+  "lang": "ar",
+  "dish": "dish:arab:sambousek_bi_jibneh",
+  "verdict": "avoid"
+ },
+ {
+  "question": "من الأفضل أن أعرف إذا كان يخنه فاصوليا خضراء يحتوي على حليب؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:yakhnet_fassoulia_khadra",
+  "verdict": "contains"
+ },
+ {
+  "question": "Is there milk in Green bean stew that could affect me?",
+  "type": "allergen",
+  "lang": "en",
+  "dish": "dish:arab:yakhnet_fassoulia_khadra",
+  "verdict": "contains"
+ },
+ {
+  "question": "هل الغريبة يحتوي على كمية كبيرة جداً من الملح؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:ghraybeh",
+  "verdict": "low"
+ },
+ {
+  "question": "ما هي نسبة الملح في وصفة يخنة كوسا؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:yakhnet_kousa",
+  "verdict": "medium"
+ },
+ {
+  "question": "Is ghorayeba loaded with fat?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:ghraybeh",
+  "verdict": "high"
+ },
+ {
+  "question": "هل نعتبر أن شوربة العدس مليء بـ السكر؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:shourbat_adas",
+  "verdict": "low"
+ },
+ {
+  "question": "هل يوجد قمح في يخنه أرضي شوكي؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:yakhnet_ardishawki",
+  "verdict": "contains"
+ },
+ {
+  "question": "ما هي كمية الدهون المشبعة الموجودة في سلطه البطاطا مع بيض؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:salatet_batata_bi_bayd",
+  "verdict": "low"
+ },
+ {
+  "question": "هل خضرة مشكلة يحتوي على كرفس بالتأكيد؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:yakhnet_khudra",
+  "verdict": "may contain"
+ },
+ {
+  "question": "ما هو محتوى الملح في وصفة المعكرون؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:maakaroun",
+  "verdict": "low"
+ },
+ {
+  "question": "هل مكونات معكرون تحتوي على قمح؟",
+  "type": "allergen",
+  "lang": "ar",
+  "dish": "dish:arab:maakaroun",
+  "verdict": "contains"
+ },
+ {
+  "question": "How much of saturated fat should I be aware of in Hreeseh?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:hreeseh",
+  "verdict": "medium"
+ },
+ {
+  "question": "كم من السكريات يوجد في وصفة سلطه شمندر؟",
+  "type": "level",
+  "lang": "ar",
+  "dish": "dish:arab:salatet_shmandar",
+  "verdict": "low"
+ },
+ {
+  "question": "Could you check the total fat level in Stuffed carrots?",
+  "type": "level",
+  "lang": "en",
+  "dish": "dish:arab:jazar_mihshi",
+  "verdict": "medium"
+ },
+ {
+  "question": "Does Sambousek bi jibneh cater to heart disease diets, and does it contain eggs?",
+  "type": "two_constraint",
+  "lang": "en",
+  "dish": "dish:arab:sambousek_bi_jibneh",
+  "verdict": "avoid | may contain"
+ },
+ {
+  "question": "Is it advisable to serve Green bean stew to my father who has chronic kidney disease?",
+  "type": "suitability",
+  "lang": "en",
+  "dish": "dish:arab:yakhnet_fassoulia_khadra",
+  "verdict": "limit"
+ },
+ {
+  "question": "Could Meat egg roll trigger symptoms in someone with diabetes?",
+  "type": "suitability",
+  "lang": "en",
+  "dish": "dish:arab:znoud_el_banat_bi_bayd",
+  "verdict": "limit"
+ },
+ {
+  "question": "هل يمكنني أكل شوربه الأما إذا كان لدي زيادة الوزن؟",
+  "type": "suitability",
+  "lang": "ar",
+  "dish": "dish:arab:shourbat_ema",
+  "verdict": "fine"
+ },
+ {
+  "question": "Can someone with kidney disease and egg allergies safely consume Salatat il batata ma'baid?",
+  "type": "two_constraint",
+  "lang": "en",
+  "dish": "dish:arab:salatet_batata_bi_bayd",
+  "verdict": "limit | contains"
+ },
+ {
+  "question": "Would someone who has heart disease need to avoid Dajaj mihshi?",
+  "type": "suitability",
+  "lang": "en",
+  "dish": "dish:arab:djej_mihshi",
+  "verdict": "avoid"
+ },
+ {
+  "question": "Could a doctor recommend avoiding Salatet batata suriyeh for someone with CKD?",
+  "type": "suitability",
+  "lang": "en",
+  "dish": "dish:arab:salatet_batata_suriyeh",
+  "verdict": "avoid"
+ },
+ {
+  "question": "هل براصيا مع الرز مناسب للأشخاص الذين يعانون من ضغط الدم المرتفع وحساسية غلوتين؟",
+  "type": "two_constraint",
+  "lang": "ar",
+  "dish": "dish:arab:barasia_bi_ruz",
+  "verdict": "limit | contains"
+ },
+ {
+  "question": "Is Sambousek bi lahmeh (meat pastries) safe for those with heart disease and free from gluten?",
+  "type": "two_constraint",
+  "lang": "en",
+  "dish": "dish:arab:sambousek_bi_lahmeh",
+  "verdict": "avoid | contains"
+ },
+ {
+  "question": "هل باميه بالزيت آمن للمرأة التي تعاني من ضغط وتعجز عن تناول كرفس؟",
+  "type": "two_constraint",
+  "lang": "ar",
+  "dish": "dish:arab:bamieh_bi_zeit",
+  "verdict": "limit | may contain"
+ },
+ {
+  "question": "هل من الممكن تناول سلطة الملفوف للأفراد الذين يعانون من مرض الكلى وحساسية الكرفس؟",
+  "type": "two_constraint",
+  "lang": "ar",
+  "dish": "dish:arab:salatet_malfouf",
+  "verdict": "avoid | may contain"
+ },
+ {
+  "question": "Can Kaak bi ajweh be enjoyed by someone with cardiovascular disease and those allergic to eggs without any problems?",
+  "type": "two_constraint",
+  "lang": "en",
+  "dish": "dish:arab:kaak_bi_ajweh",
+  "verdict": "avoid | contains"
+ }
+]

@@ -27,6 +27,8 @@ paths:
 
   # ---------- {repo}/data/test: hand-made test sets, frozen at tag gate1-data ----------
   test_questions:       "{repo}/data/test/questions.jsonl"             # Member 4, test set 1
+  test2_questions:      "{repo}/data/test2/questions.jsonl"            # Member 1, test set 2 (D64)
+  val_questions:        "{repo}/data/val/questions.jsonl"              # Member 1, v2 validation (D65)
   consistency:          "{repo}/data/test/consistency.jsonl"           # Member 4
   unanswerable:         "{repo}/data/test/unanswerable.jsonl"          # Member 4
   triples_labeled:      "{repo}/data/test/triples_labeled.csv"         # Member 1, test set 2 (phase 2)
