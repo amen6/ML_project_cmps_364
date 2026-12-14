@@ -384,7 +384,9 @@ questions are worded from templates (simpler than test set 1's), and its referen
 verdict guide's rules with v2's answer step: it tests whether the right facts are found and read
 correctly, not whether the rules are right. v2 cannot answer "I don't know" for a dish whose
 ingredient list is incomplete, because the graph does not record that a list is incomplete. The text passages the rule reader compares with are generated from the same tables in fixed
-sentences, so text equals the graph there only in this best case; real text would be harder to read.
+sentences, so text equals the graph there only in this best case; real text would be harder to read. A first version of the text
+reader was tried once on the test sets while the comparison was designed; the final one only adds the
+guide's other six allergen groups and reads each number separately (decision log D67).
 
 **Two test dishes slipped into the FNDDS training foods.** A late check found three FNDDS training
 foods that are the test dishes warak enab ("Grape leaves stuffed with rice") and mujaddara ("Rice,
