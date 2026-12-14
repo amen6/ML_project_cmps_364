@@ -119,6 +119,15 @@ def test_ui_builds(demo):
     assert app.build_ui(demo) is not None
 
 
+def test_theme_survives_the_analytics_check_of_launch():
+    gr = pytest.importorskip("gradio")
+    from gradio import utils
+
+    mine = app.theme().to_dict()            # what launch() does in Colab, where analytics are on
+    assert not any(mine == built_in.to_dict() for built_in in utils.BUILT_IN_THEMES.values())
+    assert isinstance(app.theme(), gr.themes.Soft)
+
+
 def test_verdict_stickers_are_coloured_per_part():
     two = app.verdict_html("Limit | contains", ["🩸 Diabetes", "🥯 Sesame"])
     assert two.count('class="fk-stk ') == 2 and app.AMBER in two and app.RED in two

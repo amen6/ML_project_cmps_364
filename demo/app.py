@@ -1116,11 +1116,13 @@ URL_JS = "(u) => window.location.origin + window.location.pathname"
 
 
 def theme():
+    """Font objects, not plain names: with analytics on (Colab), launch() compares the theme with
+    the built-in ones, and a plain name there raises AttributeError and kills the link."""
     import gradio as gr
 
+    font = [gr.themes.Font(name) for name in ("Nunito", "Baloo Bhaijaan 2", "sans-serif")]
     return gr.themes.Soft(primary_hue="green", secondary_hue="lime", neutral_hue="stone",
-                          radius_size="lg",
-                          font=["Nunito", "Baloo Bhaijaan 2", "system-ui", "sans-serif"])
+                          radius_size="lg", font=font)
 
 
 def build_ui(demo: Demo):
