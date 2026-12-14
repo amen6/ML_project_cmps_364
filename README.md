@@ -15,8 +15,11 @@ Our deep learning contribution is **two models we train, evaluate and ablate our
 - **M2, a trained retriever.** A multilingual sentence encoder fine-tuned with a contrastive loss,
   plus M1's embeddings, that picks the 5 graph facts each question needs.
 
-The LLM only writes the final answer from those 5 facts. We compare four systems (LLM only,
-text RAG, untrained graph RAG, ours) on 200 human-written test questions.
+In the first version (**v1**) an LLM writes the final answer from those 5 facts. We compare four
+systems (LLM only, text RAG, untrained graph RAG, ours) on 200 human-written test questions.
+Our error analysis showed that most wrong answers came from the LLM misreading facts it was given,
+so **v2** keeps the graph and M2 but lets our guideline rule table decide the verdict from the
+facts. v2 is judged on **test set 2**, 160 new questions locked before v2 ran.
 
 > **Thesis:** a GNN and a trained retriever make graph-based answers about Arab dishes more
 > accurate, consistent and traceable than a plain LLM or standard text retrieval.
@@ -29,7 +32,8 @@ flowchart LR
   M1 --> KG[(Knowledge graph)]
   Q[Question EN/AR] --> M2["<b>M2 retriever</b>"]
   KG -->|candidate paths| M2
-  M2 -->|top 5 facts| L[LLM] --> A[Cited answer]
+  M2 -->|top 5 facts| L[v1: LLM] --> A[Cited answer]
+  M2 -->|top 5 + complete facts| T[v2: rule table] --> A
   style M1 fill:#dbeafe,stroke:#2563eb
   style M2 fill:#dbeafe,stroke:#2563eb
 ```
@@ -39,12 +43,74 @@ flowchart LR
 Sources, links and licences: [docs/DATASETS.md](docs/DATASETS.md). The final pre-build check
 of every source and decision: [docs/VALIDATION.md](docs/VALIDATION.md).
 
+## For graders
+
+| You want | Where |
+|---|---|
+| The report's numbers | [`results/tables/`](results/tables/) (rebuilt from the committed run files in [`results/runs/`](results/runs/)) |
+| The code | [`src/foodkg/`](src/foodkg/) (all logic) and [`scripts/`](scripts/) (one script per step, run in order) |
+| The test sets | [`data/test/`](data/test/) (test set 1: 200 human-written questions), [`data/test2/`](data/test2/) (test set 2: 160 questions, locked before v2 ran) |
+| v2's validation set and frozen choice | [`data/val/`](data/val/) (training dishes only), [`results/v2/choice.json`](results/v2/choice.json) |
+| Why each choice was made | [`docs/DECISIONS.md`](docs/DECISIONS.md) (D1 to D67) |
+| How we kept test data out of training and tuning | [`docs/LEAKAGE.md`](docs/LEAKAGE.md) |
+| Packages and versions | [`requirements.txt`](requirements.txt) (pinned from the final Colab session) |
+| The code and results as frozen on Dec 14 | release [`v1.1`](https://github.com/amen6/ML_project_cmps_364/releases/tag/v1.1) (this page was rewritten for graders after it; code and results are unchanged) |
+
+**Check every table in a few minutes (laptop, no GPU, no data download).** The run files hold
+every answer of every system, so the tables can be rebuilt and compared:
+
+```bash
+git clone https://github.com/amen6/ML_project_cmps_364.git && cd ML_project_cmps_364
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e ".[eval]"
+python scripts/12_make_tables.py --seed 0              # RQ1-RQ3 tables (test set 1)
+python scripts/15_v2.py --tables                       # test set 2 and v2 tables
+git status                                             # no table should have changed
+```
+
+`rq3_traceability` is skipped without the Drive folder: it needs the key that hid the system names
+from the human raters. On Windows, `git status` may list CSV files whose only change is the line
+endings (`git diff --ignore-cr-at-eol` is then empty).
+
+**Re-run the whole pipeline** (data, training, systems): free Colab T4 GPU plus the Drive folder
+`P12-data`; the commands are in [How to reproduce](#how-to-reproduce).
+
+**Data and trained models.** Files too large or not ours to publish live in the Google Drive folder
+`P12-data`, never in git: the USDA downloads (public; links in
+[docs/DATASETS.md](docs/DATASETS.md)), the photos and typed recipes of the AUB book (© AUB, so not
+published), the graph, M1's checkpoints and node embeddings (`artifacts/m1/seed{0,1,2}`), M2's
+encoder and stage-2 network (`artifacts/m2/seed{0,1,2}`), the LLM's answer cache and the ratings
+key. [`configs/paths.yaml`](configs/paths.yaml) lists every file. The folder is private because of
+the book's copyright; the instructor and TA can ask any team member for view access.
+
 ## Results
 
-All numbers are from [`results/tables/`](results/tables/) (written by `12_make_tables.py`; seed 0
-unless stated; 95% bootstrap CIs; McNemar's exact test against ours).
+All numbers are from [`results/tables/`](results/tables/) (written by `12_make_tables.py` and
+`15_v2.py --tables`; seed 0 unless stated; 95% bootstrap CIs; McNemar's exact test).
 
-**RQ3, the four systems on 200 test questions** (`rq3_systems`, `rq3_safety`, `rq3_traceability`):
+**v2 on test set 2** (`test2_systems`, `test2_systems_by_type`): 160 new questions about the same
+30 measured dishes, made and locked (SHA-256) before v2 ran; v2's settings were chosen on a
+validation set of training dishes and frozen before any test run (D64, D65).
+
+| System (who reads the facts) | Accuracy [95% CI] |
+|---|---|
+| LLM only (LLM) | 0.325 [0.256, 0.400] |
+| Text RAG (LLM) | 0.356 [0.281, 0.431] |
+| Graph RAG, untrained retriever (LLM) | 0.463 [0.394, 0.531] |
+| Ours v1, M1 + M2 (LLM) | 0.556 [0.475, 0.631] |
+| **Ours v2 (rule table)** | **0.819 [0.769, 0.875]** (same on seeds 0, 1, 2) |
+
+v2 beats v1 (right on 51 questions v1 gets wrong, wrong on 9 it gets right; McNemar p < 0.001).
+What this does and does not show (D67):
+- The gain comes from the reader. Given the same rule reader, M2's top 5 facts beat text RAG's top
+  5 passages on test set 2 (0.769 vs 0.550) but **tie** on test set 1 (0.825 each), and every fact
+  of the dish gives the same 0.819 as v2. v2 does not show that M1 or M2 helps.
+- v2 is wrong on all 29 test-set-2 questions whose answer is "I don't know" (two dishes whose
+  ingredient lists name an unspecified part); it gives no unsafe allergen answer.
+- v2 on test set 1 (0.950, `v2_test1`) is post-hoc: test set 1 was used to design v2.
+
+**RQ3, v1: the four systems on test set 1, 200 human-written questions** (`rq3_systems`,
+`rq3_safety`, `rq3_traceability`):
 
 | System | Accuracy [95% CI] | Unsafe allergen answers | Rated fully supported |
 |---|---|---|---|
@@ -53,7 +119,8 @@ unless stated; 95% bootstrap CIs; McNemar's exact test against ours).
 | Graph RAG, untrained retriever | 0.420 [0.355, 0.490] | 0.093 | 0.420 |
 | **Ours (M1 + M2)** | **0.535 [0.470, 0.610]** (3 seeds: 0.543 ± 0.014) | **0.070** | **0.540** |
 
-Ours beats every baseline (McNemar p < 0.001, 0.019, 0.012). The gain comes from the measured
+Ours v1 beats every baseline on test set 1 (McNemar p < 0.001, 0.019, 0.012).
+On test set 2 the gain over graph RAG is not significant (p = 0.067). The gain comes from the measured
 levels stored in the graph: on the graph before repair 0.545, with M2 stage 1 only 0.545, and with
 M1's *predicted* levels instead of the measured ones 0.390 (`rq3_ablations`). Of the 93 wrong
 answers, 78 are the language model misreading facts it was given (`error_breakdown`).
@@ -76,7 +143,10 @@ Worked examples: [`results/examples.md`](results/examples.md). Decisions behind 
 
 ---
 
-## Start here
+## Team workspace: how we organised the work
+
+The rest of this page is the team's working guide (playbooks, ownership, calendar), kept as it
+was used during the project.
 
 **Your playbook is your complete plan**: every task in order, with its inputs, the code to
 write, the output, how to check it and who gets it. Read it all on day one.
@@ -128,14 +198,16 @@ ML_project_cmps_364/
 ├── configs/                settings: paths (where every file lives), m1, m2, llm, eval
 ├── data/
 │   ├── manual/             hand-made CSVs: dishes, book dishes, nutrients, allergen map, aliases, rules, split
-│   ├── test/               the two hand-made test sets (frozen at tag gate1-data)
+│   ├── test/               test set 1, hand-made (frozen at tag gate1-data)
+│   ├── test2/              test set 2: 160 generated questions, locked before v2 ran (D64)
+│   ├── val/                v2's validation set: 160 questions about training dishes (D65)
 │   └── dev/                20 development questions about training dishes (not secret)
 ├── src/foodkg/             the Python package
 │   ├── config.py           path("name") and load_config("m1"): no hard-coded paths
 │   ├── schema.py           ids, relations, edge_id(), validate_edge()        (Member 1)
 │   ├── levels.py           grams per 100 g → low / medium / high            (Member 1)
 │   ├── verdict.py          the one verdict rule and verdict vocabulary       (Member 4)
-│   ├── llm.py              the shared LLM wrapper with disk cache            (Member 4, to write)
+│   ├── llm.py              the shared LLM wrapper with disk cache            (Member 4)
 │   ├── data/               USDA, FNDDS, Arab tables; the recipe calculator   (Members 1, 2)
 │   ├── extraction/         LLM ingredient extraction + USDA linking          (Member 1)
 │   ├── graph/              build the graph, PyG conversion, path listing     (Members 1, 2, 3)
@@ -143,13 +215,13 @@ ML_project_cmps_364/
 │   ├── m2/                 training questions, rankers, retriever training   (Member 3)
 │   ├── qa/                 entity linking, retrieval, prompt, answer step    (Member 3)
 │   ├── text_rag/           passage index for the text RAG system             (Member 4)
-│   ├── systems/            the four systems + ablations + oracle             (Member 4)
+│   ├── systems/            the four systems, ablations, oracle, v2, rule readers (Members 4, 1)
 │   └── eval/               scoring, bootstrap CIs, McNemar, tables           (Member 4)
-├── scripts/00..12 (+03b)   one script per pipeline step, run in order
+├── scripts/00..15         one script per pipeline step, run in order (no 13)
 ├── notebooks/              thin Colab launchers (no logic lives here)
 ├── demo/                   Gradio demo                                       (Member 1, phase 3)
 ├── tests/                  pytest; CI runs it on every pull request
-├── results/                run files, metrics and tables (committed)
+├── results/                run files, metrics, tables and v2's frozen choice (committed)
 ├── report/                 report and slides
 └── tools/                  GitHub setup script, the task list, hide_test_set.sh
 ```
@@ -173,14 +245,18 @@ Full details per script: [scripts/README.md](scripts/README.md).
 | 03 | `03_extract_arab.py` | LLM extraction + USDA linking | `arab_recipes` → `arab_extracted`, `usda_links` | 1 | gate 1 |
 | 03b | `03b_calc_values.py` | recipe calculator: training labels + baseline | book lines → `calc_values` | 1 | gate 1 |
 | 04 | `04_build_graph.py` | the knowledge graph (v0), its statistics, the text RAG passages | manual CSVs + 01–03b → `nodes`, `edges`, `graph_stats`, `passages` | 1 | gate 1 |
+| 04b | `04b_triples_sheet.py` | the sheets for hand-labelling 200 extracted triples, and their check | graph → `triples_labeled` | 1 | phase 2 |
 | 05 | `05_node_features.py` | e5-small name embeddings + USDA values | `nodes` → `node_features` | 2 | gate 1 |
 | 06 | `06_train_m1.py` | M1 + baselines (main, CV, Arab-only) | graph → `m1_model`, `m1_node_embeddings`, metrics | 2 | gates 1–3 |
+| 06b | `06b_m1_figures.py` | RQ1 figures | `m1_levels_json` → `figures_dir` | 2 | gate 3 |
 | 07 | `07_detect_repair.py` | out-of-fold triple scores, repair, predicted levels | → `m1_triple_scores`, `edges_repaired`, `m1_level_predictions` | 2 | gates 2–3 |
 | 08 | `08_gen_m2_data.py` | training questions (training dishes only) | graph → `m2_train`, `m2_val` | 3 | gate 2 |
 | 09 | `09_train_m2.py` | M2 stage 1 (encoder) and stage 2 (+ M1) | → `m2_encoder`, `m2_fusion` | 3 | gates 2–3 |
 | 10 | `10_eval_retrieval.py` | RQ2: Recall@5 for 4 rankers | → `retrieval_run` | 3 | gate 3 |
 | 11 | `11_run_systems.py` | the 4 systems, ablations, oracle | test sets → `run_file` | 4 | gates 2–3 |
 | 12 | `12_make_tables.py` | every results table | results → `tables_dir` | 4 | gate 3 |
+| 14 | `14_make_test2.py` | test set 2, from the sources by the same rules (D64) | LU values, rules, allergen table → `data/test2/` | 1 | Dec 14 |
+| 15 | `15_v2.py` | v2: validation set, settings choice, runs, rule readers, tables (D65, D67) | graph, M2 → `results/v2/`, run files, tables | 1 | Dec 14 |
 
 ### Walking skeleton (due Sun Nov 29, Members 4 + 3)
 
@@ -263,6 +339,14 @@ python scripts/10_eval_retrieval.py --variant stage2 --seed 0 --questions test_q
 # the four systems, then every table (notebooks/amen_systems_eval.ipynb)
 python scripts/11_run_systems.py --system ours --seed 0                 # and the other systems
 python scripts/12_make_tables.py --seed 0
+# test set 2 and v2 (D64, D65, D67)
+python scripts/14_make_test2.py --seed 2026                            # already committed and locked
+python scripts/11_run_systems.py --system ours --test-set test2 --seed 0  # and the other v1 systems
+python scripts/15_v2.py --make-val
+python scripts/15_v2.py --choose                                       # validation only; frozen
+python scripts/15_v2.py --run test2 --run test                          # M2 seeds 0-2
+python scripts/15_v2.py --compare val --compare test2 --compare test
+python scripts/15_v2.py --tables
 ```
 
 Each script's docstring lists its options (baselines, ablations, seeds). The committed run files
