@@ -1,5 +1,5 @@
-"""foodkg.m1.train on the toy graph: the loss goes down, resume gives the same weights,
-baselines run (needs torch + torch_geometric)."""
+"""foodkg.m1.train on the toy graph: the loss goes down over 20 epochs, resume gives the same
+weights, baselines run (needs torch + torch_geometric)."""
 
 import numpy as np
 import pandas as pd
@@ -31,9 +31,12 @@ def m1():
     return to_pyg.build(g, feats, SPLIT, None, CFG)
 
 
-def test_rgcn_two_epochs_lower_the_loss(m1):
-    out = train.run(dict(CFG, epochs=2), m1, model="rgcn", seed=0, out_dir=None, log=print)
-    assert len(out["losses"]) == 2 and out["losses"][1] < out["losses"][0]
+def test_rgcn_training_lowers_the_loss(m1):
+    # The toy-graph loss jumps from epoch to epoch (fresh negatives, dropout), so one step can
+    # go up on another torch version (#131); compare the mean of the first and last 5 epochs.
+    out = train.run(dict(CFG, epochs=20), m1, model="rgcn", seed=0, out_dir=None, log=print)
+    losses = out["losses"]
+    assert len(losses) == 20 and np.mean(losses[-5:]) < np.mean(losses[:5])
     assert out["probs"].shape == (len(m1.dish), 4, 3)
     assert out["emb"].shape == (len(m1.node_ids), 16)
 
