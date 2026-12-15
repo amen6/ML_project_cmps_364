@@ -88,3 +88,9 @@ table reads the graph facts with the settings of `results/v2/choice.json`, D65),
 they differ and a list of the facts v2 read. The **⚖️ v1 vs v2** button picks a question about a
 *training* dish (from `data/val/questions.jsonl`, never a test set) that v1 answered wrong and v2
 right when the demo started.
+
+## Without a GPU (`--no-llm`, also automatic when Colab gives no GPU)
+
+v2 needs no language model, so it answers every question on a CPU. v1 shows the answers already in
+the LLM's disk cache on Drive (every tested question of the dice); a new typed question shows "v1
+offline" beside v2's answer. The ⚖️ v1 vs v2 button needs fresh v1 answers, so it is hidden then.

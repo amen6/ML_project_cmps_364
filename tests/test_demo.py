@@ -389,3 +389,16 @@ def test_slip_pool_is_clean_training_dish_questions():
     assert all(q["dish"].removeprefix("dish:arab:") in train for q in pool)
     assert all(not any(c.isdigit() for c in q["question"]) for q in pool)
     assert {q["type"] for q in pool} <= {"suitability", "two_constraint"}
+
+
+def test_without_a_gpu_v2_still_answers(demo2, monkeypatch):
+    def offline(*_a, **_k):
+        raise app.LLMOffline("no GPU")
+
+    monkeypatch.setattr(llm, "_run_backend", offline)
+    monkeypatch.setattr(llm, "_cache_read", lambda key: None)        # nothing cached
+    llm.set_fake(None)
+    r = demo2.ask_full("Does hummus contain sesame?")
+    assert r["offline"] and r["v2"]["verdict"] == "contains"
+    card = demo2.result_html(r)
+    assert "Offline in this session" in card and "v2 · the rule table" in card

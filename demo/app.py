@@ -619,7 +619,11 @@ class Demo:
             # no graph facts to answer from: "I don't know" at once, the LLM is not asked
             return {**out, "type": qtype, "verdict": verdict.UNKNOWN, "shown": verdict.UNKNOWN,
                     "reason": "That dish is not in the graph."}
-        res = answer(asked, qtype, found["paths"], "ar" if is_arabic(asked) else "en")
+        try:
+            res = answer(asked, qtype, found["paths"], "ar" if is_arabic(asked) else "en")
+        except LLMOffline:
+            return {**out, "type": qtype, "paths": found["paths"], "offline": True,
+                    "reason": "The language model is offline (no GPU in this session)."}
         out.update(type=qtype, paths=found["paths"], parse_ok=res["parse_ok"],
                    raw_output=res.get("raw_output", ""))
         if not res["parse_ok"]:
@@ -808,7 +812,7 @@ class Demo:
         dish = r["entities"].get("dish")
         if not dish or not r["paths"]:
             return NOT_FOUND
-        if not r["parse_ok"]:
+        if not r["parse_ok"] and not r.get("offline"):
             return OOPS
         en, ar = self.graph.name(dish), self.graph.name(dish, "ar")
         names = html.escape(en) + (f' · <span dir="rtl">{html.escape(ar)}</span>'
@@ -839,6 +843,14 @@ class Demo:
     def versus_html(self, r: dict, two: dict) -> str:
         """v1 (the language model reads M2's five facts) beside v2 (the rule table reads the
         graph facts, D65), with one line when they differ."""
+        if r.get("offline"):
+            v1 = ('<div class="fk-vs-col"><div class="fk-vs-t">v1 · the language model</div>'
+                  '<div class="fk-plate">🔌</div><div class="fk-vs-note">Offline in this '
+                  'session (no GPU). Questions asked before still show v1.</div></div>')
+            v2 = (f'<div class="fk-vs-col fk-vs-2"><div class="fk-vs-t">v2 · the rule table'
+                  f'</div>{verdict_html(two["verdict"], topics(r))}<div class="fk-vs-note">'
+                  f'From {len(two["facts"])} graph facts, read by our guideline rules</div></div>')
+            return f'<div class="fk-vs">{v1}{v2}</div>'
         same = verdict.verdicts_match(r["verdict"], two["verdict"], r["type"])
         line = ('<div class="fk-check fk-ok">✅ v1 and v2 agree</div>' if same else
                 '<div class="fk-check fk-warn">⚖️ They differ: v2 takes the verdict the graph '
@@ -888,6 +900,21 @@ def slip_pool() -> list[dict]:
     return [q for q in qs if not re.search(r"\d", q["question"])
             and (q["type"] == "suitability" or (q["type"] == "two_constraint"
                                                 and q["lang"] == "en"))]
+
+
+class LLMOffline(RuntimeError):
+    """No GPU in this session: the language model cannot write a new answer."""
+
+
+def go_offline() -> None:
+    """No-GPU mode: answers in the LLM's disk cache still show (a cache hit never loads the
+    model); a new question gets LLMOffline instead of a minutes-long load. v2 needs no LLM."""
+    from foodkg import llm
+
+    def offline(*_a, **_k):
+        raise LLMOffline("no GPU in this session")
+
+    llm._run_backend = offline
 
 
 def load_llm() -> None:
@@ -1263,7 +1290,7 @@ def build_ui(demo: Demo):
             with gr.Row(elem_id="fk-btns"):
                 ask_btn = gr.Button("Ask ✨", elem_id="fk-ask")
                 dice_btn = gr.Button("🎲 Surprise me", elem_id="fk-dice")
-                slip_btn = gr.Button("⚖️ v1 vs v2", elem_id="fk-slip")
+                slip_btn = gr.Button("⚖️ v1 vs v2", elem_id="fk-slip", visible=bool(demo.slips))
         out = gr.HTML(EMPTY, elem_id="fk-out")
         gr.HTML(f'<div class="fk-foot">🩺 {NOTICE}<br><span>{html.escape(demo.status)}</span>'
                 "</div>")
@@ -1301,6 +1328,8 @@ def main() -> None:
     parser.add_argument("--ranker", choices=list(RANKER_NAMES), default=None,
                         help="default: M2 when configs/m2.yaml has final checkpoints, else bm25")
     parser.add_argument("--share", action="store_true", help="print a public link (Colab)")
+    parser.add_argument("--no-llm", action="store_true",
+                        help="no GPU: v1 only from the LLM's disk cache, v2 for every question")
     parser.add_argument("--make-examples", type=int, metavar="N", default=None,
                         help="fill demo/examples.json up to N / 4 tested questions per "
                         "type; then stop")
@@ -1315,9 +1344,16 @@ def main() -> None:
                                  encoding="utf-8")
         print(f"wrote {EXAMPLES_FILE}: {len(kept)} questions")
         return
+    import torch
+
+    offline = args.no_llm or not torch.cuda.is_available()
+    if offline:
+        print("NO GPU: v1 shows only answers in the LLM's disk cache; v2 answers everything")
+        go_offline()
     demo.warm_up(load_examples())
-    demo.find_slips(slip_pool())
-    load_llm()
+    if not offline:
+        demo.find_slips(slip_pool())
+        load_llm()
     launch(build_ui(demo), args.share)
 
 
