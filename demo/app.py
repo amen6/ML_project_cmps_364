@@ -48,6 +48,7 @@ from foodkg.graph.io import Graph, load_graph
 from foodkg.qa.answer import answer
 from foodkg.qa.link import link
 from foodkg.qa.retrieve import default_aliases, retrieve
+from foodkg.systems import v2 as v2sys
 from foodkg.systems.graph_rag import make_ranker
 
 NOTICE = "Research demo, not medical advice."
@@ -558,6 +559,9 @@ class Demo:
     full: Graph | None = None      # the same graph with M1's removed edges
     tested: list[dict] = field(default_factory=list)   # the dice's questions (warm_up)
     memo: dict[str, dict] = field(default_factory=dict)  # question -> answer, this session
+    v2_graph: Graph | None = None   # v2's graph (D65: v0); None = v2 not shown
+    v2_cfg: object | None = None    # v2's switches (results/v2/choice.json)
+    slips: list[dict] = field(default_factory=list)    # training-dish questions v1 misses
 
     def __post_init__(self) -> None:
         self.full = self.full or self.graph
@@ -565,6 +569,7 @@ class Demo:
         self._edges = self._rows[["source", "source_ref"]]
         self._rules = self.rules.set_index("rule_id")["guideline"].to_dict()
         self._bag: list[str] = []
+        self._slip_bag: list[str] = []
         self._lock = threading.Lock()   # one pipeline run at a time (one T4)
 
     def full_question(self, question: str, condition: str, allergen: str) -> str:
@@ -609,6 +614,7 @@ class Demo:
         if qtype is None:
             return {**out, "reason": "Name a nutrient (fat, saturated fat, sugars, salt), a "
                     "condition or an allergy."}
+        out["v2"] = self.v2_answer(asked, qtype)
         if not found["entities"].get("dish") or not found["paths"]:
             # no graph facts to answer from: "I don't know" at once, the LLM is not asked
             return {**out, "type": qtype, "verdict": verdict.UNKNOWN, "shown": verdict.UNKNOWN,
@@ -628,6 +634,20 @@ class Demo:
         return {**out, "verdict": res["verdict"], "reason": res["reason"], "rows": rows,
                 "cited": list(res["cited"]), "facts_verdict": facts_say, "agrees": agrees,
                 "shown": facts_say or res["verdict"]}
+
+    def v2_answer(self, asked: str, qtype: str) -> dict | None:
+        """v2 on the same question (D65): its graph, M2, complete facts, the rule table."""
+        if self.v2_graph is None or self.v2_cfg is None:
+            return None
+        try:
+            a = v2sys.answer({"question": asked, "type": qtype}, self.v2_graph, self.ranker,
+                             self.rules.to_dict("records"), self.aliases, self.v2_cfg,
+                             load_config("eval")["top_k"])
+        except Exception:                      # v2 never breaks the v1 answer
+            traceback.print_exc()
+            return None
+        return {"verdict": a["verdict"], "cited": a["cited"],
+                "facts": [a["facts"][n - 1] for n in a["cited"]]}
 
     def facts_verdict(self, entities: dict, qtype: str, paths: list[dict]) -> str | None:
         """The verdict the five given facts lead to by our rule table (foodkg.verdict, the
@@ -692,6 +712,35 @@ class Demo:
             self._bag = [q["question"] for q in self.tested] or list(EXAMPLES)
             random.shuffle(self._bag)
         return self._bag.pop()
+
+    def find_slips(self, pool: list[dict], tries: int = 40, keep: int = 12) -> None:
+        """Training-dish questions (the validation set, never a test set) that v1 answers wrong
+        and v2 right in this session: the questions of the "v1 vs v2" dice."""
+        t0 = time.time()
+        for q in pool[:tries]:
+            if len(self.slips) >= keep:
+                break
+            try:
+                r = self.answer_for(q["question"])
+                two = r.get("v2") or {}
+                if (r["type"] == q["type"] and r["parse_ok"] and two
+                        and not verdict.verdicts_match(r["verdict"], q["reference_verdict"],
+                                                       q["type"])
+                        and verdict.verdicts_match(two["verdict"], q["reference_verdict"],
+                                                   q["type"])):
+                    self.slips.append(q)
+            except Exception:
+                traceback.print_exc()
+        print(f"v1 vs v2 dice: {len(self.slips)} questions ({time.time() - t0:.0f} s)")
+
+    def pick_slip(self) -> str:
+        """A question where v1 slips and v2 does not; the normal dice when there is none."""
+        if not self.slips:
+            return self.pick()
+        if not self._slip_bag:
+            self._slip_bag = [q["question"] for q in self.slips]
+            random.shuffle(self._slip_bag)
+        return self._slip_bag.pop()
 
     def answer_graph(self, r: dict) -> str:
         """The five facts of an answer as a graph, the cited ones highlighted."""
@@ -766,16 +815,41 @@ class Demo:
                                    if ar and ar != en else "")
         head = f'<div class="fk-dish">🍽️ {names}</div>'
         shown = r.get("shown") or r["verdict"]
-        body = [f'<div class="fk-verdict">{head}{verdict_html(shown, topics(r))}'
-                f"{check_html(r)}</div>", sentence_html(r["reason"])]
+        two = r.get("v2")
+        if two:
+            body = [f'<div class="fk-verdict">{head}</div>', self.versus_html(r, two)]
+        else:
+            body = [f'<div class="fk-verdict">{head}{verdict_html(shown, topics(r))}'
+                    f"{check_html(r)}</div>", sentence_html(r["reason"])]
         if r["paths"]:
             facts = "".join(self.fact_html(n, p, n in r["cited"])
                             for n, p in enumerate(r["paths"], start=1))
-            body.append(f'<div class="fk-why"><div class="fk-why-t">🕸️ Why?</div>'
+            if two and two["facts"]:
+                read = "".join(self.fact_html(n, p, True)
+                               for n, p in enumerate(two["facts"], start=1))
+                body.append(f'<details class="fk-more fk-v2read"><summary>📏 What v2 read '
+                            f'({len(two["facts"])} facts)</summary><ol class="fk-facts">{read}'
+                            "</ol></details>")
+            body.append(f'<div class="fk-why"><div class="fk-why-t">🕸️ Why? (v1\'s five facts)</div>'
                         f'<ol class="fk-facts">{facts}</ol>'
                         f'<details class="fk-more"><summary>🕸️ Graph view</summary>'
                         f'<div class="fk-svg">{self.answer_graph(r)}</div></details></div>')
         return card("".join(body), "fk-res")
+
+    def versus_html(self, r: dict, two: dict) -> str:
+        """v1 (the language model reads M2's five facts) beside v2 (the rule table reads the
+        graph facts, D65), with one line when they differ."""
+        same = verdict.verdicts_match(r["verdict"], two["verdict"], r["type"])
+        line = ('<div class="fk-check fk-ok">✅ v1 and v2 agree</div>' if same else
+                '<div class="fk-check fk-warn">⚖️ They differ: v2 takes the verdict the graph '
+                'facts give under our rules, so it cannot misread a fact</div>')
+        v1 = (f'<div class="fk-vs-col"><div class="fk-vs-t">v1 · the language model</div>'
+              f'{verdict_html(r["verdict"], topics(r))}{sentence_html(r["reason"])}</div>')
+        n = len(two["facts"])
+        v2 = (f'<div class="fk-vs-col fk-vs-2"><div class="fk-vs-t">v2 · the rule table</div>'
+              f'{verdict_html(two["verdict"], topics(r))}<div class="fk-vs-note">From '
+              f'{n} graph fact{"s" if n != 1 else ""}, read by our guideline rules</div></div>')
+        return f'<div class="fk-vs">{v1}{v2}</div><div class="fk-verdict">{line}</div>'
 
     def ask_ui(self, question: str) -> str:
         """The answer card for a question; a friendly card instead of an error."""
@@ -786,13 +860,34 @@ class Demo:
             return OOPS
 
 
-def load(graph_version: str, ranker: str, seed: int) -> Demo:
+V2_CHOICE = Path(__file__).resolve().parent.parent / "results" / "v2" / "choice.json"
+
+
+def load(graph_version: str, ranker: str, seed: int, with_v2: bool = True) -> Demo:
     full = load_graph(graph_version, drop_removed=False)
     graph = Graph(full.nodes, full.edges[full.edges["status"] != "removed"])
+    v2_graph = v2_cfg = None
+    if with_v2 and V2_CHOICE.exists():
+        v2_cfg = v2sys.Config(**json.loads(V2_CHOICE.read_text(encoding="utf-8"))["config"])
+        v2_graph = load_graph(v2_cfg.graph)
     return Demo(graph, make_ranker(ranker, seed), default_aliases(),
                 pd.read_csv(path("rules"), dtype=str, keep_default_na=False),
                 f"Graph: {graph_version} · Retriever: {RANKER_NAMES[ranker]} · "
-                f"LLM: {load_config('llm')['model'].split('/')[-1]}", full)
+                f"LLM: {load_config('llm')['model'].split('/')[-1]}"
+                + (f" · v2: {v2_cfg.name()}" if v2_cfg else ""), full,
+                v2_graph=v2_graph, v2_cfg=v2_cfg)
+
+
+def slip_pool() -> list[dict]:
+    """Validation questions (training dishes only) worded cleanly enough to show: suitability
+    in both languages and English two-constraint ones, no dish name with a digit."""
+    file = path("val_questions")
+    if not file.exists():
+        return []
+    qs = [json.loads(line) for line in open(file, encoding="utf-8") if line.strip()]
+    return [q for q in qs if not re.search(r"\d", q["question"])
+            and (q["type"] == "suitability" or (q["type"] == "two_constraint"
+                                                and q["lang"] == "en"))]
 
 
 def load_llm() -> None:
@@ -1002,6 +1097,13 @@ footer{display:none !important}
   font-size:19px;background:var(--mint);border:2.5px solid var(--ink);border-radius:999px;
   padding:4px 16px;margin-bottom:12px;animation:fkUp .4s ease-out both}
 .fk-verdict{text-align:center}
+.fk-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:10px 0}
+@media(max-width:640px){.fk-vs{grid-template-columns:minmax(0,1fr)}}
+.fk-vs-col{background:#f7fee7;border:2px solid #d9f99d;border-radius:18px;padding:10px 12px;
+text-align:center}
+.fk-vs-2{background:#ecfeff;border-color:#a5f3fc}
+.fk-vs-t{font-weight:800;font-size:13px;color:#57534e;margin-bottom:4px}
+.fk-vs-note{font-size:13px;color:#57534e;margin-top:6px}
 .fk-stickers{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 22px;
   margin:8px 4px 16px}
 .fk-stk{position:relative;background:var(--bg);color:var(--ink);border:3px solid var(--ink);
@@ -1161,6 +1263,7 @@ def build_ui(demo: Demo):
             with gr.Row(elem_id="fk-btns"):
                 ask_btn = gr.Button("Ask ✨", elem_id="fk-ask")
                 dice_btn = gr.Button("🎲 Surprise me", elem_id="fk-dice")
+                slip_btn = gr.Button("⚖️ v1 vs v2", elem_id="fk-slip")
         out = gr.HTML(EMPTY, elem_id="fk-out")
         gr.HTML(f'<div class="fk-foot">🩺 {NOTICE}<br><span>{html.escape(demo.status)}</span>'
                 "</div>")
@@ -1175,6 +1278,9 @@ def build_ui(demo: Demo):
             start.then(demo.ask_ui, question, out, **llm)
         dice_btn.click(**think).then(demo.pick, None, question, show_progress="hidden").then(
             demo.ask_ui, question, out, **llm)
+        slip_btn.click(**think).then(demo.pick_slip, None, question,
+                                     show_progress="hidden").then(demo.ask_ui, question, out,
+                                                                  **llm)
         ui.load(lambda u: qr_card(getattr(ui, "share_url", None) or u or ""), url, qr,
                 js=URL_JS, show_progress="hidden")
     return ui
@@ -1210,6 +1316,7 @@ def main() -> None:
         print(f"wrote {EXAMPLES_FILE}: {len(kept)} questions")
         return
     demo.warm_up(load_examples())
+    demo.find_slips(slip_pool())
     load_llm()
     launch(build_ui(demo), args.share)
 

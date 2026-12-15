@@ -337,3 +337,55 @@ def test_qr_card_only_for_a_link():
     assert app.qr_card("https://" + "x" * 120) == ""               # too long: no card
     card = app.qr_card("https://c5b4457b0f6c07328c.gradio.live/")
     assert card.startswith('<div class="fk-qr"><svg') and "Scan me" in card
+
+
+@pytest.fixture
+def demo2():
+    """The demo with v2 beside v1 (v2's graph: the toy graph, complete facts)."""
+    rules = pd.DataFrame({"rule_id": ["r01"], "guideline": ["WHO sugars"], "condition": [""],
+                          "nutrient": [""], "level": [""], "relation": [""]})
+    g = load_graph("toy")
+    return app.Demo(g, AllergenFirst(), TOY_ALIASES, rules, v2_graph=g,
+                    v2_cfg=app.v2sys.Config(complete_facts=True))
+
+
+def test_v2_answers_beside_v1(demo2, prompts):
+    r = demo2.ask_full("Does hummus contain sesame?")
+    assert r["v2"]["verdict"] == "contains" and r["v2"]["facts"]
+    card = demo2.result_html(r)
+    assert "v1 · the language model" in card and "v2 · the rule table" in card
+    assert "v1 and v2 agree" in card and "What v2 read" in card
+
+
+def test_the_card_says_when_v1_and_v2_differ(demo2):
+    llm.set_fake(lambda p: json.dumps({"verdict": "does not contain", "reason": "No.",
+                                       "cited": [1]}))
+    try:
+        card = demo2.result_html(demo2.ask_full("Does hummus contain sesame?"))
+        assert "They differ" in card
+    finally:
+        llm.set_fake(None)
+
+
+def test_the_v1_vs_v2_dice_keeps_only_questions_v1_misses(demo2):
+    llm.set_fake(lambda p: json.dumps({"verdict": "does not contain", "reason": "No.",
+                                       "cited": [1]}))
+    try:
+        demo2.find_slips([{"question": "Does hummus contain sesame?", "type": "allergen",
+                           "reference_verdict": "contains"},
+                          {"question": "Does hummus contain gluten?", "type": "allergen",
+                           "reference_verdict": "does not contain"}])
+    finally:
+        llm.set_fake(None)
+    assert [q["question"] for q in demo2.slips] == ["Does hummus contain sesame?"]
+    assert demo2.pick_slip() == "Does hummus contain sesame?"
+
+
+def test_slip_pool_is_clean_training_dish_questions():
+    pool = app.slip_pool()
+    if not pool:
+        pytest.skip("data/val/questions.jsonl not there")
+    train = set(arab.split()["train"])
+    assert all(q["dish"].removeprefix("dish:arab:") in train for q in pool)
+    assert all(not any(c.isdigit() for c in q["question"]) for q in pool)
+    assert {q["type"] for q in pool} <= {"suitability", "two_constraint"}

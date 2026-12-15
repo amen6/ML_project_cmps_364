@@ -80,3 +80,11 @@ python demo/app.py --share --graph v0 --ranker bm25  # the J24 skeleton
   that does not name one (what the question says wins); the page has no dropdowns for it.
 
 Tests: `tests/test_demo.py` (toy graph, fake LLM). Colab cells: `notebooks/jad_data.ipynb`, part 10.
+
+## v1 beside v2 (D68)
+
+Every answer card shows **v1** (the language model reads M2's five facts) beside **v2** (the rule
+table reads the graph facts with the settings of `results/v2/choice.json`, D65), with one line when
+they differ and a list of the facts v2 read. The **⚖️ v1 vs v2** button picks a question about a
+*training* dish (from `data/val/questions.jsonl`, never a test set) that v1 answered wrong and v2
+right when the demo started.
