@@ -86,3 +86,18 @@ def test_validation_allergens_come_from_the_recipe_text_with_sub_recipes():
     text = valset.recipe_text(recipes, "1")
     assert valset.contains_group(text, "gluten") and valset.contains_group(text, "milk")
     assert not valset.contains_group(text, "tree_nuts")          # pine nuts are not (D11)
+
+
+def test_a_fine_verdict_cites_the_levels_the_rules_look_at(graph):
+    a = v2.answer({"question": "Is tabbouleh ok for diabetes?", "type": "suitability"}, graph,
+                  IngredientsFirst(), RULES, ALIASES, v2.Config(complete_facts=True), 1)
+    assert a["verdict"] == "fine"                     # the only diabetes rule: sugars high
+    cited = [a["facts"][n - 1]["text"] for n in a["cited"]]
+    assert cited and all("sugars" in t for t in cited)
+
+
+def test_does_not_contain_cites_the_whole_ingredient_list(graph):
+    a = ask(graph, "Does hummus contain gluten?", "allergen", v2.Config(complete_facts=True))
+    assert a["verdict"] == "does not contain"
+    texts = " ".join(a["facts"][n - 1]["text"] for n in a["cited"])
+    assert "chickpeas" in texts and "tahini" in texts

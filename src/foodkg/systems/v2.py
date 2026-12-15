@@ -77,18 +77,32 @@ def _reads(fact: Mapping) -> dict | None:
         return None
 
 
-def _decides(fact: Mapping, q: Mapping) -> bool:
-    """Does this fact bear on the question (so the answer cites it)?"""
+def _decides(fact: Mapping, q: Mapping, rules: Sequence[Mapping] = (),
+             condition_part: str = "", allergen_part: str = "") -> bool:
+    """Does the verdict rest on this fact (so the answer cites it)? As the gold facts
+    (foodkg.graph.paths): a level question its level; a condition part the rules that fire, or,
+    when it is "fine", the dish's levels of every nutrient that condition's rules look at; an
+    allergen part the ingredients in the group, or, when it is "does not contain", every
+    sourced ingredient (the whole list)."""
     f = _reads(fact)
     if f is None:
         return False
     if "contains" in f:
-        return bool(q.get("allergen")) and f["group"] == q["allergen"].split(":")[1].replace(
-            "_", " ")
+        if not q.get("allergen"):
+            return False
+        if f["group"] == q["allergen"].split(":")[1].replace("_", " "):
+            return True
+        return (verdict.normalize(allergen_part) == "does not contain"
+                and not f.get("predicted", False))
     if "rule" in f:
         return bool(q.get("condition")) and f["rule"]["condition"] == q["condition"].split(
             ":")[1].replace("_", " ")
-    return q["type"] == "level" and f["level"][0] == q.get("nutrient")
+    if q["type"] == "level":
+        return f["level"][0] == q.get("nutrient")
+    if q.get("condition") and verdict.normalize(condition_part) == "fine":
+        name = q["condition"].split(":")[1]
+        return f["level"][0] in {r["nutrient"] for r in rules if r["condition"] == name}
+    return False
 
 
 def answer(question: Mapping, graph, ranker, rules: Sequence[Mapping], aliases: pd.DataFrame,
@@ -122,7 +136,10 @@ def answer(question: Mapping, graph, ranker, rules: Sequence[Mapping], aliases: 
             v = verdict.UNKNOWN
     if qtype == "two_constraint" and verdict.normalize(v) == verdict.normalize(verdict.UNKNOWN):
         v = verdict.two_constraint_verdict(verdict.UNKNOWN, verdict.UNKNOWN)
-    cited = [n for n, f in enumerate(facts, start=1) if _decides(f, q)] if facts else []
+    parts = (verdict.split_two_constraint(v) if qtype == "two_constraint" else
+             (v, "") if qtype == "suitability" else ("", v))
+    cited = [n for n, f in enumerate(facts, start=1)
+             if _decides(f, q, rules, parts[0], parts[1])] if facts else []
     used = " ".join(facts[n - 1]["text"] for n in cited)
     reason = f"{used} So: {v}." if used else f"The graph facts do not decide this: {v}."
     return {"verdict": v, "reason": reason, "cited": cited, "facts": facts}
